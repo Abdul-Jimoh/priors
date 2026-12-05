@@ -48,3 +48,33 @@ describe('RateLimiter', () => {
     expect(() => new RateLimiter({ capacity: 0, perWindow: 1, windowMs: 1 })).toThrow();
   });
 });
+
+describe('RateLimiter under concurrency', () => {
+  it('keeps the bound when many callers arrive at once', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.integer({ min: 1, max: 10 }), fc.integer({ min: 1, max: 600 }), fc.integer({ min: 1, max: 40 }), async (capacity, perWindow, n) => {
+        let t = 0;
+        const lim = new RateLimiter({ capacity, perWindow, windowMs: 60_000, now: () => t, sleep: async (ms) => { t += ms; } });
+        const times: number[] = [];
+        await Promise.all(Array.from({ length: n }, () => lim.acquire().then(() => times.push(t))));
+        times.sort((a, b) => a - b);
+        for (let i = 0; i < times.length; i++)
+          for (let j = i; j < times.length; j++)
+            expect(j - i + 1).toBeLessThanOrEqual(Math.floor(capacity + ((times[j] - times[i]) * perWindow) / 60_000 + 1e-9));
+      }),
+      { numRuns: 150 },
+    );
+  });
+
+  it('a caller whose wait fails does not block the ones behind it', async () => {
+    let t = 0;
+    let first = true;
+    const lim = new RateLimiter({
+      capacity: 1, perWindow: 60, windowMs: 60_000, now: () => t,
+      sleep: async (ms) => { if (first) { first = false; throw new Error('boom'); } t += ms; },
+    });
+    await lim.acquire();
+    const results = await Promise.allSettled([lim.acquire(), lim.acquire()]);
+    expect(results.map((r) => r.status)).toEqual(['rejected', 'fulfilled']);
+  });
+});
