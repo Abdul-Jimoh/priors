@@ -7,6 +7,10 @@ export interface WalkOptions {
   /** Time slices fetched in parallel. */
   slices?: number;
   pageSize?: number;
+  /** Only read transactions at or after this block time (seconds). */
+  since?: number;
+  /** Signatures already counted by an earlier walk: skipped, not counted again. */
+  skip?: ReadonlySet<string>;
   onProgress?: (p: { transactions: number; creations: number }) => void;
 }
 
@@ -21,6 +25,8 @@ export interface WalkResult {
   /** Oldest and newest block times seen, in seconds. */
   oldest: number | null;
   newest: number | null;
+  /** Signatures in the newest second, so a later top-up that re-reads that second can skip them. */
+  newestSignatures: string[];
 }
 
 interface Page<T> {
@@ -50,8 +56,9 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
     rpc.call<Page<SigRow>>('getTransactionsForAddress', [wallet, { limit: 1, sortOrder: 'asc', filters: { status: 'succeeded' } }]),
   ]);
   const hi = newestPage.data[0]?.blockTime ?? null;
-  const lo = oldestPage.data[0]?.blockTime ?? null;
-  if (hi === null || lo === null) return { wallet, creations: [], transactions: 0, complete: true, readSince: null, oldest: null, newest: null };
+  const first = oldestPage.data[0]?.blockTime ?? null;
+  const lo = first === null ? null : Math.max(first, opts.since ?? first);
+  if (hi === null || lo === null || lo > hi) return { wallet, creations: [], transactions: 0, complete: true, readSince: lo, oldest: lo, newest: hi, newestSignatures: [] };
 
   // Half-open slices [start, end) that cover [lo, hi] exactly once, newest first.
   const span = hi + 1 - lo;
@@ -65,7 +72,8 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
   let seen = 0;
   let stopped = false;
   const found = new Map<string, Creation>();
-  const signatures = new Set<string>();
+  const signatures = new Set<string>(opts.skip ?? []);
+  const atNewest: string[] = [];
 
   // Per slice: finished, and the oldest block time read so far (pages come newest first).
   const progress = bounds.map((b) => ({ done: false, reached: b.end }));
@@ -86,6 +94,7 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
         if (signatures.has(sig)) continue;
         signatures.add(sig);
         seen++;
+        if (tx.blockTime === hi) atNewest.push(sig);
         if (tx.blockTime != null) progress[i].reached = Math.min(progress[i].reached, tx.blockTime);
         for (const c of creationsBy(tx, wallet)) if (!found.has(c.mint)) found.set(c.mint, c);
       }
@@ -112,5 +121,6 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
   const complete = !stopped && progress.every((p) => p.done);
 
   const creations = [...found.values()].sort((a, b) => (b.blockTime ?? 0) - (a.blockTime ?? 0));
-  return { wallet, creations, transactions: seen, complete, readSince: complete ? lo : readSince > hi ? null : readSince, oldest: lo, newest: hi };
+  const newestSignatures = atNewest;
+  return { wallet, creations, transactions: seen, complete, readSince: complete ? lo : readSince > hi ? null : readSince, oldest: lo, newest: hi, newestSignatures };
 }
