@@ -32,6 +32,6 @@ describe.skipIf(!live)('walker live', () => {
       known++;
       expect(dev).toBe(DEPLOYER);
     }
-    expect(known).toBeGreaterThan(0);
+    expect(known).toBeGreaterThanOrEqual(3);
   }, 300_000);
 });
