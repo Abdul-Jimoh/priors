@@ -1,0 +1,203 @@
+import type { Candle, MarketHistory } from './market';
+
+/** Every threshold the fate rules use. Changing one here changes the rule text shown to users too. */
+export const RULES = {
+  /** Younger than this, a token is too new to judge. */
+  tooNewSeconds: 24 * 3600,
+  /** "Collapsed": price fell to this fraction of its peak or lower... */
+  collapseFraction: 0.1,
+  /** ...within this long of launch. */
+  collapseWithinSeconds: 24 * 3600,
+  /** "Liquidity pulled": at least this much was removed... */
+  pulledMinUsd: 1_000,
+  /** ...and the token's pools now hold less than this fraction of what was removed. */
+  pulledRemainingFraction: 0.1,
+  /** "Never took off": never left its launch curve and traded less than this in its life. */
+  neverTookOffMaxVolumeUsd: 1_000,
+  /** "Still trading": at least this much traded in the last 24 hours, and not 90% below its peak. */
+  stillTradingMinVolume24hUsd: 1_000,
+} as const;
+
+export type Fate =
+  | 'not-tracked'
+  | 'too-new'
+  | 'liquidity-pulled'
+  | 'collapsed-within-a-day'
+  | 'never-took-off'
+  | 'still-trading'
+  | 'faded';
+
+export interface FateFacts {
+  ageSeconds: number;
+  graduated: boolean;
+  peakPriceUsd: number | null;
+  peakAt: number | null;
+  currentPriceUsd: number | null;
+  /** 1 - current / peak, from 0 to 1. */
+  dropFromPeak: number | null;
+  /** First time the price closed at or below RULES.collapseFraction of its running peak. */
+  fellBelowFractionAt: number | null;
+  lastTradeAt: number | null;
+  lifetimeVolumeUsd: number;
+  /** True when hourly data reaches the token's first hour, so lifetime volume is complete. */
+  volumeComplete: boolean;
+  volume24hUsd: number;
+  reserveUsd: number;
+  liquidityRemovedUsd: number;
+  largestRemover: { wallet: string; usd: number; tx: string; at: number } | null;
+}
+
+export interface FateResult {
+  fate: Fate;
+  /** Plain words, no blame: what happened to the token. */
+  headline: string;
+  /** Which rule decided it, with the numbers. */
+  because: string;
+  facts: FateFacts;
+}
+
+const HOUR = 3600;
+
+export function fmtUsd(n: number): string {
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 10_000) return `$${(n / 1_000).toFixed(1)}k`;
+  return `$${Math.round(n).toLocaleString('en-US')}`;
+}
+
+export function fmtDuration(s: number): string {
+  if (s < 60) return `${Math.max(0, Math.round(s))} seconds`;
+  if (s < HOUR) {
+    const m = Math.round(s / 60);
+    return `${m} minute${m === 1 ? '' : 's'}`;
+  }
+  if (s < 48 * HOUR) {
+    const h = Math.round(s / HOUR);
+    return `${h} hour${h === 1 ? '' : 's'}`;
+  }
+  return `${Math.round(s / 86_400)} days`;
+}
+
+/** Facts from CoinGecko's candles and pools. Minute candles give timing; hour candles give volume. */
+export function facts(h: MarketHistory, createdAt: number, now: number): FateFacts {
+  const minute = h.pools.flatMap((p) => p.minute).sort((a, b) => a.t - b.t);
+  const hour = h.pools.flatMap((p) => p.hour).sort((a, b) => a.t - b.t);
+  const all: Candle[] = [...minute, ...hour];
+
+  let peak: Candle | null = null;
+  for (const c of all) if (!peak || c.high > peak.high) peak = c;
+  // Current price: the latest candle of the token's most active market (highest 24h volume, then reserve).
+  const main = [...h.pools].sort((a, b) => b.volume24hUsd - a.volume24hUsd || b.reserveUsd - a.reserveUsd)[0];
+  let latest: Candle | null = null;
+  for (const c of main ? [...main.minute, ...main.hour] : []) if (!latest || c.t > latest.t) latest = c;
+
+  // Scan minute candles first, then hour candles after the minute data ends, keeping a running peak.
+  const minuteEnd = minute.length ? minute[minute.length - 1].t + 60 : -Infinity;
+  const series = [...minute, ...hour.filter((c) => c.t >= minuteEnd)];
+  let running = 0;
+  let fellAt: number | null = null;
+  for (const c of series) {
+    running = Math.max(running, c.high);
+    if (running > 0 && c.close <= running * RULES.collapseFraction) {
+      fellAt = c.t;
+      break;
+    }
+  }
+
+  const traded = all.filter((c) => c.volumeUsd > 0);
+  const lastTradeAt = traded.length ? Math.max(...traded.map((c) => c.t)) : null;
+  const lifetimeVolumeUsd = hour.reduce((s, c) => s + c.volumeUsd, 0);
+  // Hour data is the latest 1,000 trading hours; if a pool has fewer, they reach back to its launch.
+  const volumeComplete = h.pools.every((p) => p.hour.length < 1000);
+
+  const removals = h.pools.flatMap((p) => (p.liquidityEvents ?? []).filter((e) => e.kind === 'remove'));
+  const liquidityRemovedUsd = removals.reduce((s, e) => s + e.usd, 0);
+  const byWallet = new Map<string, { usd: number; tx: string; at: number }>();
+  for (const e of removals) {
+    const w = byWallet.get(e.from) ?? { usd: 0, tx: e.tx, at: e.t };
+    w.usd += e.usd;
+    byWallet.set(e.from, w);
+  }
+  let largestRemover: FateFacts['largestRemover'] = null;
+  for (const [wallet, w] of byWallet) if (!largestRemover || w.usd > largestRemover.usd) largestRemover = { wallet, ...w };
+
+  return {
+    ageSeconds: now - createdAt,
+    graduated: h.pools.some((p) => !p.launchCurve),
+    peakPriceUsd: peak?.high ?? null,
+    peakAt: peak?.t ?? null,
+    currentPriceUsd: latest?.close ?? null,
+    dropFromPeak: peak && latest && peak.high > 0 ? Math.min(1, Math.max(0, 1 - latest.close / peak.high)) : null,
+    fellBelowFractionAt: fellAt,
+    lastTradeAt,
+    lifetimeVolumeUsd,
+    volumeComplete,
+    volume24hUsd: h.pools.reduce((s, p) => s + p.volume24hUsd, 0),
+    reserveUsd: h.pools.reduce((s, p) => s + p.reserveUsd, 0),
+    liquidityRemovedUsd,
+    largestRemover,
+  };
+}
+
+const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
+
+/** What happened to a token, by the first rule (in this order) that matches. */
+export function classifyFate(h: MarketHistory, createdAt: number, now: number): FateResult {
+  const f = facts(h, createdAt, now);
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const drop = Math.round((1 - RULES.collapseFraction) * 100);
+
+  if (!h.tracked)
+    return { fate: 'not-tracked', headline: 'No trading data', because: 'CoinGecko has no market for this token, so it most likely never traded.', facts: f };
+
+  if (f.ageSeconds < RULES.tooNewSeconds)
+    return {
+      fate: 'too-new',
+      headline: 'Too new to tell',
+      because: `Launched ${fmtDuration(f.ageSeconds)} ago; tokens are judged after ${fmtDuration(RULES.tooNewSeconds)}.`,
+      facts: f,
+    };
+
+  if (f.largestRemover && f.liquidityRemovedUsd >= RULES.pulledMinUsd && f.reserveUsd < f.liquidityRemovedUsd * RULES.pulledRemainingFraction)
+    return {
+      fate: 'liquidity-pulled',
+      headline: 'Liquidity removed',
+      because: `${fmtUsd(f.liquidityRemovedUsd)} of liquidity was removed (most by ${short(f.largestRemover.wallet)}), and its pools now hold ${fmtUsd(f.reserveUsd)}.`,
+      facts: f,
+    };
+
+  if (f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds) {
+    const took = fmtDuration(Math.max(60, f.fellBelowFractionAt - createdAt));
+    return {
+      fate: 'collapsed-within-a-day',
+      headline: `Price fell ${drop}% within ${took}`,
+      because: `It closed at ${pct(RULES.collapseFraction)} of its peak or lower ${took} after launch (rule: a ${drop}% drop within ${fmtDuration(RULES.collapseWithinSeconds)}).`,
+      facts: f,
+    };
+  }
+
+  if (!f.graduated && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd)
+    return {
+      fate: 'never-took-off',
+      headline: 'Never took off',
+      because: `It never left its launch curve, and only ${fmtUsd(f.lifetimeVolumeUsd)} traded in its life (rule: under ${fmtUsd(RULES.neverTookOffMaxVolumeUsd)}).`,
+      facts: f,
+    };
+
+  if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction)
+    return {
+      fate: 'still-trading',
+      headline: 'Still trading',
+      because: `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours, ${pct(f.dropFromPeak ?? 0)} below its peak.`,
+      facts: f,
+    };
+
+  return {
+    fate: 'faded',
+    headline: 'Faded',
+    because:
+      f.dropFromPeak !== null && f.dropFromPeak >= 1 - RULES.collapseFraction
+        ? `${pct(f.dropFromPeak)} below its peak; ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours.`
+        : `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours${f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : ''}.`,
+    facts: f,
+  };
+}

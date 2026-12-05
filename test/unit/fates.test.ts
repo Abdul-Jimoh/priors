@@ -1,0 +1,184 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { RULES, classifyFate, facts, fmtDuration, fmtUsd, type Fate } from '@/lib/fates/classify';
+import type { Candle, MarketHistory, PoolHistory } from '@/lib/fates/market';
+
+const dir = 'test/fixtures/fates';
+const fixture = (prefix: string) => {
+  const f = readdirSync(dir).find((x) => x.startsWith(prefix))!;
+  return JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')) as { mint: string; createdAt: number; recordedAt: number; history: MarketHistory };
+};
+
+describe('fates of real tokens (CoinGecko data recorded 2026-12-05 by scripts/record-fates.ts)', () => {
+  const cases: [string, Fate, RegExp?][] = [
+    ['collapse-vKDcbgu3', 'collapsed-within-a-day', /within 1 minute/],
+    ['old-GDrYcrry', 'collapsed-within-a-day'],
+    ['flat-CZdTizLN', 'never-took-off', /\$802/],
+    ['old2-5WC8gjK6', 'never-took-off'],
+    ['flat2-EWFHfy5k', 'faded'],
+    ['new-2YemzLNP', 'too-new'],
+    ['graduated-9vxvQnC4', 'too-new'],
+    ['graduated2-r4vBT3kr', 'too-new'],
+    ['trading-9Pq7aLAb', 'still-trading'],
+    ['trading2-7SL2VnfY', 'still-trading'],
+    ['gt-usdc-GThUuvC3', 'still-trading'],
+  ];
+  for (const [prefix, fate, text] of cases) {
+    it(`${prefix} -> ${fate}`, () => {
+      const j = fixture(prefix);
+      const r = classifyFate(j.history, j.createdAt, j.recordedAt);
+      expect(r.fate).toBe(fate);
+      if (text) expect(`${r.headline} ${r.because}`).toMatch(text);
+    });
+  }
+
+  it("uses only the token's own markets: a pool where it is only the quote side is left out", () => {
+    const j = fixture('trading-9Pq7aLAb');
+    expect(j.history.pools.every((p) => p.side === 'base')).toBe(true);
+  });
+
+  it('a graduated token is recognised by its open-market pool', () => {
+    const j = fixture('graduated-9vxvQnC4');
+    expect(facts(j.history, j.createdAt, j.recordedAt).graduated).toBe(true);
+    expect(facts(fixture('flat-CZdTizLN').history, 0, 0).graduated).toBe(false);
+  });
+});
+
+// One real removal: Meteora DAMM v2 pool Fmo4K2Kd… (GT/USDC), tx PmNB54Ls…, 2026-12-01T06:51:55Z,
+// $211,139.75 removed by 8cw9oajD…, pool reserve afterwards $0.0004 (CoinGecko liquidity_events, 2026-12-05).
+const REMOVER = '8cw9oajDbjKCB5wvAiiz4Q43N9TePFtUJjfECjKYdMRp';
+function drainedPool(extra: Partial<PoolHistory> = {}): PoolHistory {
+  const created = Date.parse('2026-11-25T06:54:02Z') / 1000;
+  const c = (t: number, p: number, v: number): Candle => ({ t, open: p, high: p, low: p, close: p, volumeUsd: v });
+  return {
+    address: 'Fmo4K2KdFUsiYbdqf4Ms3KsTKRo2sUrwRNja2r62BSPa',
+    dex: 'meteora-damm-v2',
+    side: 'base',
+    launchCurve: false,
+    createdAt: created,
+    reserveUsd: 0.000404898938935341,
+    volume24hUsd: 0,
+    minute: [c(created, 7.2, 5_000)],
+    hour: [c(created - (created % 3600), 7.2, 5_000), c(created + 86_400 * 6, 7.24, 900)],
+    liquidityEvents: [
+      {
+        t: Date.parse('2026-12-01T06:51:55Z') / 1000,
+        kind: 'remove',
+        usd: 211_139.75,
+        from: REMOVER,
+        tx: 'PmNB54Ls1dNW5ES8EA7SX1DnAHx1Sqpb8Taxan3ydxWsuDoYS7nGUL76Dxp1fCnoPFZrpvEqbad1hCFsa5AHK8W',
+      },
+    ],
+    ...extra,
+  };
+}
+
+describe('liquidity pulled', () => {
+  const now = Date.parse('2026-12-05T16:00:00Z') / 1000;
+  const created = Date.parse('2026-11-25T06:54:02Z') / 1000;
+  const history = (pools: PoolHistory[]): MarketHistory => ({ mint: 'GThUuvC3NMqgJbu5PKCa1NnrPFSPwQehRjt656p4JTub', tracked: true, pools, sources: [], fetchedAt: now });
+
+  it('names the wallet that removed it when the pools are left nearly empty', () => {
+    const r = classifyFate(history([drainedPool()]), created, now);
+    expect(r.fate).toBe('liquidity-pulled');
+    expect(r.facts.largestRemover).toMatchObject({ wallet: REMOVER, tx: expect.stringMatching(/^PmNB54Ls/) });
+    expect(r.because).toMatch(/\$211\.1k/);
+    expect(r.because).toMatch(/8cw9…dMRp/);
+  });
+
+  it('is not called pulled while the token still has liquidity elsewhere', () => {
+    const elsewhere = { ...drainedPool(), address: 'Other', reserveUsd: 50_000, liquidityEvents: null };
+    expect(classifyFate(history([drainedPool(), elsewhere]), created, now).fate).not.toBe('liquidity-pulled');
+  });
+
+  it('small removals are ordinary trading, not a pull', () => {
+    const small = drainedPool({ liquidityEvents: [{ t: now - 100, kind: 'remove', usd: 999, from: REMOVER, tx: 'x' }] });
+    expect(classifyFate(history([small]), created, now).fate).not.toBe('liquidity-pulled');
+  });
+
+  it('the real GT token is not called pulled: its main pools still hold liquidity', () => {
+    const j = fixture('gt-usdc-GThUuvC3');
+    expect(classifyFate(j.history, j.createdAt, j.recordedAt).fate).not.toBe('liquidity-pulled');
+  });
+});
+
+const candle = fc.record({
+  t: fc.integer({ min: 1_700_000_000, max: 1_700_200_000 }),
+  price: fc.double({ min: 1e-12, max: 1e3, noNaN: true }),
+  spread: fc.double({ min: 1, max: 5, noNaN: true }),
+  v: fc.double({ min: 0, max: 1e6, noNaN: true }),
+}).map(({ t, price, spread, v }): Candle => ({ t, open: price, high: price * spread, low: price / spread, close: price, volumeUsd: v }));
+
+const pool = fc.record({
+  launchCurve: fc.boolean(),
+  reserveUsd: fc.double({ min: 0, max: 1e6, noNaN: true }),
+  volume24hUsd: fc.double({ min: 0, max: 1e6, noNaN: true }),
+  minute: fc.array(candle, { maxLength: 15 }),
+  hour: fc.array(candle, { maxLength: 15 }),
+  removed: fc.option(fc.double({ min: 0, max: 1e6, noNaN: true }), { nil: null }),
+}).map(({ launchCurve, reserveUsd, volume24hUsd, minute, hour, removed }): PoolHistory => ({
+  address: 'P', dex: launchCurve ? 'pump-fun' : 'pumpswap', side: 'base', launchCurve, createdAt: 1_700_000_000, reserveUsd, volume24hUsd, minute, hour,
+  liquidityEvents: removed === null ? null : [{ t: 1_700_000_100, kind: 'remove', usd: removed, from: 'W', tx: 'T' }],
+}));
+
+const market = fc.record({ tracked: fc.boolean(), pools: fc.array(pool, { minLength: 1, maxLength: 3 }) })
+  .map(({ tracked, pools }): MarketHistory => ({ mint: 'M', tracked, pools: tracked ? pools : [], sources: [], fetchedAt: 0 }));
+
+describe('fate rules hold for any market history', () => {
+  it('apply in their stated order, each with its stated threshold', () => {
+    fc.assert(
+      fc.property(market, fc.integer({ min: 0, max: 200_000 }), (h, age) => {
+        const createdAt = 1_700_000_000;
+        const now = createdAt + age;
+        const r = classifyFate(h, createdAt, now);
+        const f = r.facts;
+        expect(r.fate === 'not-tracked').toBe(!h.tracked);
+        if (!h.tracked) return;
+        expect(r.fate === 'too-new').toBe(age < RULES.tooNewSeconds);
+        if (age < RULES.tooNewSeconds) return;
+        const pulled = !!f.largestRemover && f.liquidityRemovedUsd >= RULES.pulledMinUsd && f.reserveUsd < f.liquidityRemovedUsd * RULES.pulledRemainingFraction;
+        expect(r.fate === 'liquidity-pulled').toBe(pulled);
+        if (pulled) return;
+        const collapsed = f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds;
+        expect(r.fate === 'collapsed-within-a-day').toBe(collapsed);
+        if (collapsed) return;
+        const never = !f.graduated && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd;
+        expect(r.fate === 'never-took-off').toBe(never);
+        if (never) return;
+        expect(['still-trading', 'faded']).toContain(r.fate);
+        if (r.fate === 'still-trading') expect(f.volume24hUsd).toBeGreaterThanOrEqual(RULES.stillTradingMinVolume24hUsd);
+      }),
+      { numRuns: 500 },
+    );
+  });
+
+  it('keep facts in range and never accuse anyone', () => {
+    fc.assert(
+      fc.property(market, fc.integer({ min: 0, max: 200_000 }), (h, age) => {
+        const r = classifyFate(h, 1_700_000_000, 1_700_000_000 + age);
+        if (r.facts.dropFromPeak !== null) {
+          expect(r.facts.dropFromPeak).toBeGreaterThanOrEqual(0);
+          expect(r.facts.dropFromPeak).toBeLessThanOrEqual(1);
+        }
+        expect(`${r.headline} ${r.because}`).not.toMatch(/scam|rug|fraud|thief|criminal/i);
+        expect(r.headline.length).toBeGreaterThan(0);
+      }),
+      { numRuns: 300 },
+    );
+  });
+});
+
+describe('formatting', () => {
+  it('reads naturally', () => {
+    expect(fmtUsd(802)).toBe('$802');
+    expect(fmtUsd(1_000)).toBe('$1,000');
+    expect(fmtUsd(211_139.75)).toBe('$211.1k');
+    expect(fmtUsd(1_400_000)).toBe('$1.4M');
+    expect(fmtDuration(59)).toBe('59 seconds');
+    expect(fmtDuration(60)).toBe('1 minute');
+    expect(fmtDuration(3 * 3600)).toBe('3 hours');
+    expect(fmtDuration(24 * 3600)).toBe('24 hours');
+    expect(fmtDuration(23 * 86_400)).toBe('23 days');
+  });
+});
