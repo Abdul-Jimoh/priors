@@ -139,9 +139,24 @@ describe('CoinGecko client', () => {
       cg.walletTransfers(WALLET, { from: '2026-01-01' }),
       cg.walletTransfers(WALLET, { from: 'yesterday', to: 'today' }),
       cg.newPools(0),
+      cg.poolOhlcv(POOL, 'hour', { beforeTimestamp: 1e21 }),
+      cg.poolOhlcv(POOL, 'hour', { beforeTimestamp: 1_700_000_000_000 }), // milliseconds, not seconds
+      cg.walletTransfers(WALLET, { from: '2026-13-01', to: '2026-12-31' }),
+      cg.walletTransfers(WALLET, { from: '2026-02-30', to: '2026-03-01' }),
+      cg.walletTransfers(WALLET, { from: '2026-12-01T99:99', to: '2026-12-02' }),
+      cg.tokenInfo(MINT).then(() => cg.tokenPools(MINT, Number.NaN)),
+      cg.tokenPools(MINT, -1),
     ];
     for (const p of bad) await expect(p).rejects.toBeInstanceOf(RangeError);
-    expect(calls).toHaveLength(0);
+    expect(calls).toHaveLength(1); // only the valid tokenInfo call went out
+  });
+
+  it('accepts well-formed options', async () => {
+    const { cg, calls } = setup();
+    await cg.poolOhlcv(POOL, 'minute', { beforeTimestamp: 1_796_460_000, aggregate: 15, limit: 1000, token: 'quote' });
+    await cg.walletTransfers(WALLET, { from: '2026-11-30', to: '2026-12-05T13:45', direction: 'out', perPage: 300 });
+    await cg.walletTransfers(WALLET, { from: '1796000000', to: '1796460000' });
+    expect(calls).toHaveLength(3);
   });
 
   it('treats a cache read that never answers as a miss', async () => {

@@ -47,6 +47,22 @@ function check(ok: boolean, message: string): void {
   if (!ok) throw new RangeError(message);
 }
 
+/** Seconds between 2020 and 2100: anything else is a mistake, not a query. */
+function isUnixSeconds(n: unknown): boolean {
+  return Number.isInteger(n) && (n as number) >= 1_577_836_800 && (n as number) < 4_102_444_800;
+}
+
+/** YYYY-MM-DD or YYYY-MM-DDTHH:MM that names a real moment, or unix seconds. */
+export function isDateParam(s: string): boolean {
+  if (/^\d{10}$/.test(s)) return isUnixSeconds(Number(s));
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(s);
+  if (!m) return false;
+  const [y, mo, d, h = '0', mi = '0'] = m.slice(1).map((x) => x ?? '0');
+  const t = Date.UTC(+y, +mo - 1, +d, +h, +mi);
+  const back = new Date(t);
+  return back.getUTCFullYear() === +y && back.getUTCMonth() === +mo - 1 && back.getUTCDate() === +d && back.getUTCHours() === +h && back.getUTCMinutes() === +mi && isUnixSeconds(t / 1000);
+}
+
 function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
   return new Promise((resolve) => {
     const t = setTimeout(() => resolve(fallback), ms);
@@ -109,6 +125,7 @@ export class CoinGecko {
 
   /** Cache, then rate limit, then call. The endpoint string is both the cache key and the source shown to users. */
   private get<T>(endpoint: string, ttlMs: number, call: () => Promise<T>): Promise<Sourced<T>> {
+    if (!(Number.isFinite(ttlMs) && ttlMs > 0)) return Promise.reject(new RangeError('ttlMs must be a positive number'));
     // Identical requests already on their way share one upstream call.
     const pending = this.inflight.get(endpoint);
     if (pending) return pending as Promise<Sourced<T>>;
@@ -186,7 +203,7 @@ export class CoinGecko {
     assertSolanaAddress(pool, 'pool');
     check((TIMEFRAMES as readonly string[]).includes(timeframe), `timeframe must be one of ${TIMEFRAMES.join(', ')}`);
     if (opts.aggregate !== undefined) check(Number.isInteger(opts.aggregate) && opts.aggregate > 0 && opts.aggregate <= 240, 'aggregate must be a positive integer');
-    if (opts.beforeTimestamp !== undefined) check(Number.isInteger(opts.beforeTimestamp) && opts.beforeTimestamp > 0, 'beforeTimestamp must be a positive integer');
+    if (opts.beforeTimestamp !== undefined) check(isUnixSeconds(opts.beforeTimestamp), 'beforeTimestamp must be a unix time in seconds');
     if (opts.limit !== undefined) check(Number.isInteger(opts.limit) && opts.limit >= 1 && opts.limit <= 1000, 'limit must be 1-1000');
     if (opts.token !== undefined) check(opts.token === 'base' || opts.token === 'quote', "token must be 'base' or 'quote'");
     const q = {
@@ -213,7 +230,7 @@ export class CoinGecko {
     if (opts.direction !== undefined) check(opts.direction === 'in' || opts.direction === 'out', "direction must be 'in' or 'out'");
     if (opts.perPage !== undefined) check(Number.isInteger(opts.perPage) && opts.perPage >= 1 && opts.perPage <= 300, 'perPage must be 1-300');
     if (opts.cursor !== undefined) check(/^[A-Za-z0-9_\-=+/.:]{1,512}$/.test(opts.cursor), 'cursor has unexpected characters');
-    for (const d of [opts.from, opts.to]) if (d !== undefined) check(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$|^\d{9,11}$/.test(d), 'from/to must be YYYY-MM-DD[THH:MM] or a unix time');
+    for (const d of [opts.from, opts.to]) if (d !== undefined) check(isDateParam(d), 'from/to must be a real YYYY-MM-DD[THH:MM] date or a unix time');
     check((opts.from === undefined) === (opts.to === undefined), 'from and to go together');
     const q = {
       direction: opts.direction,
