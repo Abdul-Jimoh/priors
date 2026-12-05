@@ -37,7 +37,7 @@ for (const [f, ds] of funders) {
 }
 const today = new Date().toISOString().slice(0, 10);
 const out = `test/fixtures/funders/profiles-${today}.json`;
-writeFileSync(out, JSON.stringify({ measured: new Date().toISOString(), source: 'scripts/verify/08-funders.ts', deployers: devs.size, undeterminedFunder: undetermined,
+writeFileSync(out, JSON.stringify({ measured: new Date().toISOString(), source: 'scripts/verify/08-funders.ts', requestedDeployers: N, deployers: devs.size, undeterminedFunder: undetermined,
   fields: 'sigsSeen = signatures returned for limit 1000; spanHours = newest minus oldest of those; distinctRecipients = SOL transfer recipients in the latest 100 succeeded txs',
   profiles }, null, 1) + '\n');
 console.log('wrote', out);
