@@ -10,7 +10,7 @@ async function walk(limit: number, filters: any = {}) {
 }
 for (const limit of [100, 1000]) {
   const t0 = Date.now(); try { const r = await walk(limit); console.log(JSON.stringify({ strategy: `sequential limit=${limit}`, ...r, ms: Date.now() - t0 })); }
-  catch (e: any) { console.log(`limit=${limit} error`, String(e.message).slice(0, 200)); }
+  catch (e: any) { console.log(`limit=${limit} error`, String(e.message).replace(/api-key=[^"& ]+/g, 'api-key=REDACTED').slice(0, 200)); }
 }
 // Parallel time slices: bounds from cheap signature-mode calls
 const newest: any = await rpc('getTransactionsForAddress', [dev, { limit: 1, sortOrder: 'desc' }]);
