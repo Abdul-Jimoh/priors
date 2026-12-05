@@ -1,0 +1,71 @@
+{
+ "label": "old",
+ "mint": "GDrYcrrySoXawKkntHy54Cxb5aVjgyQ3LE5YPV6opump",
+ "createdAt": 1794830745,
+ "recordedAt": 1796489553,
+ "history": {
+  "mint": "GDrYcrrySoXawKkntHy54Cxb5aVjgyQ3LE5YPV6opump",
+  "tracked": true,
+  "pools": [
+   {
+    "address": "97hK95BUbiT7LSY7CnB222ALMHUfecKmtA3r8cHmanWi",
+    "dex": "pump-fun",
+    "side": "base",
+    "launchCurve": true,
+    "createdAt": 1794830745,
+    "reserveUsd": 130.4076,
+    "volume24hUsd": 0,
+    "minute": [
+     {
+      "t": 1794830700,
+      "open": 0.0000019925946344753566,
+      "high": 0.000002501961183928525,
+      "low": 0.0000010508813687492497,
+      "close": 0.0000014450338141944893,
+      "volumeUsd": 160.9413333155263
+     },
+     {
+      "t": 1794830760,
+      "open": 0.0000014450338141944893,
+      "high": 0.000002454302695086482,
+      "low": 1.235744307633174e-7,
+      "close": 1.5794267789318377e-7,
+      "volumeUsd": 107.41714067526375
+     }
+    ],
+    "hour": [
+     {
+      "t": 1794830400,
+      "open": 0.0000019925946344753566,
+      "high": 0.000002501961183928525,
+      "low": 1.235744307633174e-7,
+      "close": 1.5794267789318377e-7,
+      "volumeUsd": 268.35847399079006
+     }
+    ],
+    "liquidityEvents": null
+   }
+  ],
+  "sources": [
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/tokens/GDrYcrrySoXawKkntHy54Cxb5aVjgyQ3LE5YPV6opump/pools?include=base_token%2Cquote_token%2Cdex&include_inactive_source=true",
+    "fetchedAt": "2026-12-05T16:52:33.662Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/97hK95BUbiT7LSY7CnB222ALMHUfecKmtA3r8cHmanWi/ohlcv/minute?before_timestamp=1794890745&currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:34.196Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/97hK95BUbiT7LSY7CnB222ALMHUfecKmtA3r8cHmanWi/ohlcv/hour?currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:34.144Z",
+    "cached": false
+   }
+  ],
+  "fetchedAt": 1796489553
+ }
+}

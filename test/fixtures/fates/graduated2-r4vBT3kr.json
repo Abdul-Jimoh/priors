@@ -1,0 +1,263 @@
+{
+ "label": "graduated2",
+ "mint": "r4vBT3krK2kT9PSqwkVqDeCUJwEXcDokXMHjhAJpump",
+ "createdAt": 1796468264,
+ "recordedAt": 1796489549,
+ "history": {
+  "mint": "r4vBT3krK2kT9PSqwkVqDeCUJwEXcDokXMHjhAJpump",
+  "tracked": true,
+  "pools": [
+   {
+    "address": "6CZwXVVkehxde1WpcpAu4yqYv38LcwdMwenMzEcPzcgR",
+    "dex": "pumpswap",
+    "side": "base",
+    "launchCurve": false,
+    "createdAt": 1796468618,
+    "reserveUsd": 0.8985,
+    "volume24hUsd": 119.290552737,
+    "minute": [
+     {
+      "t": 1796468580,
+      "open": 2.225836121763391e-8,
+      "high": 7.429353134542314e-8,
+      "low": 5.730440615547749e-9,
+      "close": 8.658379766471914e-9,
+      "volumeUsd": 71.75319271330541
+     },
+     {
+      "t": 1796468640,
+      "open": 8.658379766471914e-9,
+      "high": 2.994329155009456e-8,
+      "low": 1.1316991768648943e-9,
+      "close": 1.4745219473031308e-9,
+      "volumeUsd": 43.96595367151323
+     },
+     {
+      "t": 1796468700,
+      "open": 1.4745219473031308e-9,
+      "high": 2.0556588203305013e-9,
+      "low": 1.2675365367716897e-9,
+      "close": 2.0556588203305013e-9,
+      "volumeUsd": 0.6184995299209053
+     },
+     {
+      "t": 1796468880,
+      "open": 2.0556588203305013e-9,
+      "high": 2.0556588203305013e-9,
+      "low": 1.238630475377607e-9,
+      "close": 1.5131824013549943e-9,
+      "volumeUsd": 1.5945278620514245
+     },
+     {
+      "t": 1796468940,
+      "open": 1.5131824013549943e-9,
+      "high": 1.913138451783248e-9,
+      "low": 4.928397664563005e-10,
+      "close": 4.928397664563005e-10,
+      "volumeUsd": 1.2472152422416567
+     },
+     {
+      "t": 1796469180,
+      "open": 4.928397664563005e-10,
+      "high": 4.928397664563005e-10,
+      "low": 3.925366147974701e-10,
+      "close": 3.925366147974701e-10,
+      "volumeUsd": 0.014237077609318194
+     },
+     {
+      "t": 1796469480,
+      "open": 3.925366147974701e-10,
+      "high": 3.925366147974701e-10,
+      "low": 3.79097553577713e-10,
+      "close": 3.79097553577713e-10,
+      "volumeUsd": 0.0017448576209247333
+     },
+     {
+      "t": 1796469540,
+      "open": 3.79097553577713e-10,
+      "high": 3.79097553577713e-10,
+      "low": 3.230176029445749e-10,
+      "close": 3.230176029445749e-10,
+      "volumeUsd": 0.07873912121008728
+     },
+     {
+      "t": 1796472240,
+      "open": 3.230176029445749e-10,
+      "high": 3.230176029445749e-10,
+      "low": 2.701201551935028e-10,
+      "close": 2.701201551935028e-10,
+      "volumeUsd": 0.00480819577660097
+     },
+     {
+      "t": 1796472300,
+      "open": 2.701201551935028e-10,
+      "high": 2.7741431185888845e-10,
+      "low": 2.701201551935028e-10,
+      "close": 2.7741431185888845e-10,
+      "volumeUsd": 0.011242021273752132
+     },
+     {
+      "t": 1796484840,
+      "open": 2.7741431185888845e-10,
+      "high": 2.7741431185888845e-10,
+      "low": 2.757496484982832e-10,
+      "close": 2.757496484982832e-10,
+      "volumeUsd": 0.0003924445094866203
+     }
+    ],
+    "hour": [
+     {
+      "t": 1796468400,
+      "open": 2.225836121763391e-8,
+      "high": 7.429353134542314e-8,
+      "low": 3.230176029445749e-10,
+      "close": 3.230176029445749e-10,
+      "volumeUsd": 119.27411007547296
+     },
+     {
+      "t": 1796472000,
+      "open": 3.230176029445749e-10,
+      "high": 3.230176029445749e-10,
+      "low": 2.701201551935028e-10,
+      "close": 2.7741431185888845e-10,
+      "volumeUsd": 0.016050217050353102
+     },
+     {
+      "t": 1796482800,
+      "open": 2.7741431185888845e-10,
+      "high": 2.7741431185888845e-10,
+      "low": 2.757496484982832e-10,
+      "close": 2.757496484982832e-10,
+      "volumeUsd": 0.0003924445094866203
+     }
+    ],
+    "liquidityEvents": []
+   },
+   {
+    "address": "5D6FAdFpB1fmWtXW3w2iFrv5VvppUUjpfcNEWLw7u8fL",
+    "dex": "pump-fun",
+    "side": "base",
+    "launchCurve": true,
+    "createdAt": 1796468264,
+    "reserveUsd": 0,
+    "volume24hUsd": 1774.5351537654,
+    "minute": [
+     {
+      "t": 1796468220,
+      "open": 0.000001581158093948679,
+      "high": 0.0000027808919172895977,
+      "low": 0.0000012192467048653347,
+      "close": 0.0000022504682574990386,
+      "volumeUsd": 251.57054590830023
+     },
+     {
+      "t": 1796468280,
+      "open": 0.0000022504682574990386,
+      "high": 0.0000027234358088049476,
+      "low": 1.7510425824750133e-8,
+      "close": 6.768326742557614e-8,
+      "volumeUsd": 620.637119255737
+     },
+     {
+      "t": 1796468340,
+      "open": 6.768326742557614e-8,
+      "high": 4.686572835306956e-7,
+      "low": 6.768326742557614e-8,
+      "close": 1.8640427170790179e-7,
+      "volumeUsd": 195.98976151729465
+     },
+     {
+      "t": 1796468400,
+      "open": 1.8640427170790179e-7,
+      "high": 0.0000029258593034171295,
+      "low": 1.2236419026821192e-7,
+      "close": 2.0044202112965344e-7,
+      "volumeUsd": 460.7452769307659
+     },
+     {
+      "t": 1796468460,
+      "open": 2.0044202112965344e-7,
+      "high": 3.4894662235045066e-7,
+      "low": 4.711765466874403e-8,
+      "close": 4.711765466874403e-8,
+      "volumeUsd": 84.1168066095387
+     },
+     {
+      "t": 1796468520,
+      "open": 4.711765466874403e-8,
+      "high": 1.7722948653887992e-7,
+      "low": 4.6385723538471736e-9,
+      "close": 1.2414115574197912e-8,
+      "volumeUsd": 130.56264222507704
+     },
+     {
+      "t": 1796468580,
+      "open": 1.2414115574197912e-8,
+      "high": 2.410230820517681e-8,
+      "low": 4.535667815874585e-9,
+      "close": 1.9693456783240143e-8,
+      "volumeUsd": 30.91300131866248
+     }
+    ],
+    "hour": [
+     {
+      "t": 1796464800,
+      "open": 0.000001581158093948679,
+      "high": 0.0000027808919172895977,
+      "low": 1.7510425824750133e-8,
+      "close": 1.8640427170790179e-7,
+      "volumeUsd": 1068.197426681332
+     },
+     {
+      "t": 1796468400,
+      "open": 1.8640427170790179e-7,
+      "high": 0.0000029258593034171295,
+      "low": 4.535667815874585e-9,
+      "close": 1.9693456783240143e-8,
+      "volumeUsd": 706.3377270840441
+     }
+    ],
+    "liquidityEvents": null
+   }
+  ],
+  "sources": [
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/tokens/r4vBT3krK2kT9PSqwkVqDeCUJwEXcDokXMHjhAJpump/pools?include=base_token%2Cquote_token%2Cdex&include_inactive_source=true",
+    "fetchedAt": "2026-12-05T16:52:30.372Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/6CZwXVVkehxde1WpcpAu4yqYv38LcwdMwenMzEcPzcgR/ohlcv/minute?before_timestamp=1796489549&currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:30.843Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/6CZwXVVkehxde1WpcpAu4yqYv38LcwdMwenMzEcPzcgR/ohlcv/hour?currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:30.847Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/6CZwXVVkehxde1WpcpAu4yqYv38LcwdMwenMzEcPzcgR/liquidity_events?per_page=50",
+    "fetchedAt": "2026-12-05T16:52:31.324Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/5D6FAdFpB1fmWtXW3w2iFrv5VvppUUjpfcNEWLw7u8fL/ohlcv/minute?before_timestamp=1796489549&currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:31.806Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/5D6FAdFpB1fmWtXW3w2iFrv5VvppUUjpfcNEWLw7u8fL/ohlcv/hour?currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:31.785Z",
+    "cached": false
+   }
+  ],
+  "fetchedAt": 1796489549
+ }
+}

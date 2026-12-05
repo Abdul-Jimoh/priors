@@ -1,0 +1,95 @@
+{
+ "label": "new",
+ "mint": "2YemzLNPLFxtSf3s9VtW8CgzNX7BYYirCCq2AjCXpump",
+ "createdAt": 1796474799,
+ "recordedAt": 1796489552,
+ "history": {
+  "mint": "2YemzLNPLFxtSf3s9VtW8CgzNX7BYYirCCq2AjCXpump",
+  "tracked": true,
+  "pools": [
+   {
+    "address": "FDBvVK2me4RwcCrdy8jteAKDKpoUjYcLhf73iCE1gYb3",
+    "dex": "pump-fun",
+    "side": "base",
+    "launchCurve": true,
+    "createdAt": 1796474799,
+    "reserveUsd": 59.5675,
+    "volume24hUsd": 348.7501175659,
+    "minute": [
+     {
+      "t": 1796474760,
+      "open": 0.000001549042102822193,
+      "high": 0.000003978221117866549,
+      "low": 6.832731710726033e-7,
+      "close": 0.0000013904771604827008,
+      "volumeUsd": 165.63792495074688
+     },
+     {
+      "t": 1796474820,
+      "open": 0.0000013904771604827008,
+      "high": 0.000004869081547639849,
+      "low": 1.599258750845858e-7,
+      "close": 1.5996313435446788e-7,
+      "volumeUsd": 173.14285318682872
+     },
+     {
+      "t": 1796474880,
+      "open": 1.5996313435446788e-7,
+      "high": 1.7854613675934408e-7,
+      "low": 8.000644375098565e-8,
+      "close": 8.000644375098565e-8,
+      "volumeUsd": 9.93267791644328
+     },
+     {
+      "t": 1796477700,
+      "open": 8.000644375098565e-8,
+      "high": 8.000644375098565e-8,
+      "low": 7.759984030285411e-8,
+      "close": 7.759984030285411e-8,
+      "volumeUsd": 0.03666151192758514
+     }
+    ],
+    "hour": [
+     {
+      "t": 1796472000,
+      "open": 0.000001549042102822193,
+      "high": 0.000004869081547639849,
+      "low": 8.000644375098565e-8,
+      "close": 8.000644375098565e-8,
+      "volumeUsd": 348.7134560540189
+     },
+     {
+      "t": 1796475600,
+      "open": 8.000644375098565e-8,
+      "high": 8.000644375098565e-8,
+      "low": 7.759984030285411e-8,
+      "close": 7.759984030285411e-8,
+      "volumeUsd": 0.03666151192758514
+     }
+    ],
+    "liquidityEvents": null
+   }
+  ],
+  "sources": [
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/tokens/2YemzLNPLFxtSf3s9VtW8CgzNX7BYYirCCq2AjCXpump/pools?include=base_token%2Cquote_token%2Cdex&include_inactive_source=true",
+    "fetchedAt": "2026-12-05T16:52:32.550Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/FDBvVK2me4RwcCrdy8jteAKDKpoUjYcLhf73iCE1gYb3/ohlcv/minute?before_timestamp=1796489552&currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:32.972Z",
+    "cached": false
+   },
+   {
+    "provider": "coingecko",
+    "endpoint": "/onchain/networks/solana/pools/FDBvVK2me4RwcCrdy8jteAKDKpoUjYcLhf73iCE1gYb3/ohlcv/hour?currency=usd&limit=1000&token=base",
+    "fetchedAt": "2026-12-05T16:52:32.963Z",
+    "cached": false
+   }
+  ],
+  "fetchedAt": 1796489552
+ }
+}
