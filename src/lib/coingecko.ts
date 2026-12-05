@@ -37,7 +37,25 @@ type PoolOhlcv = Awaited<ReturnType<SDK['onchain']['networks']['pools']['ohlcv']
 type WalletTransfers = Awaited<ReturnType<SDK['onchain']['networks']['wallets']['transfers']['get']>>;
 type NewPools = Awaited<ReturnType<SDK['onchain']['networks']['newPools']['getNetwork']>>;
 
-export type Timeframe = 'day' | 'hour' | 'minute';
+export const TIMEFRAMES = ['day', 'hour', 'minute'] as const;
+export type Timeframe = (typeof TIMEFRAMES)[number];
+
+/** How long a cache read may take before it counts as a miss (a stalled database must not stall answers). */
+const CACHE_READ_TIMEOUT_MS = 2_000;
+
+function check(ok: boolean, message: string): void {
+  if (!ok) throw new RangeError(message);
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const t = setTimeout(() => resolve(fallback), ms);
+    p.then(
+      (v) => { clearTimeout(t); resolve(v); },
+      () => { clearTimeout(t); resolve(fallback); },
+    );
+  });
+}
 
 function path(p: string, q: Record<string, string | number | boolean | undefined> = {}): string {
   const qs = Object.entries(q)
@@ -101,8 +119,8 @@ export class CoinGecko {
 
   private async fetchThroughCache<T>(endpoint: string, ttlMs: number, call: () => Promise<T>): Promise<Sourced<T>> {
     const key = `cg:${endpoint}`;
-    // A broken cache costs speed, not answers: fall through to the API.
-    const hit = await this.cache.get<T>(key).catch(() => null);
+    // A broken or stalled cache costs speed, not answers: fall through to the API.
+    const hit = await withTimeout(this.cache.get<T>(key), CACHE_READ_TIMEOUT_MS, null);
     if (hit) return { data: hit.value, source: this.source(endpoint, hit.fetchedAt, true) };
     const data = await this.withRetries(call);
     const t = this.now();
@@ -166,6 +184,11 @@ export class CoinGecko {
     ttlMs: number = TTL.tenMinutes,
   ): Promise<Sourced<PoolOhlcv>> {
     assertSolanaAddress(pool, 'pool');
+    check((TIMEFRAMES as readonly string[]).includes(timeframe), `timeframe must be one of ${TIMEFRAMES.join(', ')}`);
+    if (opts.aggregate !== undefined) check(Number.isInteger(opts.aggregate) && opts.aggregate > 0 && opts.aggregate <= 240, 'aggregate must be a positive integer');
+    if (opts.beforeTimestamp !== undefined) check(Number.isInteger(opts.beforeTimestamp) && opts.beforeTimestamp > 0, 'beforeTimestamp must be a positive integer');
+    if (opts.limit !== undefined) check(Number.isInteger(opts.limit) && opts.limit >= 1 && opts.limit <= 1000, 'limit must be 1-1000');
+    if (opts.token !== undefined) check(opts.token === 'base' || opts.token === 'quote', "token must be 'base' or 'quote'");
     const q = {
       aggregate: opts.aggregate?.toString(),
       before_timestamp: opts.beforeTimestamp,
@@ -187,6 +210,11 @@ export class CoinGecko {
   ): Promise<Sourced<WalletTransfers>> {
     assertSolanaAddress(wallet, 'wallet');
     if (opts.token !== undefined) assertSolanaAddress(opts.token, 'token');
+    if (opts.direction !== undefined) check(opts.direction === 'in' || opts.direction === 'out', "direction must be 'in' or 'out'");
+    if (opts.perPage !== undefined) check(Number.isInteger(opts.perPage) && opts.perPage >= 1 && opts.perPage <= 300, 'perPage must be 1-300');
+    if (opts.cursor !== undefined) check(/^[A-Za-z0-9_\-=+/.:]{1,512}$/.test(opts.cursor), 'cursor has unexpected characters');
+    for (const d of [opts.from, opts.to]) if (d !== undefined) check(/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2})?$|^\d{9,11}$/.test(d), 'from/to must be YYYY-MM-DD[THH:MM] or a unix time');
+    check((opts.from === undefined) === (opts.to === undefined), 'from and to go together');
     const q = {
       direction: opts.direction,
       token: opts.token,

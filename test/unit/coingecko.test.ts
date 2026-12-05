@@ -1,4 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { randomBytes } from 'node:crypto';
+import { base58Encode } from '@/lib/solana/base58';
 import { createClient } from '@libsql/client';
 import { SqlCache, type Cache } from '@/lib/cache';
 import { RateLimiter } from '@/lib/limiter';
@@ -11,6 +13,10 @@ const MINT = '9DwSUSVJ6DLgqMnLV3XPb1A2STcwKisSVqUtA1Aspump';
 const MINT2 = 'GA2uKmzDd4J5d32T6aMJiEYA1ZzB1m996yd8qb78uiH7';
 const POOL = '4wTV1YmiEkRvAtNtsSGPtUrqRYQMe5SKy2uB4Jjaxnjf';
 const WALLET = 'De7ZaDfEmFtWk8gjVivLeNmR9r7HgaqxiP8hfYwBWF8q';
+
+function randomAddresses(n: number): string[] {
+  return Array.from({ length: n }, () => base58Encode(randomBytes(32)));
+}
 
 type Reply = { status: number; body?: unknown } | 'network-error';
 
@@ -97,26 +103,15 @@ describe('CoinGecko client', () => {
 
   it('splits multi-token lookups into calls of at most 30 distinct addresses, whatever the input order', async () => {
     const { cg, calls } = setup();
-    // 65 distinct valid addresses, derived from real ones by rotating characters, plus duplicates.
-    const base = [MINT, MINT2, POOL, WALLET];
-    const mints = new Set<string>();
-    for (let i = 0; mints.size < 65; i++) {
-      const b = base[i % 4];
-      const k = Math.floor(i / 4) % b.length;
-      const cand = b.slice(k) + b.slice(0, k);
-      if (/^[1-9A-HJ-NP-Za-km-z]+$/.test(cand)) mints.add(cand);
-    }
-    const list = [...mints].filter((m) => m.length >= 32);
-    const { isSolanaAddress } = await import('@/lib/solana/address');
-    const valid = list.filter(isSolanaAddress);
-    const r = await cg.tokensMulti([...valid, ...valid.slice(0, 5)]);
+    const mints = randomAddresses(65);
+    const r = await cg.tokensMulti([...mints, ...mints.slice(0, 5)]);
     const sizes = calls.map((c) => decodeURIComponent(c.url.pathname.split('/multi/')[1]).split(',').length);
-    expect(sizes.every((n) => n <= 30)).toBe(true);
-    expect(sizes.reduce((a, b) => a + b, 0)).toBe(valid.length);
-    expect(r).toHaveLength(Math.ceil(valid.length / 30));
-    const before = calls.length;
-    await cg.tokensMulti([...valid].reverse());
-    expect(calls.length).toBe(before); // same set, any order: all cache hits
+    expect(sizes).toEqual([30, 30, 5]);
+    const sentMints = calls.flatMap((c) => decodeURIComponent(c.url.pathname.split('/multi/')[1]).split(','));
+    expect(new Set(sentMints)).toEqual(new Set(mints));
+    expect(r).toHaveLength(3);
+    await cg.tokensMulti([...mints].reverse());
+    expect(calls).toHaveLength(3); // same set in any order: all cache hits
   });
 
   it('rejects anything that is not a Solana address before calling out', async () => {
@@ -126,7 +121,42 @@ describe('CoinGecko client', () => {
     await expect(cg.walletTransfers('0xabc')).rejects.toBeInstanceOf(InvalidAddressError);
     await expect(cg.poolOhlcv('../../x', 'hour')).rejects.toBeInstanceOf(InvalidAddressError);
     await expect(cg.tokensMulti([MINT, 'nope'])).rejects.toBeInstanceOf(InvalidAddressError);
+    await expect(cg.walletTransfers(WALLET, { token: 'base&x=1' })).rejects.toBeInstanceOf(InvalidAddressError);
     expect(calls).toHaveLength(0);
+  });
+
+  it('rejects options outside what the API accepts, before calling out', async () => {
+    const { cg, calls } = setup();
+    const bad: Promise<unknown>[] = [
+      cg.poolOhlcv(POOL, 'hour/../../x' as never),
+      cg.poolOhlcv(POOL, 'hour', { aggregate: Number.NaN }),
+      cg.poolOhlcv(POOL, 'hour', { limit: -5 }),
+      cg.poolOhlcv(POOL, 'hour', { limit: 1001 }),
+      cg.poolOhlcv(POOL, 'hour', { token: 'base&x=1' as never }),
+      cg.walletTransfers(WALLET, { direction: 'sideways' as never }),
+      cg.walletTransfers(WALLET, { perPage: 1e9 }),
+      cg.walletTransfers(WALLET, { cursor: 'a b&d=e?#' }),
+      cg.walletTransfers(WALLET, { from: '2026-01-01' }),
+      cg.walletTransfers(WALLET, { from: 'yesterday', to: 'today' }),
+      cg.newPools(0),
+    ];
+    for (const p of bad) await expect(p).rejects.toBeInstanceOf(RangeError);
+    expect(calls).toHaveLength(0);
+  });
+
+  it('treats a cache read that never answers as a miss', async () => {
+    vi.useFakeTimers();
+    try {
+      const stalled: Cache = { get: () => new Promise(() => {}), set: async () => {} };
+      const { cg, calls } = setup({ cache: stalled });
+      const p = cg.tokenInfo(MINT);
+      await vi.advanceTimersByTimeAsync(2_500);
+      const r = await p;
+      expect(r.source.cached).toBe(false);
+      expect(calls).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('retries 429, 5xx and dropped connections, taking a limiter token for every attempt', async () => {
