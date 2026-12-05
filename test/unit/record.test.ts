@@ -47,9 +47,18 @@ describe('deployerRecord on real tokens', () => {
     expect(r.created).toBe(6);
     expect(r.judged).toBe(6);
     expect(r.fates).toMatchObject({ 'collapsed-within-a-day': 2, 'never-took-off': 2, faded: 1, 'too-new': 1 });
-    expect(r.summary).toMatch(/^This wallet launched 6 tokens\. 1 was launched in the last day, too soon to judge\. Of the older ones, 2 fell 90% within a day, 2 never took off, 1 faded\./);
+    expect(r.summary).toMatch(/^This wallet launched 6 tokens\. 1 was launched in the last day, too soon to judge\. Of the older ones, 2 fell 90% within 24 hours, 2 never took off, 1 faded\./);
     expect(r.summary).toMatch(/Half stopped trading within/);
     expect(r.likelyService).toBe(false);
+  });
+
+  it('the time to stop trading counts only tokens that stopped', async () => {
+    const r = await deployerRecord(deps(['trading', 'trading2', 'gt'].map(real)), WALLET);
+    expect(r.fates['still-trading']).toBe(3);
+    expect(r.medianActiveSeconds).toBeNull();
+    expect(r.summary).not.toMatch(/stopped/);
+    const mixed = await deployerRecord(deps(['trading', 'collapse', 'old'].map(real)), WALLET);
+    expect(mixed.summary).toMatch(/Of those no longer trading, half stopped within .+ of launch\./);
   });
 
   it('a new launcher with nothing before gets an even-handed sentence', async () => {
@@ -62,7 +71,7 @@ describe('deployerRecord on real tokens', () => {
     const r = await deployerRecord(d, WALLET);
     expect(d.marketCalls).toEqual([FIX.collapse.mint]);
     expect(r.fates['not-tracked']).toBe(1);
-    expect(r.summary).toMatch(/1 never traded/);
+    expect(r.summary).toMatch(/1 has no trading data on CoinGecko/);
   });
 
   it('leaves out plain mints CoinGecko never listed (scratch and test tokens)', async () => {

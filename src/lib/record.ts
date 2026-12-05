@@ -45,7 +45,7 @@ export interface DeployerRecord {
   signedForOthers: number;
   judged: number;
   fates: Record<Fate, number>;
-  /** Median time from launch to last trade, over judged launches that traded and are past the too-new window. */
+  /** Median time from launch to last trade, over judged launches that have stopped trading (not too new, not still trading). */
   medianActiveSeconds: number | null;
   /** Most launches were signed for other wallets: this looks like a launch service, not one launcher. */
   likelyService: boolean;
@@ -108,15 +108,22 @@ export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
   if (judgedPast <= 0) return `${lead}${recent}`;
 
   const parts: string[] = [];
-  if (f['collapsed-within-a-day']) parts.push(`${f['collapsed-within-a-day']} fell 90% within a day`);
+  const drop = Math.round((1 - RULES.collapseFraction) * 100);
+  if (f['collapsed-within-a-day']) parts.push(`${f['collapsed-within-a-day']} fell ${drop}% within ${fmtDuration(RULES.collapseWithinSeconds)}`);
   if (f['liquidity-pulled']) parts.push(`${f['liquidity-pulled']} had their liquidity removed`);
   if (f['never-took-off']) parts.push(`${f['never-took-off']} never took off`);
   if (f.faded) parts.push(`${f.faded} faded`);
   if (f['still-trading']) parts.push(`${f['still-trading']} ${f['still-trading'] === 1 ? 'is' : 'are'} still trading`);
-  if (f['not-tracked']) parts.push(`${f['not-tracked']} never traded`);
+  // CoinGecko not listing a token suggests it never traded; it does not prove it.
+  if (f['not-tracked']) parts.push(`${f['not-tracked']} ${f['not-tracked'] === 1 ? 'has' : 'have'} no trading data on CoinGecko`);
   const of =
     judgedPast < past ? ` Of the ${judgedPast} most recent from before that,` : tooNew ? ' Of the older ones,' : ' Of those,';
-  const life = r.medianActiveSeconds !== null ? ` Half stopped trading within ${fmtDuration(r.medianActiveSeconds)}.` : '';
+  const life =
+    r.medianActiveSeconds === null
+      ? ''
+      : f['still-trading']
+        ? ` Of those no longer trading, half stopped within ${fmtDuration(r.medianActiveSeconds)} of launch.`
+        : ` Half stopped trading within ${fmtDuration(r.medianActiveSeconds)} of launch.`;
   return `${lead}${recent}${of} ${parts.join(', ')}.${life}`;
 }
 
@@ -169,7 +176,7 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   const created = launches.filter((l) => l.role === 'created').length;
   const signedForOthers = launches.length - created;
   const active = launches
-    .filter((l) => l.fate && l.fate.fate !== 'too-new' && l.fate.fate !== 'not-tracked' && l.fate.facts.lastTradeAt !== null && l.blockTime !== null)
+    .filter((l) => l.fate && !['too-new', 'not-tracked', 'still-trading'].includes(l.fate.fate) && l.fate.facts.lastTradeAt !== null && l.blockTime !== null)
     .map((l) => Math.max(0, l.fate!.facts.lastTradeAt! + 60 - l.blockTime!));
 
   const base = {
