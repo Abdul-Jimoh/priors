@@ -11,7 +11,7 @@ for (let page = 1; page <= 10 && got.size < want.size; page++) {
     const mint = p.relationships.base_token.data.id.replace('solana_', '');
     let before: string | undefined; let oldest: any;
     for (;;) { const s: any[] = await rpc('getSignaturesForAddress', [mint, { limit: 1000, before }]); if (!s.length) break; oldest = s.at(-1); before = oldest.signature; if (s.length < 1000) break; }
-    const tx: any = await rpc('getTransaction', [oldest.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0 }]);
+    const tx: any = await rpc('getTransaction', [oldest.signature, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 }]);
     const progs = tx.transaction.message.instructions.map((i: any) => i.programId);
     const names = (tx.meta.logMessages as string[]).filter((l) => l.includes('Instruction:')).slice(0, 8);
     writeFileSync(`test/fixtures/tx/create-${dex}-${oldest.signature.slice(0, 8)}.json`, JSON.stringify({ mint, dex, signature: oldest.signature, tx }, null, 1));

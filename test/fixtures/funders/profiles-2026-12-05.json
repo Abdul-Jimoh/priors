@@ -1,0 +1,27 @@
+{
+  "measured": "2026-12-05",
+  "source": "scripts/verify/08-funders.ts: first SOL funders of 25 deployers of fresh Solana tokens (CoinGecko new_pools + token info), profiled with Helius getTransactionsForAddress",
+  "fields": "sigsSeen = signatures returned for limit 1000; spanHours = time between newest and oldest of those; distinctRecipients = SOL transfer recipients in the latest 100 succeeded txs",
+  "profiles": [
+    { "address": "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu", "sigsSeen": 1000, "spanHours": 1.95, "distinctRecipients": 60, "fundedDevsInSample": 2 },
+    { "address": "G53dc6YMDQeLXYR9ZueXks3e9B1Xbfzo6oDY8YzAnUuD", "sigsSeen": 1, "spanHours": 0, "distinctRecipients": 1, "fundedDevsInSample": 1 },
+    { "address": "FCYMJzEw2GPh4FEpegUZX8m91YXUfqDJDXmNhkAS4kKU", "sigsSeen": 1000, "spanHours": 208.33, "distinctRecipients": 15, "fundedDevsInSample": 1 },
+    { "address": "8mowmVCEewZ9W2cEaQyQeQEeSxhGr1hvRviLwozwNtBt", "sigsSeen": 1000, "spanHours": 51.78, "distinctRecipients": 18, "fundedDevsInSample": 1 },
+    { "address": "8DfHuYFv7VQ6wgcGtVDN2vtFn5ezF52hHNtPWYcqm8hU", "sigsSeen": 1000, "spanHours": 0.62, "distinctRecipients": 88, "fundedDevsInSample": 1 },
+    { "address": "79X5RqJiM5oHzheFrTe7GVfKe6ei57Lm9HBZeirkcU8B", "sigsSeen": 3, "spanHours": 0.37, "distinctRecipients": 1, "fundedDevsInSample": 1 },
+    { "address": "DK1jeNi2e894FFxJ1TpCMoT7VUJ7AC5G7tG9QeE7W371", "sigsSeen": 421, "spanHours": 10418.72, "distinctRecipients": 2, "fundedDevsInSample": 1 },
+    { "address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT", "sigsSeen": 1000, "spanHours": 0.04, "distinctRecipients": 11, "fundedDevsInSample": 1 },
+    { "address": "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF", "sigsSeen": 1000, "spanHours": 0.7, "distinctRecipients": 43, "fundedDevsInSample": 1 },
+    { "address": "3w2uPWPSykcuaDrkAFQXzcKV2aD7iSM4oDFWfFWhQq5g", "sigsSeen": 1, "spanHours": 0, "distinctRecipients": 1, "fundedDevsInSample": 1 },
+    { "address": "2Kr5MG6mkBXWUGXkYVJxmgSR5sLaFmkkHGEQDUujmNKS", "sigsSeen": 1000, "spanHours": 6527.65, "distinctRecipients": 5, "fundedDevsInSample": 1 },
+    { "address": "A77HErqtfN1hLLpvZ9pCtu66FEtM8BveoaKbbMoZ4RiR", "sigsSeen": 1000, "spanHours": 3.98, "distinctRecipients": 50, "fundedDevsInSample": 1 },
+    { "address": "4a1AraQWubZccyFGNg3wcFUzgi444BycZFi5hB1QP4im", "sigsSeen": 1000, "spanHours": 812.88, "distinctRecipients": 6, "fundedDevsInSample": 1 },
+    { "address": "J4PwyfjHt6pSMQCbFEQeuzqtKyuutVGQJvmgn4BNhdxa", "sigsSeen": 385, "spanHours": 2973.93, "distinctRecipients": 50, "fundedDevsInSample": 1 },
+    { "address": "HBQ2TC2gmX9qeNuCsY9gRTk9hiZLRZaKhvHGj2ZbVoWB", "sigsSeen": 1000, "spanHours": 0.3, "distinctRecipients": 47, "fundedDevsInSample": 1 },
+    { "address": "2AQdpHJ2JpcEgPiATUXjQxA8QmafFegfQwSLWSprPicm", "sigsSeen": 1000, "spanHours": 4.53, "distinctRecipients": 54, "fundedDevsInSample": 1 },
+    { "address": "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA", "sigsSeen": 1000, "spanHours": 4.49, "distinctRecipients": 16, "fundedDevsInSample": 1 },
+    { "address": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9", "sigsSeen": 1000, "spanHours": 841.73, "distinctRecipients": 1, "fundedDevsInSample": 1 }
+  ],
+  "undeterminedFunder": 6,
+  "note": "6 of 25 deployers had no top-level SOL transfer into them in their first 5 succeeded txs; the walker must also read inner instructions and look further."
+}
