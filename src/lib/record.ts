@@ -130,6 +130,9 @@ export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
 export async function deployerRecord(deps: RecordDeps, wallet: string, opts: RecordOptions = {}): Promise<DeployerRecord> {
   const now = deps.now?.() ?? Math.floor(Date.now() / 1000);
   const maxJudged = opts.maxJudged ?? 60;
+  const concurrency = opts.concurrency ?? 4;
+  if (!Number.isInteger(maxJudged) || maxJudged < 0) throw new RangeError('maxJudged must be a whole number, 0 or more');
+  if (!Number.isInteger(concurrency) || concurrency < 1) throw new RangeError('concurrency must be a whole number, 1 or more');
   const walk = await deps.walk(wallet);
 
   const all = walk.creations
@@ -139,7 +142,8 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
 
   // Launches from the last day are too new to judge whatever their market says: mark them without a market call,
   // and spend the judging budget on the newest launches old enough to have a fate.
-  const isRecent = (c: Creation) => c.blockTime === null || now - c.blockTime < RULES.tooNewSeconds;
+  // A launch with no block time (rare) is judged, dated by its earliest pool.
+  const isRecent = (c: Creation) => c.blockTime !== null && now - c.blockTime < RULES.tooNewSeconds;
   const recent = all.filter((x) => isRecent(x.c));
   const toJudge = all.filter((x) => !isRecent(x.c)).slice(0, maxJudged);
   const asked = [...recent, ...toJudge].map((x) => x.c.mint);
@@ -149,17 +153,17 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   const fateOf = new Map<Creation, FateResult>();
   for (const { c } of recent) {
     const h: MarketHistory = { mint: c.mint, tracked: true, pools: [], sources: [], fetchedAt: now };
-    fateOf.set(c, classifyFate(h, c.blockTime ?? now, now));
+    fateOf.set(c, classifyFate(h, c.blockTime!, now));
   }
-  const judged = await mapLimit(toJudge, opts.concurrency ?? 4, async ({ c }) => {
-    const created = c.blockTime!;
+  const judged = await mapLimit(toJudge, concurrency, async ({ c }) => {
     if (!listed.has(c.mint)) {
       const h: MarketHistory = { mint: c.mint, tracked: false, pools: [], sources: [], fetchedAt: now };
-      return classifyFate(h, created, now);
+      return classifyFate(h, c.blockTime ?? now, now);
     }
     const h = await deps.market(c.mint, c.blockTime);
     allSources.push(...h.sources);
-    return classifyFate(h, created, now);
+    const firstPool = Math.min(...h.pools.map((p) => p.createdAt ?? Infinity));
+    return classifyFate(h, c.blockTime ?? (Number.isFinite(firstPool) ? firstPool : now), now);
   });
   toJudge.forEach(({ c }, i) => fateOf.set(c, judged[i]));
 

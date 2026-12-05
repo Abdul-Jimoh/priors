@@ -109,6 +109,21 @@ describe('deployerRecord on real tokens', () => {
   });
 });
 
+describe('edge cases', () => {
+  it('a launch with no block time is judged, dated by its earliest pool, not left too new forever', async () => {
+    const d = deps([{ ...real('collapse'), blockTime: null }]);
+    const r = await deployerRecord(d, WALLET);
+    expect(d.marketCalls).toEqual([FIX.collapse.mint]);
+    expect(r.launches[0].fate?.fate).not.toBe('too-new');
+  });
+
+  it('refuses options that would judge nothing without saying so', async () => {
+    await expect(deployerRecord(deps([]), WALLET, { concurrency: 0 })).rejects.toThrow(RangeError);
+    await expect(deployerRecord(deps([]), WALLET, { maxJudged: -1 })).rejects.toThrow(RangeError);
+    await expect(deployerRecord(deps([]), WALLET, { maxJudged: 1.5 })).rejects.toThrow(RangeError);
+  });
+});
+
 describe('roles', () => {
   it('counts launches signed for other wallets apart from its own', async () => {
     const forOther = { ...real('old'), creator: OTHER };
