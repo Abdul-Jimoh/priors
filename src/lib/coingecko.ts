@@ -35,6 +35,7 @@ type TokenPools = Awaited<ReturnType<SDK['onchain']['networks']['tokens']['pools
 type TokensMulti = Awaited<ReturnType<SDK['onchain']['networks']['tokens']['multi']['getAddresses']>>;
 type PoolOhlcv = Awaited<ReturnType<SDK['onchain']['networks']['pools']['ohlcv']['getTimeframe']>>;
 type WalletTransfers = Awaited<ReturnType<SDK['onchain']['networks']['wallets']['transfers']['get']>>;
+type LiquidityEvents = Awaited<ReturnType<SDK['onchain']['networks']['pools']['liquidityEvents']['get']>>;
 type NewPools = Awaited<ReturnType<SDK['onchain']['networks']['newPools']['getNetwork']>>;
 
 export const TIMEFRAMES = ['day', 'hour', 'minute'] as const;
@@ -242,6 +243,24 @@ export class CoinGecko {
     };
     const ep = path(`/onchain/networks/${NETWORK}/wallets/${wallet}/transfers`, q);
     return this.get(ep, ttlMs, () => this.sdk.onchain.networks.wallets.transfers.get(wallet, { network: NETWORK, ...q }));
+  }
+
+  /**
+   * One page of liquidity adds and removes on a pool, with who sent each. CoinGecko answers 400 for DEXes it
+   * does not track (pump.fun's launch curve among them); callers treat that as "no data", not as an error.
+   */
+  async poolLiquidityEvents(
+    pool: string,
+    opts: { kind?: 'add' | 'remove'; cursor?: string; perPage?: number } = {},
+    ttlMs: number = TTL.tenMinutes,
+  ): Promise<Sourced<LiquidityEvents>> {
+    assertSolanaAddress(pool, 'pool');
+    if (opts.kind !== undefined) check(opts.kind === 'add' || opts.kind === 'remove', "kind must be 'add' or 'remove'");
+    if (opts.perPage !== undefined) check(Number.isInteger(opts.perPage) && opts.perPage >= 1 && opts.perPage <= 300, 'perPage must be 1-300');
+    if (opts.cursor !== undefined) check(/^[A-Za-z0-9_\-=+/.:]{1,512}$/.test(opts.cursor), 'cursor has unexpected characters');
+    const q = { kind: opts.kind, cursor: opts.cursor, per_page: opts.perPage };
+    const ep = path(`/onchain/networks/${NETWORK}/pools/${pool}/liquidity_events`, q);
+    return this.get(ep, ttlMs, () => this.sdk.onchain.networks.pools.liquidityEvents.get(pool, { network: NETWORK, ...q }));
   }
 
   async newPools(page = 1): Promise<Sourced<NewPools>> {

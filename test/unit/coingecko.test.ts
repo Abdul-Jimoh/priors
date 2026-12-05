@@ -64,6 +64,7 @@ describe('CoinGecko client', () => {
       await cg.walletTransfers(WALLET, { direction: 'in', token: NATIVE_SOL }),
       await cg.newPools(2),
       ...(await cg.tokensMulti([MINT2, MINT])),
+      await cg.poolLiquidityEvents(POOL, { kind: 'remove', perPage: 100 }),
     ];
     expect(calls).toHaveLength(results.length);
     results.forEach((r, i) => {
@@ -122,6 +123,7 @@ describe('CoinGecko client', () => {
     await expect(cg.poolOhlcv('../../x', 'hour')).rejects.toBeInstanceOf(InvalidAddressError);
     await expect(cg.tokensMulti([MINT, 'nope'])).rejects.toBeInstanceOf(InvalidAddressError);
     await expect(cg.walletTransfers(WALLET, { token: 'base&x=1' })).rejects.toBeInstanceOf(InvalidAddressError);
+    await expect(cg.poolLiquidityEvents('not-a-pool')).rejects.toBeInstanceOf(InvalidAddressError);
     expect(calls).toHaveLength(0);
   });
 
@@ -139,6 +141,7 @@ describe('CoinGecko client', () => {
       cg.walletTransfers(WALLET, { from: '2026-01-01' }),
       cg.walletTransfers(WALLET, { from: 'yesterday', to: 'today' }),
       cg.newPools(0),
+      cg.poolLiquidityEvents(POOL, { kind: 'withdraw' as never }),
       cg.poolOhlcv(POOL, 'hour', { beforeTimestamp: 1e21 }),
       cg.poolOhlcv(POOL, 'hour', { beforeTimestamp: 1_700_000_000_000 }), // milliseconds, not seconds
       cg.walletTransfers(WALLET, { from: '2026-13-01', to: '2026-12-31' }),
