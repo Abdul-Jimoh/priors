@@ -40,4 +40,15 @@ describe.skipIf(!live)('CoinGecko live', () => {
     const created = Date.parse(pool.attributes.pool_created_at) / 1000;
     expect(firstCandle - created).toBeLessThan(24 * 3600);
   }, 60_000);
+
+  it('pages through a busy wallet\'s transfers with the cursor CoinGecko returns', async () => {
+    // iGdF… funded deployers in the Phase 1 sample and has thousands of transfers.
+    const wallet = 'iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu';
+    const first = await cg.walletTransfers(wallet, { perPage: 50 });
+    const cursor = first.data.meta?.next_cursor;
+    expect(cursor).toBeTruthy();
+    const second = await cg.walletTransfers(wallet, { perPage: 50, cursor: cursor! });
+    const ids = new Set(first.data.data.map((d) => d.id));
+    expect(second.data.data.some((d) => !ids.has(d.id))).toBe(true);
+  }, 60_000);
 });
