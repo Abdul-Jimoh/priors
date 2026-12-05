@@ -1,0 +1,130 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import fc from 'fast-check';
+import { deployerRecord, SERVICE_MIN_SIGNED_FOR_OTHERS, type RecordDeps } from '@/lib/record';
+import type { MarketHistory } from '@/lib/fates/market';
+import type { Creation } from '@/lib/solana/creations';
+import type { WalkResult } from '@/lib/solana/walker';
+
+const WALLET = 'AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg';
+const OTHER = 'HuAiV7DT7TDWvRekmi8YxMetbeyEpogzBu51SaWr1BjW';
+
+// Real recorded market histories, keyed by mint, with the real launch time and recording time.
+const FIX = Object.fromEntries(
+  readdirSync('test/fixtures/fates').map((f) => {
+    const j = JSON.parse(readFileSync(`test/fixtures/fates/${f}`, 'utf8'));
+    return [f.split('-')[0], j as { mint: string; createdAt: number; recordedAt: number; history: MarketHistory }];
+  }),
+);
+const NOW = Math.max(...Object.values(FIX).map((j) => j.recordedAt));
+
+function creation(mint: string, blockTime: number, over: Partial<Creation> = {}): Creation {
+  return { mint, creator: WALLET, signer: WALLET, launchpad: 'pump.fun', instruction: 'create_v2', signature: `sig-${mint.slice(0, 6)}`, blockTime, feePayer: WALLET, ...over };
+}
+
+function deps(creations: Creation[], opts: { untracked?: Set<string> } = {}): RecordDeps & { marketCalls: string[] } {
+  const marketCalls: string[] = [];
+  const byMint = new Map(Object.values(FIX).map((j) => [j.mint, j.history]));
+  const walk: WalkResult = { wallet: WALLET, creations, transactions: 1234, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] };
+  return {
+    marketCalls,
+    walk: async () => walk,
+    listed: async (mints) => ({ listed: new Set(mints.filter((m) => byMint.has(m) && !opts.untracked?.has(m))), sources: [] }),
+    market: async (mint) => {
+      marketCalls.push(mint);
+      return byMint.get(mint)!;
+    },
+    now: () => NOW,
+  };
+}
+
+const real = (k: string) => creation(FIX[k].mint, FIX[k].createdAt);
+
+describe('deployerRecord on real tokens', () => {
+  it('counts fates and writes a plain summary from them', async () => {
+    const r = await deployerRecord(deps(['collapse', 'old', 'flat', 'old2', 'flat2', 'new'].map(real)), WALLET);
+    expect(r.created).toBe(6);
+    expect(r.judged).toBe(6);
+    expect(r.fates).toMatchObject({ 'collapsed-within-a-day': 2, 'never-took-off': 2, faded: 1, 'too-new': 1 });
+    expect(r.summary).toMatch(/^This wallet launched 6 tokens\. Of those, 2 fell 90% within a day, 2 never took off, 1 faded\./);
+    expect(r.summary).toMatch(/Half stopped trading within/);
+    expect(r.likelyService).toBe(false);
+  });
+
+  it('a new launcher with nothing before gets an even-handed sentence', async () => {
+    const r = await deployerRecord(deps([]), WALLET);
+    expect(r.summary).toBe('No other launches found from this wallet. A new launcher is neither a good nor a bad sign on its own.');
+  });
+
+  it('does not load market history for tokens CoinGecko never listed', async () => {
+    const d = deps([real('collapse'), creation('Unlisted1111111111111111111111111111111111', NOW - 86_400 * 3)]);
+    const r = await deployerRecord(d, WALLET);
+    expect(d.marketCalls).toEqual([FIX.collapse.mint]);
+    expect(r.fates['not-tracked']).toBe(1);
+    expect(r.summary).toMatch(/1 never traded/);
+  });
+
+  it('leaves out plain mints CoinGecko never listed (scratch and test tokens)', async () => {
+    const scratch = creation('Scratch11111111111111111111111111111111111', NOW - 86_400, { launchpad: 'spl-token', instruction: 'initializeMint2' });
+    const r = await deployerRecord(deps([real('collapse'), scratch]), WALLET);
+    expect(r.launches.map((l) => l.mint)).toEqual([FIX.collapse.mint]);
+  });
+
+  it('judges only the newest launches when there are more than the cap, and says so', async () => {
+    const list = ['collapse', 'old', 'flat', 'old2', 'flat2'].map(real);
+    const r = await deployerRecord(deps(list), WALLET, { maxJudged: 3 });
+    expect(r.judged).toBe(3);
+    expect(r.launches.filter((l) => l.fate === null)).toHaveLength(2);
+    const newest3 = [...list].sort((a, b) => b.blockTime! - a.blockTime!).slice(0, 3).map((c) => c.mint);
+    expect(r.launches.filter((l) => l.fate).map((l) => l.mint)).toEqual(newest3);
+    expect(r.summary).toMatch(/Of the 3 most recent,/);
+  });
+});
+
+describe('roles', () => {
+  it('counts launches signed for other wallets apart from its own', async () => {
+    const forOther = { ...real('old'), creator: OTHER };
+    const r = await deployerRecord(deps([real('collapse'), forOther]), WALLET);
+    expect(r.created).toBe(1);
+    expect(r.signedForOthers).toBe(1);
+    expect(r.launches.find((l) => l.mint === FIX.old.mint)?.role).toBe('signed-for-another-wallet');
+    expect(r.summary).toMatch(/launched 1 token and signed 1 launch for other wallets/);
+  });
+
+  it('a wallet that mostly signs for others is described as a likely launch service', async () => {
+    const keys = ['collapse', 'old', 'flat', 'old2', 'flat2', 'new'];
+    const list = keys.map((k, i) => (i < SERVICE_MIN_SIGNED_FOR_OTHERS ? { ...real(k), creator: OTHER } : real(k)));
+    const r = await deployerRecord(deps(list), WALLET);
+    expect(r.likelyService).toBe(true);
+    expect(r.summary).toMatch(/looks like a launch service/);
+  });
+
+  it('ignores creations the wallet had no part in', async () => {
+    const stranger = { ...real('old'), creator: OTHER, signer: OTHER };
+    const r = await deployerRecord(deps([real('collapse'), stranger]), WALLET);
+    expect(r.launches.map((l) => l.mint)).toEqual([FIX.collapse.mint]);
+  });
+});
+
+describe('summary for any record', () => {
+  it('adds up, and states facts without accusing anyone', async () => {
+    const keys = Object.keys(FIX);
+    await fc.assert(
+      fc.asyncProperty(
+        fc.subarray(keys),
+        fc.array(fc.boolean(), { minLength: keys.length, maxLength: keys.length }),
+        fc.integer({ min: 1, max: 12 }),
+        async (subset, others, maxJudged) => {
+          const list = subset.map((k, i) => (others[i] ? { ...real(k), creator: OTHER } : real(k)));
+          const r = await deployerRecord(deps(list), WALLET, { maxJudged });
+          expect(r.created + r.signedForOthers).toBe(r.launches.length);
+          expect(Object.values(r.fates).reduce((a, b) => a + b, 0)).toBe(r.judged);
+          expect(r.judged).toBe(Math.min(maxJudged, list.length));
+          expect(r.summary).not.toMatch(/scam|rug|fraud|thief|criminal|steal/i);
+          expect(r.summary.length).toBeGreaterThan(20);
+        },
+      ),
+      { numRuns: 150 },
+    );
+  });
+});
