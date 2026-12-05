@@ -1,4 +1,4 @@
-import { base58Decode, toHex } from './base58';
+import { base58Decode, base58Encode, toHex } from './base58';
 
 export const PROGRAMS = {
   pumpfun: '6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P',
@@ -14,19 +14,32 @@ export type Launchpad = 'pump.fun' | 'meteora-dbc' | 'raydium-launchlab' | 'spl-
  * Each layout was read from a real transaction in test/fixtures/tx; where CoinGecko knows the token,
  * the creator account equals CoinGecko's developer_address.
  */
-export const LAYOUTS: Record<string, { launchpad: Launchpad; name: string; disc: string; mint: number; creator: number }[]> = {
+export interface Layout {
+  launchpad: Launchpad;
+  name: string;
+  disc: string;
+  mint: number;
+  /** Account index of the creator, or 'args' when the program records the creator in the instruction data. */
+  creator: number | 'args';
+  /** Account index of the wallet that signed the launch, kept as evidence. */
+  signer: number;
+}
+
+export const LAYOUTS: Record<string, Layout[]> = {
+  // pump.fun takes the creator as an argument (name, symbol, uri, creator); its CreateEvent and UI use that value.
+  // The signing `user` can differ: in fixture 34qfRsyV a different wallet signed for the creator.
   [PROGRAMS.pumpfun]: [
-    { launchpad: 'pump.fun', name: 'create', disc: '181ec828051c0777', mint: 0, creator: 7 },
-    { launchpad: 'pump.fun', name: 'create_v2', disc: 'd6904cec5f8b31b4', mint: 0, creator: 5 },
+    { launchpad: 'pump.fun', name: 'create', disc: '181ec828051c0777', mint: 0, creator: 'args', signer: 7 },
+    { launchpad: 'pump.fun', name: 'create_v2', disc: 'd6904cec5f8b31b4', mint: 0, creator: 'args', signer: 5 },
   ],
   [PROGRAMS.meteoraDbc]: [
-    { launchpad: 'meteora-dbc', name: 'initialize_virtual_pool_with_spl_token', disc: '8c55d7b06636684f', mint: 3, creator: 2 },
-    { launchpad: 'meteora-dbc', name: 'initialize_virtual_pool_with_token2022', disc: 'a976334e916edc9b', mint: 3, creator: 2 },
+    { launchpad: 'meteora-dbc', name: 'initialize_virtual_pool_with_spl_token', disc: '8c55d7b06636684f', mint: 3, creator: 2, signer: 2 },
+    { launchpad: 'meteora-dbc', name: 'initialize_virtual_pool_with_token2022', disc: 'a976334e916edc9b', mint: 3, creator: 2, signer: 2 },
   ],
   [PROGRAMS.raydiumLaunchlab]: [
-    { launchpad: 'raydium-launchlab', name: 'initialize', disc: 'afaf6d1f0d989bed', mint: 6, creator: 1 },
-    { launchpad: 'raydium-launchlab', name: 'initialize_v2', disc: '4399af27da102620', mint: 6, creator: 1 },
-    { launchpad: 'raydium-launchlab', name: 'initialize_with_token_2022', disc: '25be7ede2c9aab11', mint: 6, creator: 1 },
+    { launchpad: 'raydium-launchlab', name: 'initialize', disc: 'afaf6d1f0d989bed', mint: 6, creator: 1, signer: 0 },
+    { launchpad: 'raydium-launchlab', name: 'initialize_v2', disc: '4399af27da102620', mint: 6, creator: 1, signer: 0 },
+    { launchpad: 'raydium-launchlab', name: 'initialize_with_token_2022', disc: '25be7ede2c9aab11', mint: 6, creator: 1, signer: 0 },
   ],
 };
 
@@ -38,8 +51,11 @@ export interface Creation {
   signature: string;
   blockTime: number | null;
   feePayer: string;
-  /** Plain SPL mints only: the mint authority set at creation. */
+  /** The wallet that signed the launch instruction (can differ from the creator). */
+  signer: string;
+  /** Plain SPL mints only: the mint authority and decimals set at creation. */
   mintAuthority?: string | null;
+  decimals?: number;
 }
 
 /** The parts of a jsonParsed getTransaction result this parser reads. */
@@ -64,21 +80,36 @@ function key(k: { pubkey: string } | string): string {
   return typeof k === 'string' ? k : k.pubkey;
 }
 
+/** pump.fun create/create_v2 data: discriminator, then borsh name, symbol, uri (u32 length + bytes), then creator. */
+export function pumpCreatorArg(data: Uint8Array): string | null {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  let o = 8;
+  for (let i = 0; i < 3; i++) {
+    if (o + 4 > data.length) return null;
+    const n = view.getUint32(o, true);
+    o += 4 + n;
+  }
+  if (o + 32 > data.length) return null;
+  return base58Encode(data.subarray(o, o + 32));
+}
+
 function matchLaunchpad(ix: ParsedIx) {
   const layouts = LAYOUTS[ix.programId];
   if (!layouts || !ix.data || !ix.accounts) return null;
-  let head: string;
+  let bytes: Uint8Array;
   try {
-    head = toHex(base58Decode(ix.data).subarray(0, 8));
+    bytes = base58Decode(ix.data);
   } catch {
     return null;
   }
+  const head = toHex(bytes.subarray(0, 8));
   const l = layouts.find((x) => x.disc === head);
   if (!l) return null;
   const mint = ix.accounts[l.mint];
-  const creator = ix.accounts[l.creator];
-  if (!mint || !creator) return null;
-  return { l, mint, creator };
+  const creator = l.creator === 'args' ? pumpCreatorArg(bytes) : ix.accounts[l.creator];
+  const signer = ix.accounts[l.signer];
+  if (!mint || !creator || !signer) return null;
+  return { l, mint, creator, signer };
 }
 
 /**
@@ -101,7 +132,7 @@ export function parseCreations(tx: ParsedTx): Creation[] {
     const m = matchLaunchpad(ix);
     if (!m || seen.has(m.mint)) continue;
     seen.add(m.mint);
-    out.push({ mint: m.mint, creator: m.creator, launchpad: m.l.launchpad, instruction: m.l.name, signature, blockTime, feePayer });
+    out.push({ mint: m.mint, creator: m.creator, signer: m.signer, launchpad: m.l.launchpad, instruction: m.l.name, signature, blockTime, feePayer });
   }
   for (const ix of all) {
     if (ix.program !== 'spl-token' && ix.program !== 'spl-token-2022') continue;
@@ -111,14 +142,23 @@ export function parseCreations(tx: ParsedTx): Creation[] {
     if (!mint || seen.has(mint)) continue;
     seen.add(mint);
     const mintAuthority = (p.info?.mintAuthority as string | undefined) ?? null;
-    out.push({ mint, creator: feePayer, launchpad: 'spl-token', instruction: p.type, signature, blockTime, feePayer, mintAuthority });
+    const decimals = Number(p.info?.decimals ?? NaN);
+    out.push({ mint, creator: feePayer, signer: feePayer, launchpad: 'spl-token', instruction: p.type, signature, blockTime, feePayer, mintAuthority, decimals });
   }
   return out;
 }
 
-/** Creations in a transaction that belong to `wallet`: it is the launchpad creator, or for a plain mint, the payer or mint authority. */
+/**
+ * Creations in a transaction that belong to `wallet`.
+ * Launchpads: the wallet is the creator the launchpad records.
+ * Plain mints: the wallet both paid for the mint and holds its mint authority, and the token has decimals.
+ * Paying alone also matches pool shares, position tokens and mints made for others; holding the authority alone
+ * can be assigned by anyone; whole-number tokens are NFTs. None of those is a token launch.
+ */
 export function creationsBy(tx: ParsedTx, wallet: string): Creation[] {
   return parseCreations(tx).filter((c) =>
-    c.launchpad === 'spl-token' ? c.feePayer === wallet || c.mintAuthority === wallet : c.creator === wallet,
+    c.launchpad === 'spl-token'
+      ? c.feePayer === wallet && c.mintAuthority === wallet && (c.decimals ?? 0) > 0
+      : c.creator === wallet,
   );
 }

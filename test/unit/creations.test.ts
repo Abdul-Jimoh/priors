@@ -2,18 +2,19 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { base58Decode } from '@/lib/solana/base58';
+import { base58Decode, base58Encode } from '@/lib/solana/base58';
 import { LAYOUTS, creationsBy, parseCreations, type ParsedTx } from '@/lib/solana/creations';
 
 const dir = 'test/fixtures/tx';
 const load = (f: string): ParsedTx => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).tx;
 const byPrefix = (p: string) => readdirSync(dir).find((f) => f.startsWith(p))!;
 
-// Expected values per fixture. "cg" marks creators equal to CoinGecko's developer_address for the mint (checked
-// 2026-12-05 by scripts/verify/11-creator-vs-coingecko.ts); the others are tokens CoinGecko returns 404 for.
+// Expected values per fixture. Where CoinGecko knows the token, the creator must also equal its developer_address,
+// recorded in test/fixtures/coingecko/developer-addresses.json by scripts/verify/11-creator-vs-coingecko.ts.
 const EXPECTED = [
   { file: 'create-pump-fun-4MuhJLMs', launchpad: 'pump.fun', instruction: 'create_v2', mint: '9DwSUSVJ6DLgqMnLV3XPb1A2STcwKisSVqUtA1Aspump', creator: 'De7ZaDfEmFtWk8gjVivLeNmR9r7HgaqxiP8hfYwBWF8q', cg: true },
-  { file: 'create-pump-fun-create-34qfRsyV', launchpad: 'pump.fun', instruction: 'create', mint: 'Cu4fcwQuH1hXjJaw5ghxQJymqy6SZtPWpFbWxLbF3yZj', creator: '25zkehUqXqroixmbjt7Jd5G4rqcNgpHH4XsFf6icwiL5', cg: false },
+  // pump.fun's own CreateEvent names BwaVFCDJ… as creator; 25zkeh… signed as `user`.
+  { file: 'create-pump-fun-create-34qfRsyV', launchpad: 'pump.fun', instruction: 'create', mint: 'Cu4fcwQuH1hXjJaw5ghxQJymqy6SZtPWpFbWxLbF3yZj', creator: 'BwaVFCDJ4HfRfFWq1S23LHkk5VF4GKEw9oz7F1PxgcHv', cg: false },
   { file: 'create-meteora-dbc-5Ap1VibX', launchpad: 'meteora-dbc', instruction: 'initialize_virtual_pool_with_token2022', mint: 'GA2uKmzDd4J5d32T6aMJiEYA1ZzB1m996yd8qb78uiH7', creator: 'BFkpTbGWjTV3zoRy8nqwz1YP9KRXUPvUdNr5xGB4Sn6N', cg: true },
   { file: 'create-meteora-dbc-spl-23ESrcA7', launchpad: 'meteora-dbc', instruction: 'initialize_virtual_pool_with_spl_token', mint: 'Eaws7nt2iowoofQ2YYU4p9S8SmSfiHzLbS6hTWcjMbJr', creator: 'wAmJkN6SuXkTzCfj8xjHRNqdE7fZMQW8Qct3Y4RLdVN', cg: true },
   { file: 'create-raydium-launchlab-3hnH7BZX', launchpad: 'raydium-launchlab', instruction: 'initialize_v2', mint: '79GHij6KHwuxEi5yPivJ77epARZAKpS6yyWLJoJrqVN8', creator: '4E136VHy6hQmha1oXau5m554gZUBp3YYTKaGuymhchb5', cg: true },
@@ -49,12 +50,48 @@ describe('parseCreations on real transactions', () => {
     });
   }
 
-  it('pump.fun legacy create: the creator is not the fee payer, and is credited anyway', () => {
+  it('pump.fun: the creator is the one pump.fun records, not whoever signed', () => {
     const tx = load(byPrefix('create-pump-fun-create-34qfRsyV'));
     const [c] = parseCreations(tx);
-    expect(c.feePayer).not.toBe(c.creator);
-    expect(creationsBy(tx, c.feePayer)).toHaveLength(0);
+    expect(c.creator).toBe('BwaVFCDJ4HfRfFWq1S23LHkk5VF4GKEw9oz7F1PxgcHv');
+    expect(c.signer).toBe('25zkehUqXqroixmbjt7Jd5G4rqcNgpHH4XsFf6icwiL5');
+    expect(creationsBy(tx, c.signer)).toHaveLength(0);
     expect(creationsBy(tx, c.creator)).toHaveLength(1);
+  });
+
+  it("pump.fun: the creator credited is the one in pump.fun's own CreateEvent log", () => {
+    const eventDisc = createHash('sha256').update('event:CreateEvent').digest().subarray(0, 8);
+    for (const prefix of ['create-pump-fun-4MuhJLMs', 'create-pump-fun-create-34qfRsyV']) {
+      const tx = load(byPrefix(prefix));
+      const logs = (tx.meta as { logMessages?: string[] }).logMessages ?? [];
+      const events = logs
+        .filter((l) => l.startsWith('Program data: '))
+        .map((l) => Buffer.from(l.slice('Program data: '.length), 'base64'))
+        .filter((b) => b.subarray(0, 8).equals(eventDisc));
+      expect(events).toHaveLength(1);
+      // CreateEvent: name, symbol, uri (u32 length + bytes), then mint, bonding_curve, user, creator.
+      const b = events[0];
+      let o = 8;
+      for (let i = 0; i < 3; i++) o += 4 + b.readUInt32LE(o);
+      const key = (k: number) => base58Encode(b.subarray(o + 32 * k, o + 32 * (k + 1)));
+      const [c] = parseCreations(tx);
+      expect(key(0)).toBe(c.mint);
+      expect(key(2)).toBe(c.signer);
+      expect(key(3)).toBe(c.creator);
+    }
+  });
+
+  it('agrees with CoinGecko on every fixture CoinGecko knows', () => {
+    const cg = JSON.parse(readFileSync('test/fixtures/coingecko/developer-addresses.json', 'utf8')).fixtures as Record<string, { mint: string; developer_address: string | null }>;
+    let known = 0;
+    for (const [file, rec] of Object.entries(cg)) {
+      const [c] = parseCreations(load(file));
+      expect(c.mint).toBe(rec.mint);
+      if (rec.developer_address === null) continue;
+      known++;
+      expect(c.creator).toBe(rec.developer_address);
+    }
+    expect(known).toBeGreaterThanOrEqual(5);
   });
 
   it('a trade creates nothing', () => {
@@ -76,22 +113,33 @@ describe('parseCreations on real transactions', () => {
     expect(parseCreations(tx).map((c) => c.launchpad)).toContain('pump.fun');
   });
 
-  it('a plain SPL mint with no launchpad is credited to its payer or mint authority', () => {
-    const tx: ParsedTx = {
-      blockTime: 1,
-      meta: { err: null, innerInstructions: [] },
-      transaction: {
-        signatures: ['sig'],
-        message: {
-          accountKeys: [{ pubkey: 'Payer' }],
-          instructions: [{ programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', program: 'spl-token', parsed: { type: 'initializeMint2', info: { mint: 'M', mintAuthority: 'Auth' } } }],
-        },
+  const plainMint = (payer: string, authority: string, decimals: number): ParsedTx => ({
+    blockTime: 1,
+    meta: { err: null, innerInstructions: [] },
+    transaction: {
+      signatures: ['sig'],
+      message: {
+        accountKeys: [{ pubkey: payer }],
+        instructions: [{ programId: 'TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', program: 'spl-token', parsed: { type: 'initializeMint2', info: { mint: 'M', mintAuthority: authority, decimals } } }],
       },
-    };
-    expect(parseCreations(tx)).toMatchObject([{ launchpad: 'spl-token', mint: 'M', creator: 'Payer', mintAuthority: 'Auth' }]);
-    expect(creationsBy(tx, 'Payer')).toHaveLength(1);
-    expect(creationsBy(tx, 'Auth')).toHaveLength(1);
-    expect(creationsBy(tx, 'Someone')).toHaveLength(0);
+    },
+  });
+
+  it('a plain mint counts only for a wallet that paid for it and holds its authority, with decimals', () => {
+    expect(parseCreations(plainMint('W', 'W', 6))).toMatchObject([{ launchpad: 'spl-token', mint: 'M', mintAuthority: 'W', decimals: 6 }]);
+    expect(creationsBy(plainMint('W', 'W', 6), 'W')).toHaveLength(1);
+    // Paid only: pool shares, position tokens, mints made for someone else.
+    expect(creationsBy(plainMint('W', 'PoolAuthorityPda', 6), 'W')).toHaveLength(0);
+    // Authority only: anyone can name any wallet as authority.
+    expect(creationsBy(plainMint('Relayer', 'W', 6), 'W')).toHaveLength(0);
+    // No decimals: an NFT, not a token launch.
+    expect(creationsBy(plainMint('W', 'W', 0), 'W')).toHaveLength(0);
+  });
+
+  it('a real trade that creates a pool-share or position mint is not a launch by the trader', () => {
+    const tx = load(byPrefix('other-pump-trade-'));
+    const payer = typeof tx.transaction.message.accountKeys[0] === 'string' ? tx.transaction.message.accountKeys[0] : tx.transaction.message.accountKeys[0].pubkey;
+    expect(creationsBy(tx, payer)).toEqual([]);
   });
 
   it('the token mint a launchpad initialises is not counted twice as a plain SPL mint', () => {

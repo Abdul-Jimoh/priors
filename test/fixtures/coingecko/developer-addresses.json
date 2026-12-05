@@ -1,0 +1,41 @@
+{
+ "measured": "2026-12-05T16:39:58.939Z",
+ "source": "scripts/verify/11-creator-vs-coingecko.ts: GET /onchain/networks/solana/tokens/{mint}/info",
+ "fixtures": {
+  "create-meteora-dbc-5Ap1VibX.json": {
+   "mint": "GA2uKmzDd4J5d32T6aMJiEYA1ZzB1m996yd8qb78uiH7",
+   "status": 200,
+   "developer_address": "BFkpTbGWjTV3zoRy8nqwz1YP9KRXUPvUdNr5xGB4Sn6N"
+  },
+  "create-meteora-dbc-spl-23ESrcA7.json": {
+   "mint": "Eaws7nt2iowoofQ2YYU4p9S8SmSfiHzLbS6hTWcjMbJr",
+   "status": 200,
+   "developer_address": "wAmJkN6SuXkTzCfj8xjHRNqdE7fZMQW8Qct3Y4RLdVN"
+  },
+  "create-pump-fun-4MuhJLMs.json": {
+   "mint": "9DwSUSVJ6DLgqMnLV3XPb1A2STcwKisSVqUtA1Aspump",
+   "status": 200,
+   "developer_address": "De7ZaDfEmFtWk8gjVivLeNmR9r7HgaqxiP8hfYwBWF8q"
+  },
+  "create-pump-fun-create-34qfRsyV.json": {
+   "mint": "Cu4fcwQuH1hXjJaw5ghxQJymqy6SZtPWpFbWxLbF3yZj",
+   "status": 404,
+   "developer_address": null
+  },
+  "create-raydium-launchlab-3hnH7BZX.json": {
+   "mint": "79GHij6KHwuxEi5yPivJ77epARZAKpS6yyWLJoJrqVN8",
+   "status": 200,
+   "developer_address": "4E136VHy6hQmha1oXau5m554gZUBp3YYTKaGuymhchb5"
+  },
+  "create-raydium-launchlab-initialize-2CTFiNPF.json": {
+   "mint": "DbUqZ6DAm28XGZdJwkoDnTT5zqQ2p99wEEAJKtbhDS3u",
+   "status": 404,
+   "developer_address": null
+  },
+  "create-raydium-launchlab-token2022-42RgAsNo.json": {
+   "mint": "2UHZ8Lg896o5qSVLwrmytqRVpQqsyTa3yFVBBM8peXdD",
+   "status": 200,
+   "developer_address": "B3yqT9pdDu6ZzhFCAFLjzk91aFmW6eu7DNiQTqvG4JfE"
+  }
+ }
+}
