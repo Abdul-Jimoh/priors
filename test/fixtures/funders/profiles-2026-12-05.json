@@ -1,27 +1,219 @@
 {
-  "measured": "2026-12-05",
-  "source": "scripts/verify/08-funders.ts: first SOL funders of 25 deployers of fresh Solana tokens (CoinGecko new_pools + token info), profiled with Helius getTransactionsForAddress",
-  "fields": "sigsSeen = signatures returned for limit 1000; spanHours = time between newest and oldest of those; distinctRecipients = SOL transfer recipients in the latest 100 succeeded txs",
-  "profiles": [
-    { "address": "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu", "sigsSeen": 1000, "spanHours": 1.95, "distinctRecipients": 60, "fundedDevsInSample": 2 },
-    { "address": "G53dc6YMDQeLXYR9ZueXks3e9B1Xbfzo6oDY8YzAnUuD", "sigsSeen": 1, "spanHours": 0, "distinctRecipients": 1, "fundedDevsInSample": 1 },
-    { "address": "FCYMJzEw2GPh4FEpegUZX8m91YXUfqDJDXmNhkAS4kKU", "sigsSeen": 1000, "spanHours": 208.33, "distinctRecipients": 15, "fundedDevsInSample": 1 },
-    { "address": "8mowmVCEewZ9W2cEaQyQeQEeSxhGr1hvRviLwozwNtBt", "sigsSeen": 1000, "spanHours": 51.78, "distinctRecipients": 18, "fundedDevsInSample": 1 },
-    { "address": "8DfHuYFv7VQ6wgcGtVDN2vtFn5ezF52hHNtPWYcqm8hU", "sigsSeen": 1000, "spanHours": 0.62, "distinctRecipients": 88, "fundedDevsInSample": 1 },
-    { "address": "79X5RqJiM5oHzheFrTe7GVfKe6ei57Lm9HBZeirkcU8B", "sigsSeen": 3, "spanHours": 0.37, "distinctRecipients": 1, "fundedDevsInSample": 1 },
-    { "address": "DK1jeNi2e894FFxJ1TpCMoT7VUJ7AC5G7tG9QeE7W371", "sigsSeen": 421, "spanHours": 10418.72, "distinctRecipients": 2, "fundedDevsInSample": 1 },
-    { "address": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT", "sigsSeen": 1000, "spanHours": 0.04, "distinctRecipients": 11, "fundedDevsInSample": 1 },
-    { "address": "6LY1JzAFVZsP2a2xKrtU6znQMQ5h4i7tocWdgrkZzkzF", "sigsSeen": 1000, "spanHours": 0.7, "distinctRecipients": 43, "fundedDevsInSample": 1 },
-    { "address": "3w2uPWPSykcuaDrkAFQXzcKV2aD7iSM4oDFWfFWhQq5g", "sigsSeen": 1, "spanHours": 0, "distinctRecipients": 1, "fundedDevsInSample": 1 },
-    { "address": "2Kr5MG6mkBXWUGXkYVJxmgSR5sLaFmkkHGEQDUujmNKS", "sigsSeen": 1000, "spanHours": 6527.65, "distinctRecipients": 5, "fundedDevsInSample": 1 },
-    { "address": "A77HErqtfN1hLLpvZ9pCtu66FEtM8BveoaKbbMoZ4RiR", "sigsSeen": 1000, "spanHours": 3.98, "distinctRecipients": 50, "fundedDevsInSample": 1 },
-    { "address": "4a1AraQWubZccyFGNg3wcFUzgi444BycZFi5hB1QP4im", "sigsSeen": 1000, "spanHours": 812.88, "distinctRecipients": 6, "fundedDevsInSample": 1 },
-    { "address": "J4PwyfjHt6pSMQCbFEQeuzqtKyuutVGQJvmgn4BNhdxa", "sigsSeen": 385, "spanHours": 2973.93, "distinctRecipients": 50, "fundedDevsInSample": 1 },
-    { "address": "HBQ2TC2gmX9qeNuCsY9gRTk9hiZLRZaKhvHGj2ZbVoWB", "sigsSeen": 1000, "spanHours": 0.3, "distinctRecipients": 47, "fundedDevsInSample": 1 },
-    { "address": "2AQdpHJ2JpcEgPiATUXjQxA8QmafFegfQwSLWSprPicm", "sigsSeen": 1000, "spanHours": 4.53, "distinctRecipients": 54, "fundedDevsInSample": 1 },
-    { "address": "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA", "sigsSeen": 1000, "spanHours": 4.49, "distinctRecipients": 16, "fundedDevsInSample": 1 },
-    { "address": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9", "sigsSeen": 1000, "spanHours": 841.73, "distinctRecipients": 1, "fundedDevsInSample": 1 }
-  ],
-  "undeterminedFunder": 6,
-  "note": "6 of 25 deployers had no top-level SOL transfer into them in their first 5 succeeded txs; the walker must also read inner instructions and look further."
+ "measured": "2026-12-05T14:25:57.268Z",
+ "source": "scripts/verify/08-funders.ts",
+ "deployers": 50,
+ "undeterminedFunder": 16,
+ "fields": "sigsSeen = signatures returned for limit 1000; spanHours = newest minus oldest of those; distinctRecipients = SOL transfer recipients in the latest 100 succeeded txs",
+ "profiles": [
+  {
+   "address": "623gjuLeYdVTQ7enAVTTJW3RirMmni1bAoFjAsQdysjg",
+   "sigsSeen": 8,
+   "spanHours": 66.03,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "3M5pHaQCzWRXRnF9dL5tq5a167FjeGg5j5KeK7XCX63S",
+   "sigsSeen": 1,
+   "spanHours": 0,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "FCYMJzEw2GPh4FEpegUZX8m91YXUfqDJDXmNhkAS4kKU",
+   "sigsSeen": 1000,
+   "spanHours": 208.33,
+   "distinctRecipients": 15,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "FPyJfq96pykmugno6juRvND9TTgSkoSxhXCMdWkLm4H6",
+   "sigsSeen": 15,
+   "spanHours": 406.62,
+   "distinctRecipients": 5,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6",
+   "sigsSeen": 1000,
+   "spanHours": 6.87,
+   "distinctRecipients": 41,
+   "fundedDevsInSample": 2
+  },
+  {
+   "address": "8DfHuYFv7VQ6wgcGtVDN2vtFn5ezF52hHNtPWYcqm8hU",
+   "sigsSeen": 1000,
+   "spanHours": 0.64,
+   "distinctRecipients": 55,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "5tzFkiKscXHK5ZXCGbXZxdw7gTjjD1mBwuoFbhUvuAi9",
+   "sigsSeen": 1000,
+   "spanHours": 841.73,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "6aATeF9TP4gSWzeFCz8W7FYybdifrxDRYDsCG4aANFLb",
+   "sigsSeen": 32,
+   "spanHours": 690.36,
+   "distinctRecipients": 32,
+   "fundedDevsInSample": 3
+  },
+  {
+   "address": "5uUavWKbT978zskrmfSVGcSL2ppk5jkpAkS9d8EqtS1Q",
+   "sigsSeen": 9,
+   "spanHours": 534.88,
+   "distinctRecipients": 3,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "A77HErqtfN1hLLpvZ9pCtu66FEtM8BveoaKbbMoZ4RiR",
+   "sigsSeen": 1000,
+   "spanHours": 3.82,
+   "distinctRecipients": 76,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "2cADRjBudENLaYC5dD3vH4aimEFF2HtcXEmgSN3aVh9p",
+   "sigsSeen": 117,
+   "spanHours": 833.92,
+   "distinctRecipients": 12,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "Biw4eeaiYYYq6xSqEd7GzdwsrrndxA8mqdxfAtG3PTUU",
+   "sigsSeen": 1000,
+   "spanHours": 1,
+   "distinctRecipients": 78,
+   "fundedDevsInSample": 2
+  },
+  {
+   "address": "4NyK1AdJBNbgaJ9EsKz3J4rfeHsuYdjkTPg3JaNdLeFw",
+   "sigsSeen": 1000,
+   "spanHours": 4.83,
+   "distinctRecipients": 63,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "8GdT57tmytc4LtKw9DJgmByN8KadLumbgGu2JuSxQmdg",
+   "sigsSeen": 1,
+   "spanHours": 0,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "5u7h4w14kshBt4tdN4t7z2Qbgivbu4GWJRQTizxc5ESn",
+   "sigsSeen": 545,
+   "spanHours": 11714.34,
+   "distinctRecipients": 9,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "B31CdZhehdoThjqtdmAzMUeYtZWSzebKJoL6rJCXJuWz",
+   "sigsSeen": 92,
+   "spanHours": 992.81,
+   "distinctRecipients": 11,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "4mhBQ74e3EwCTBWD34Hgsz4t1hysx6ojJ5P3vTBm9pop",
+   "sigsSeen": 48,
+   "spanHours": 10631.55,
+   "distinctRecipients": 5,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "8Jze1p7WmfUAsMjtrk2zqQFLoHVqUA1JSVN4YfrGKPaC",
+   "sigsSeen": 1000,
+   "spanHours": 6761.77,
+   "distinctRecipients": 3,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "5isku35teXKjT9MfKxGHcuFR8zJoypn6mBaFDQHY182N",
+   "sigsSeen": 1000,
+   "spanHours": 2292.99,
+   "distinctRecipients": 40,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "B8u4FksPC6Ex82Q7AUAVY31kVXvN92xrQyNPbyA7uWTz",
+   "sigsSeen": 1,
+   "spanHours": 0,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "Bqte4KpadBJAYA2uZEBZPWfKbcWBcdxFYMYnAXuUFcdo",
+   "sigsSeen": 2,
+   "spanHours": 0,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "CTmC9ALJZckpejFsX9mpdrnNa6py9usjRuoaD3D4Nig3",
+   "sigsSeen": 1000,
+   "spanHours": 7.32,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "5F1seMKUqSNhv45f6FhB2cFmgJbk8U1avJw7M6TexUq1",
+   "sigsSeen": 1000,
+   "spanHours": 3.46,
+   "distinctRecipients": 49,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "BmDYcavQw3hKZAvXQt5QMkj5dBtpmhCCGJkH26SRkPxA",
+   "sigsSeen": 1000,
+   "spanHours": 4.12,
+   "distinctRecipients": 15,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "2tannLKd26MeJ3sB3yxZ42xPN9TS4ppHr8BgiJBWEB8G",
+   "sigsSeen": 1,
+   "spanHours": 0,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "5fFZbZXkw6tpL1H8avhKDxCDADqvbMBk7TvCvkvXGwts",
+   "sigsSeen": 23,
+   "spanHours": 1.93,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "BLroEuGC3ywMhKuffk8LVGAnKttTiZtzUD8T7V2h5aCo",
+   "sigsSeen": 186,
+   "spanHours": 23,
+   "distinctRecipients": 1777,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "BHyuNDPjxRBtF3aajWREtZtgfGPyY5k9SmrSuB5oLHrp",
+   "sigsSeen": 187,
+   "spanHours": 23.01,
+   "distinctRecipients": 1774,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "GMwKa2gvAPeuqgn2HAhcbErG8svTGDZGcLR3soknfXWV",
+   "sigsSeen": 2,
+   "spanHours": 0.01,
+   "distinctRecipients": 1,
+   "fundedDevsInSample": 1
+  },
+  {
+   "address": "G8C1gp6pjnLXF6bqZe1ZjXxjrficefqhjV2XPvQoMCJb",
+   "sigsSeen": 7,
+   "spanHours": 0.03,
+   "distinctRecipients": 2,
+   "fundedDevsInSample": 1
+  }
+ ]
 }
