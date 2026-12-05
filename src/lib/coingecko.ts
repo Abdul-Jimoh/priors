@@ -1,6 +1,7 @@
-import Coingecko from '@coingecko/coingecko-typescript';
+import Coingecko, { APIError, APIConnectionError } from '@coingecko/coingecko-typescript';
 import type { Cache } from './cache';
 import { RateLimiter } from './limiter';
+import { assertSolanaAddress } from './solana/address';
 
 export const NETWORK = 'solana';
 /** CoinGecko lists native SOL transfers under the System Program address. */
@@ -54,6 +55,16 @@ export interface CoinGeckoOptions {
   /** For tests: replaces the network. */
   fetch?: typeof fetch;
   now?: () => number;
+  sleep?: (ms: number) => Promise<void>;
+  /** Attempts per request, each one taking a limiter token. */
+  attempts?: number;
+}
+
+/** Rate limits, server errors and dropped connections are worth another try; 4xx answers are not. */
+export function isRetryable(e: unknown): boolean {
+  if (e instanceof APIConnectionError) return true;
+  if (e instanceof APIError) return e.status === 429 || (e.status !== undefined && e.status >= 500);
+  return false;
 }
 
 export class CoinGecko {
@@ -61,26 +72,54 @@ export class CoinGecko {
   private readonly cache: Cache;
   private readonly limiter: RateLimiter;
   private readonly now: () => number;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly attempts: number;
+  private readonly inflight = new Map<string, Promise<Sourced<unknown>>>();
 
   constructor(opts: CoinGeckoOptions) {
     const apiKey = opts.apiKey ?? process.env.COINGECKO_API_KEY;
     if (!apiKey) throw new Error('COINGECKO_API_KEY is not set');
-    this.sdk = new Coingecko({ proAPIKey: apiKey, environment: 'pro', maxRetries: 3, timeout: 20_000, fetch: opts.fetch });
+    // Retries are ours, not the SDK's, so that every attempt passes through the rate limiter.
+    this.sdk = new Coingecko({ proAPIKey: apiKey, environment: 'pro', maxRetries: 0, timeout: 20_000, fetch: opts.fetch });
     this.cache = opts.cache;
     // Analyst plan: 500/min. Stay under it so retries have room.
     this.limiter = opts.limiter ?? new RateLimiter({ capacity: 20, perWindow: 450, windowMs: 60_000 });
     this.now = opts.now ?? Date.now;
+    this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.attempts = opts.attempts ?? 4;
   }
 
   /** Cache, then rate limit, then call. The endpoint string is both the cache key and the source shown to users. */
-  private async get<T>(endpoint: string, ttlMs: number, call: () => Promise<T>): Promise<Sourced<T>> {
-    const hit = await this.cache.get<T>(`cg:${endpoint}`);
+  private get<T>(endpoint: string, ttlMs: number, call: () => Promise<T>): Promise<Sourced<T>> {
+    // Identical requests already on their way share one upstream call.
+    const pending = this.inflight.get(endpoint);
+    if (pending) return pending as Promise<Sourced<T>>;
+    const p = this.fetchThroughCache(endpoint, ttlMs, call).finally(() => this.inflight.delete(endpoint));
+    this.inflight.set(endpoint, p);
+    return p;
+  }
+
+  private async fetchThroughCache<T>(endpoint: string, ttlMs: number, call: () => Promise<T>): Promise<Sourced<T>> {
+    const key = `cg:${endpoint}`;
+    // A broken cache costs speed, not answers: fall through to the API.
+    const hit = await this.cache.get<T>(key).catch(() => null);
     if (hit) return { data: hit.value, source: this.source(endpoint, hit.fetchedAt, true) };
-    await this.limiter.acquire();
-    const data = await call();
+    const data = await this.withRetries(call);
     const t = this.now();
-    await this.cache.set(`cg:${endpoint}`, data, ttlMs);
+    await this.cache.set(key, data, ttlMs).catch(() => undefined);
     return { data, source: this.source(endpoint, t, false) };
+  }
+
+  private async withRetries<T>(call: () => Promise<T>): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+      await this.limiter.acquire();
+      try {
+        return await call();
+      } catch (e) {
+        if (attempt >= this.attempts || !isRetryable(e)) throw e;
+        await this.sleep(500 * 2 ** (attempt - 1));
+      }
+    }
   }
 
   private source(endpoint: string, fetchedAt: number, cached: boolean): Source {
@@ -92,13 +131,15 @@ export class CoinGecko {
     return API_BASE + endpoint;
   }
 
-  tokenInfo(mint: string): Promise<Sourced<TokenInfo>> {
+  async tokenInfo(mint: string): Promise<Sourced<TokenInfo>> {
+    assertSolanaAddress(mint, 'token mint');
     const ep = path(`/onchain/networks/${NETWORK}/tokens/${mint}/info`);
     return this.get(ep, TTL.tenMinutes, () => this.sdk.onchain.networks.tokens.info.get(mint, { network: NETWORK }));
   }
 
   /** Pools for a token, including ones CoinGecko no longer lists as active (dead tokens need these). */
-  tokenPools(mint: string, ttlMs: number = TTL.tenMinutes): Promise<Sourced<TokenPools>> {
+  async tokenPools(mint: string, ttlMs: number = TTL.tenMinutes): Promise<Sourced<TokenPools>> {
+    assertSolanaAddress(mint, 'token mint');
     const q = { include: 'base_token,quote_token,dex', include_inactive_source: true };
     const ep = path(`/onchain/networks/${NETWORK}/tokens/${mint}/pools`, q);
     return this.get(ep, ttlMs, () => this.sdk.onchain.networks.tokens.pools.get(mint, { network: NETWORK, ...q }));
@@ -106,9 +147,11 @@ export class CoinGecko {
 
   /** Up to 30 tokens per call; larger lists are split. */
   async tokensMulti(mints: string[], ttlMs: number = TTL.tenMinutes): Promise<Sourced<TokensMulti>[]> {
+    for (const m of mints) assertSolanaAddress(m, 'token mint');
+    mints = [...new Set(mints)].sort();
     const out: Sourced<TokensMulti>[] = [];
     for (let i = 0; i < mints.length; i += 30) {
-      const chunk = [...mints.slice(i, i + 30)].sort();
+      const chunk = mints.slice(i, i + 30);
       const q = { include: 'top_pools' as const, include_inactive_source: true };
       const ep = path(`/onchain/networks/${NETWORK}/tokens/multi/${chunk.join(',')}`, q);
       out.push(await this.get(ep, ttlMs, () => this.sdk.onchain.networks.tokens.multi.getAddresses(chunk.join(','), { network: NETWORK, ...q })));
@@ -116,12 +159,13 @@ export class CoinGecko {
     return out;
   }
 
-  poolOhlcv(
+  async poolOhlcv(
     pool: string,
     timeframe: Timeframe,
     opts: { aggregate?: number; beforeTimestamp?: number; limit?: number; token?: 'base' | 'quote' } = {},
     ttlMs: number = TTL.tenMinutes,
   ): Promise<Sourced<PoolOhlcv>> {
+    assertSolanaAddress(pool, 'pool');
     const q = {
       aggregate: opts.aggregate?.toString(),
       before_timestamp: opts.beforeTimestamp,
@@ -136,11 +180,13 @@ export class CoinGecko {
   }
 
   /** One page of a wallet's token transfers (native SOL included). */
-  walletTransfers(
+  async walletTransfers(
     wallet: string,
     opts: { direction?: 'in' | 'out'; token?: string; cursor?: string; perPage?: number; from?: string; to?: string } = {},
     ttlMs: number = TTL.tenMinutes,
   ): Promise<Sourced<WalletTransfers>> {
+    assertSolanaAddress(wallet, 'wallet');
+    if (opts.token !== undefined) assertSolanaAddress(opts.token, 'token');
     const q = {
       direction: opts.direction,
       token: opts.token,
@@ -153,7 +199,8 @@ export class CoinGecko {
     return this.get(ep, ttlMs, () => this.sdk.onchain.networks.wallets.transfers.get(wallet, { network: NETWORK, ...q }));
   }
 
-  newPools(page = 1): Promise<Sourced<NewPools>> {
+  async newPools(page = 1): Promise<Sourced<NewPools>> {
+    if (!Number.isInteger(page) || page < 1 || page > 10) throw new RangeError('page must be 1-10');
     const q = { include: 'base_token,dex', page };
     const ep = path(`/onchain/networks/${NETWORK}/new_pools`, q);
     return this.get(ep, TTL.minute, () => this.sdk.onchain.networks.newPools.getNetwork(NETWORK, q));
