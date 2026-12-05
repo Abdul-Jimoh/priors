@@ -174,9 +174,11 @@ export class CoinGecko {
   }
 
   /** Pools for a token, including ones CoinGecko no longer lists as active (dead tokens need these). */
-  async tokenPools(mint: string, ttlMs: number = TTL.tenMinutes): Promise<Sourced<TokenPools>> {
+  /** 20 pools a page, busiest first; `page` runs 1-10. */
+  async tokenPools(mint: string, ttlMs: number = TTL.tenMinutes, page = 1): Promise<Sourced<TokenPools>> {
     assertSolanaAddress(mint, 'token mint');
-    const q = { include: 'base_token,quote_token,dex', include_inactive_source: true };
+    check(Number.isInteger(page) && page >= 1 && page <= 10, 'page must be 1-10');
+    const q = { include: 'base_token,quote_token,dex', include_inactive_source: true, ...(page > 1 ? { page } : {}) };
     const ep = path(`/onchain/networks/${NETWORK}/tokens/${mint}/pools`, q);
     return this.get(ep, ttlMs, () => this.sdk.onchain.networks.tokens.pools.get(mint, { network: NETWORK, ...q }));
   }

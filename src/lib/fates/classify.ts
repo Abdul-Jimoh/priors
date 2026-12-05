@@ -12,7 +12,9 @@ export const RULES = {
   pulledMinUsd: 1_000,
   /** ...and the token's pools now hold less than this fraction of what was removed. */
   pulledRemainingFraction: 0.1,
-  /** "Never took off": never left its launch curve and traded less than this in its life. */
+  /** Data that starts within this long of launch counts as covering the launch. */
+  launchCoveredWithinSeconds: 3600,
+  /** "Never took off": never left its launch curve and traded less than this in its life (counted in full). */
   neverTookOffMaxVolumeUsd: 1_000,
   /** "Still trading": at least this much traded in the last 24 hours, and not 90% below its peak. */
   stillTradingMinVolume24hUsd: 1_000,
@@ -41,6 +43,10 @@ export interface FateFacts {
   lifetimeVolumeUsd: number;
   /** True when hourly data reaches the token's first hour, so lifetime volume is complete. */
   volumeComplete: boolean;
+  /** When CoinGecko's data for the token's pools begins (earliest pool creation), seconds. */
+  firstDataAt: number | null;
+  /** True when that data reaches the token's first hour, so a fall in its first day can be checked. */
+  launchCovered: boolean;
   volume24hUsd: number;
   reserveUsd: number;
   liquidityRemovedUsd: number;
@@ -109,6 +115,11 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
   // Hour data is the latest 1,000 trading hours; if a pool has fewer, they reach back to its launch.
   const volumeComplete = h.pools.every((p) => p.hour.length < 1000);
 
+  const created = h.pools.map((p) => p.createdAt).filter((t): t is number => t !== null);
+  const firstDataAt = created.length ? Math.min(...created) : null;
+  // A launch-curve pool trades from the token's first minute (CoinGecko dates it by its graduation instead).
+  const launchCovered = h.pools.some((p) => p.launchCurve) || (firstDataAt !== null && firstDataAt <= createdAt + RULES.launchCoveredWithinSeconds);
+
   const removals = h.pools.flatMap((p) => (p.liquidityEvents ?? []).filter((e) => e.kind === 'remove'));
   const liquidityRemovedUsd = removals.reduce((s, e) => s + e.usd, 0);
   const byWallet = new Map<string, { usd: number; tx: string; at: number }>();
@@ -131,6 +142,8 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
     lastTradeAt,
     lifetimeVolumeUsd,
     volumeComplete,
+    firstDataAt,
+    launchCovered,
     volume24hUsd: h.pools.reduce((s, p) => s + p.volume24hUsd, 0),
     reserveUsd: h.pools.reduce((s, p) => s + p.reserveUsd, 0),
     liquidityRemovedUsd,
@@ -175,7 +188,7 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     };
   }
 
-  if (!f.graduated && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd)
+  if (!f.graduated && f.volumeComplete && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd)
     return {
       fate: 'never-took-off',
       headline: 'Never took off',
@@ -183,11 +196,17 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
       facts: f,
     };
 
+  // Without data from its first day, a fall in that day can't be ruled out: say so rather than imply it didn't happen.
+  const gap =
+    !f.launchCovered && f.firstDataAt !== null
+      ? ` CoinGecko's data for it starts ${fmtDuration(f.firstDataAt - createdAt)} after launch, so its first day can't be checked.`
+      : '';
+
   if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction)
     return {
       fate: 'still-trading',
       headline: 'Still trading',
-      because: `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours, ${pct(f.dropFromPeak ?? 0)} below its peak.`,
+      because: `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours, ${pct(f.dropFromPeak ?? 0)} below its peak.${gap}`,
       facts: f,
     };
 
@@ -195,9 +214,9 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     fate: 'faded',
     headline: 'Faded',
     because:
-      f.dropFromPeak !== null && f.dropFromPeak >= 1 - RULES.collapseFraction
+      (f.dropFromPeak !== null && f.dropFromPeak >= 1 - RULES.collapseFraction
         ? `${pct(f.dropFromPeak)} below its peak; ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours.`
-        : `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours${f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : ''}.`,
+        : `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours${f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : ''}.`) + gap,
     facts: f,
   };
 }

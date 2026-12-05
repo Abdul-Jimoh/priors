@@ -9,8 +9,8 @@ export interface RecordDeps {
   walk: (wallet: string) => Promise<WalkResult & { cached?: boolean }>;
   /** Which of these mints CoinGecko lists at all (normally one tokensMulti call per 30). */
   listed: (mints: string[]) => Promise<{ listed: Set<string>; sources: Source[] }>;
-  /** A token's market history (normally marketHistory over CoinGecko). */
-  market: (mint: string) => Promise<MarketHistory>;
+  /** A token's market history (normally marketHistory over CoinGecko); launchedAt is its creation time, seconds. */
+  market: (mint: string, launchedAt: number | null) => Promise<MarketHistory>;
   now?: () => number; // seconds
 }
 
@@ -150,7 +150,7 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
       const h: MarketHistory = { mint: c.mint, tracked: false, pools: [], sources: [], fetchedAt: now };
       return classifyFate(h, created, now);
     }
-    const h = await deps.market(c.mint);
+    const h = await deps.market(c.mint, c.blockTime);
     allSources.push(...h.sources);
     return classifyFate(h, created, now);
   });

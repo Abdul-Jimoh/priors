@@ -48,6 +48,8 @@ export interface MarketHistory {
 }
 
 const MAX_POOLS = 3;
+/** Pages of pools (20 each) to read while looking for the token's own launch-curve pool. */
+const MAX_POOL_PAGES = 3;
 const tokenId = (mint: string) => `solana_${mint}`;
 
 function candles(list: number[][] | undefined): Candle[] {
@@ -59,47 +61,84 @@ function candles(list: number[][] | undefined): Candle[] {
 const num = (v: unknown) => (v == null || v === '' ? 0 : Number(v));
 const isUntracked = (e: unknown) => e instanceof APIError && (e.status === 400 || e.status === 404);
 
+type Pool = NonNullable<Awaited<ReturnType<CoinGecko['tokenPools']>>['data']['data']>[number];
+/** The parts of a CoinGecko pool that choosing pools needs. */
+interface PoolLike {
+  attributes?: { pool_created_at?: string | null };
+  relationships?: { dex?: { data?: { id?: string } } };
+}
+const dexOf = (p: PoolLike) => String(p.relationships?.dex?.data?.id ?? 'unknown');
+const createdOf = (p: PoolLike) => (p.attributes?.pool_created_at ? Math.floor(Date.parse(p.attributes.pool_created_at) / 1000) : null);
+
+/**
+ * Which pools to read: the token's own launch-curve pool (its first day of trading), the earliest-created pool,
+ * and the busiest others, up to MAX_POOLS. Pools come busiest first from CoinGecko.
+ */
+export function choosePools<P extends PoolLike>(own: P[]): P[] {
+  const picked: P[] = [];
+  const add = (p: P | undefined) => p && !picked.includes(p) && picked.push(p);
+  add(own.find((p) => LAUNCH_CURVE_DEXES.has(dexOf(p))));
+  const dated = own.filter((p) => createdOf(p) !== null);
+  add(dated.reduce<P | undefined>((a, p) => (!a || createdOf(p)! < createdOf(a)! ? p : a), undefined));
+  for (const p of own) if (picked.length < MAX_POOLS) add(p);
+  return picked.slice(0, MAX_POOLS);
+}
+
 /**
  * Everything CoinGecko knows about how a token traded: its pools (dead ones included), minute candles from
- * each pool's launch, hourly candles, and liquidity events where CoinGecko tracks them.
- * Long-dead tokens change little, so their data is cached for a day.
+ * the token's launch, hourly candles, and liquidity events where CoinGecko tracks them.
+ * `launchedAt` (the token's creation time, seconds) anchors the launch-curve pool's minute candles: CoinGecko
+ * dates a curve pool by its graduation, not its launch. Long-dead tokens change little, so their data is cached for a day.
  */
-export async function marketHistory(cg: CoinGecko, mint: string, now: number = Math.floor(Date.now() / 1000)): Promise<MarketHistory> {
+export async function marketHistory(
+  cg: CoinGecko,
+  mint: string,
+  now: number = Math.floor(Date.now() / 1000),
+  opts: { launchedAt?: number | null } = {},
+): Promise<MarketHistory> {
   const sources: Source[] = [];
-  let pools;
-  try {
-    pools = await cg.tokenPools(mint);
-  } catch (e) {
-    if (isUntracked(e)) return { mint, tracked: false, pools: [], sources, fetchedAt: now };
-    throw e;
-  }
-  sources.push(pools.source);
-  // The list also holds pools where the token is only the quote side (other tokens paired against it).
-  // Keep the token's own markets; quote-side pools count only when no base-side pool exists.
-  const all = pools.data.data ?? [];
-  type Pool = (typeof all)[number];
   const sideOf = (p: Pool): 'base' | 'quote' | null =>
     p.relationships?.base_token?.data?.id === tokenId(mint)
       ? 'base'
       : p.relationships?.quote_token?.data?.id === tokenId(mint)
         ? 'quote'
         : null;
+  // Busy tokens have many pools where they are only the quote side, which can push their own launch-curve pool
+  // off the first page: read on until it turns up, the list ends, or MAX_POOL_PAGES.
+  const all: Pool[] = [];
+  for (let page = 1; page <= MAX_POOL_PAGES; page++) {
+    let res;
+    try {
+      res = await cg.tokenPools(mint, TTL.tenMinutes, page);
+    } catch (e) {
+      if (page === 1 && isUntracked(e)) return { mint, tracked: false, pools: [], sources, fetchedAt: now };
+      if (isUntracked(e)) break;
+      throw e;
+    }
+    sources.push(res.source);
+    const got = res.data.data ?? [];
+    all.push(...got);
+    if (got.length < 20 || all.some((p) => sideOf(p) === 'base' && LAUNCH_CURVE_DEXES.has(dexOf(p)))) break;
+  }
+  // The list also holds pools where the token is only the quote side (other tokens paired against it).
+  // Keep the token's own markets; quote-side pools count only when no base-side pool exists.
   const own = all.filter((p) => sideOf(p) === 'base');
-  const list = (own.length ? own : all.filter((p) => sideOf(p) === 'quote')).slice(0, MAX_POOLS);
+  const list = choosePools(own.length ? own : all.filter((p) => sideOf(p) === 'quote'));
   if (!list.length) return { mint, tracked: false, pools: [], sources, fetchedAt: now };
 
   const out: PoolHistory[] = [];
   for (const p of list) {
     const a = p.attributes ?? {};
     const address = String(a.address);
-    const dex = String(p.relationships?.dex?.data?.id ?? 'unknown');
+    const dex = dexOf(p);
     const side = sideOf(p) as 'base' | 'quote';
-    const createdAt = a.pool_created_at ? Math.floor(Date.parse(a.pool_created_at) / 1000) : null;
+    const createdAt = createdOf(p);
     const quiet = num(a.volume_usd?.h24) === 0;
     const ttl = quiet ? TTL.day : TTL.tenMinutes;
 
-    // Minute candles counted back from 1,000 minutes after the pool opened: its first ~16 hours.
-    const launchWindowEnd = createdAt ? Math.min(createdAt + 60_000, now) : undefined;
+    // Minute candles counted back from 1,000 minutes after trading began: its first ~16 hours.
+    const start = LAUNCH_CURVE_DEXES.has(dex) && opts.launchedAt ? opts.launchedAt : createdAt;
+    const launchWindowEnd = start ? Math.min(start + 60_000, now) : undefined;
     const [minute, hour] = await Promise.all([
       cg.poolOhlcv(address, 'minute', { beforeTimestamp: launchWindowEnd, limit: 1000, token: side }, ttl),
       cg.poolOhlcv(address, 'hour', { limit: 1000, token: side }, ttl),

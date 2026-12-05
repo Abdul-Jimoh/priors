@@ -28,7 +28,7 @@ const r = await deployerRecord(
       const pages = await cg.tokensMulti(mints, 3_600_000);
       return { listed: new Set(pages.flatMap((p) => (p.data.data ?? []).map((d) => String(d.attributes?.address)))), sources: pages.map((p) => p.source) };
     },
-    market: (m) => marketHistory(cg, m),
+    market: (m, launchedAt) => marketHistory(cg, m, undefined, { launchedAt }),
   },
   wallet,
 );

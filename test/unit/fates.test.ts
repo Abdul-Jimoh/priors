@@ -38,6 +38,16 @@ describe('fates of real tokens (CoinGecko data recorded 2026-12-05 by scripts/re
     expect(j.history.pools.every((p) => p.side === 'base')).toBe(true);
   });
 
+  it("says when CoinGecko's data does not reach a token's first day, instead of implying nothing happened then", () => {
+    // NIO launched 2026-10-14; the earliest pool recorded for it opened 2026-10-21.
+    const j = fixture('trading2-7SL2VnfY');
+    const r = classifyFate(j.history, j.createdAt, j.recordedAt);
+    expect(r.facts.launchCovered).toBe(false);
+    expect(r.because).toMatch(/starts 7 days after launch, so its first day can't be checked/);
+    const collapse = fixture('collapse-vKDcbgu3');
+    expect(facts(collapse.history, collapse.createdAt, collapse.recordedAt).launchCovered).toBe(true);
+  });
+
   it('a graduated token is recognised by its open-market pool', () => {
     const j = fixture('graduated-9vxvQnC4');
     expect(facts(j.history, j.createdAt, j.recordedAt).graduated).toBe(true);
@@ -143,7 +153,7 @@ describe('fate rules hold for any market history', () => {
         const collapsed = f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds;
         expect(r.fate === 'collapsed-within-a-day').toBe(collapsed);
         if (collapsed) return;
-        const never = !f.graduated && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd;
+        const never = !f.graduated && f.volumeComplete && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd;
         expect(r.fate === 'never-took-off').toBe(never);
         if (never) return;
         expect(['still-trading', 'faded']).toContain(r.fate);

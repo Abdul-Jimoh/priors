@@ -3,7 +3,7 @@ import { createClient } from '@libsql/client';
 import { SqlCache } from '@/lib/cache';
 import { CoinGecko } from '@/lib/coingecko';
 import { RateLimiter } from '@/lib/limiter';
-import { marketHistory } from '@/lib/fates/market';
+import { choosePools, marketHistory } from '@/lib/fates/market';
 
 // Real addresses (format is validated); the responses are shaped like CoinGecko's.
 const MINT = '9Pq7aLAbhDG2tTnS22cm6kuysZVcZpLFE368HWuypump';
@@ -28,14 +28,17 @@ function setup(routes: Record<string, { status: number; body: unknown }>) {
     const r = key ? routes[key] : { status: 200, body: { data: { attributes: { ohlcv_list: [[1_761_592_800, 1, 2, 0.5, 1.5, 100]] } } } };
     return new Response(JSON.stringify(r.body), { status: r.status, headers: { 'content-type': 'application/json' } });
   }) as typeof fetch;
-  const cg = new CoinGecko({
+  return { cg: client(fakeFetch), calls };
+}
+
+function client(fetch: typeof globalThis.fetch) {
+  return new CoinGecko({
     apiKey: 'CG-test',
     cache: new SqlCache(createClient({ url: ':memory:' })),
     limiter: new RateLimiter({ capacity: 1000, perWindow: 1000, windowMs: 1 }),
-    fetch: fakeFetch,
+    fetch,
     sleep: async () => {},
   });
-  return { cg, calls };
 }
 
 describe('marketHistory', () => {
@@ -52,10 +55,11 @@ describe('marketHistory', () => {
     });
     const h = await marketHistory(cg, MINT, 1_800_000_000);
     expect(h.tracked).toBe(true);
-    expect(h.pools.map((p) => p.address)).toEqual([SWAP, CURVE]);
-    expect(h.pools.map((p) => p.launchCurve)).toEqual([false, true]);
-    expect(h.pools[0].liquidityEvents).toEqual([{ t: Date.parse('2026-12-01T00:00:00Z') / 1000, kind: 'remove', usd: 1234.5, from: 'W', tx: 'H' }]);
-    expect(h.pools[1].liquidityEvents).toBeNull();
+    // The launch-curve pool comes first: it holds the token's first day of trading.
+    expect(h.pools.map((p) => p.address)).toEqual([CURVE, SWAP]);
+    expect(h.pools.map((p) => p.launchCurve)).toEqual([true, false]);
+    expect(h.pools[1].liquidityEvents).toEqual([{ t: Date.parse('2026-12-01T00:00:00Z') / 1000, kind: 'remove', usd: 1234.5, from: 'W', tx: 'H' }]);
+    expect(h.pools[0].liquidityEvents).toBeNull();
     expect(calls.some((u) => u.pathname.includes(`${CURVE}/liquidity_events`))).toBe(false);
     for (const u of calls.filter((u) => u.pathname.includes('/ohlcv/'))) expect(u.searchParams.get('token')).toBe('base');
     // Minute candles are anchored on the pool's first 1,000 minutes.
@@ -72,6 +76,36 @@ describe('marketHistory', () => {
     const h = await marketHistory(cg, MINT, 1_800_000_000);
     expect(h.pools.map((p) => p.side)).toEqual(['quote']);
     for (const u of calls.filter((u) => u.pathname.includes('/ohlcv/'))) expect(u.searchParams.get('token')).toBe('quote');
+  });
+
+  it("finds the token's launch-curve pool on a later page, and anchors its minutes on the launch, not the graduation", async () => {
+    const launchedAt = Date.parse('2026-10-27T10:00:00Z') / 1000;
+    // Page 1: one own pool among 19 where the token is only the quote; page 2: its launch-curve pool.
+    const busy = [pool(SWAP, 'pumpswap', MINT, OTHER), ...Array.from({ length: 19 }, () => pool(QUOTE_SIDE, 'pumpswap', OTHER, MINT))];
+    const pages: Record<string, unknown> = { '1': { data: busy }, '2': { data: [pool(CURVE, 'pump-fun', MINT, OTHER)] } };
+    const seen: URL[] = [];
+    const fake = (async (input: RequestInfo | URL) => {
+      const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+      seen.push(url);
+      const body = url.pathname.endsWith(`/tokens/${MINT}/pools`)
+        ? pages[url.searchParams.get('page') ?? '1']
+        : url.pathname.endsWith('/liquidity_events')
+          ? { data: [] }
+          : { data: { attributes: { ohlcv_list: [] } } };
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+    const cg2 = client(fake);
+    const h = await marketHistory(cg2, MINT, 1_800_000_000, { launchedAt });
+    expect(h.pools.map((p) => p.address)).toEqual([CURVE, SWAP]);
+    const curveMinute = seen.find((u) => u.pathname.endsWith(`${CURVE}/ohlcv/minute`))!;
+    expect(Number(curveMinute.searchParams.get('before_timestamp'))).toBe(launchedAt + 60_000);
+    expect(seen.filter((u) => u.pathname.endsWith(`/tokens/${MINT}/pools`))).toHaveLength(2);
+  });
+
+  it('always keeps the earliest-created pool, even when it is not among the busiest', () => {
+    const at = (address: string, created: string) => ({ ...pool(address, 'meteora', MINT, OTHER), attributes: { ...pool(address, 'meteora', MINT, OTHER).attributes, pool_created_at: created } });
+    const own = [at('A', '2026-11-13T00:00:00Z'), at('B', '2026-10-30T00:00:00Z'), at('C', '2026-10-29T00:00:00Z'), at('D', '2026-10-21T00:00:00Z')];
+    expect(choosePools(own).map((p) => p.attributes.address)).toEqual(['D', 'A', 'B']);
   });
 
   it('marks a token CoinGecko does not know as untracked', async () => {
