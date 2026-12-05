@@ -113,6 +113,29 @@ describe('liquidity pulled', () => {
   });
 });
 
+describe('when a fall happened', () => {
+  const T = 1_700_000_040; // launch, 40 s into a minute
+  const c = (t: number, high: number, close: number): Candle => ({ t, open: high, high, low: close, close, volumeUsd: 10_000 });
+  const h = (minute: Candle[], hour: Candle[]): MarketHistory => ({
+    mint: 'M', tracked: true, fetchedAt: 0, sources: [],
+    pools: [{ address: 'P', dex: 'pump-fun', side: 'base', launchCurve: true, createdAt: T, reserveUsd: 0, volume24hUsd: 0, minute, hour, liquidityEvents: null }],
+  });
+
+  it("is dated by the end of the candle whose close shows it: a candle's close is its price at its end", () => {
+    const start = T - 40 + 59 * 60; // the minute starting 58m20s after launch
+    const f = facts(h([c(T - 40, 1, 1), c(start, 1, 0.05)], []), T, T + 3 * 86_400);
+    expect(f.fellBelowFractionAt).toBe(start + 60);
+    expect(classifyFate(h([c(T - 40, 1, 1), c(start, 1, 0.05)], []), T, T + 3 * 86_400).headline).toBe('Price fell 90% within 59 minutes');
+  });
+
+  it('an hour candle that ends after the first 24 hours is not counted as a fall within a day', () => {
+    const hourStart = T - 40 + 24 * 3600 - 1800; // starts inside the first day, ends after it
+    const r = classifyFate(h([], [c(T - 40, 1, 1), c(hourStart, 1, 0.05)]), T, T + 3 * 86_400);
+    expect(r.facts.fellBelowFractionAt).toBe(hourStart + 3600);
+    expect(r.fate).not.toBe('collapsed-within-a-day');
+  });
+});
+
 const candle = fc.record({
   t: fc.integer({ min: 1_700_000_000, max: 1_700_200_000 }),
   price: fc.double({ min: 1e-12, max: 1e3, noNaN: true }),

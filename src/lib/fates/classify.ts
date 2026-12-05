@@ -37,7 +37,7 @@ export interface FateFacts {
   currentPriceUsd: number | null;
   /** 1 - current / peak, from 0 to 1. */
   dropFromPeak: number | null;
-  /** First time the price closed at or below RULES.collapseFraction of its running peak. */
+  /** End of the first candle whose close was at or below RULES.collapseFraction of its running peak. */
   fellBelowFractionAt: number | null;
   lastTradeAt: number | null;
   lifetimeVolumeUsd: number;
@@ -98,13 +98,14 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
 
   // Scan minute candles first, then hour candles after the minute data ends, keeping a running peak.
   const minuteEnd = minute.length ? minute[minute.length - 1].t + 60 : -Infinity;
-  const series = [...minute, ...hour.filter((c) => c.t >= minuteEnd)];
+  // A candle's close is its price at the candle's end, so the fall is dated by the end (a minute or an hour later).
+  const series = [...minute.map((c) => ({ c, len: 60 })), ...hour.filter((c) => c.t >= minuteEnd).map((c) => ({ c, len: HOUR }))];
   let running = 0;
   let fellAt: number | null = null;
-  for (const c of series) {
+  for (const { c, len } of series) {
     running = Math.max(running, c.high);
     if (running > 0 && c.close <= running * RULES.collapseFraction) {
-      fellAt = c.t;
+      fellAt = c.t + len;
       break;
     }
   }
