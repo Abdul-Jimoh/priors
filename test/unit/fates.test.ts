@@ -23,6 +23,8 @@ describe('fates of real tokens (CoinGecko data recorded 2026-12-05 by scripts/re
     ['trading-9Pq7aLAb', 'still-trading'],
     ['trading2-7SL2VnfY', 'still-trading'],
     ['gt-usdc-GThUuvC3', 'still-trading'],
+    // Recorded with page-2 pool lookup: its own launch-curve pool was not on CoinGecko's first page.
+    ['curvepage2-9Pq7aLAb', 'still-trading'],
   ];
   for (const [prefix, fate, text] of cases) {
     it(`${prefix} -> ${fate}`, () => {
@@ -46,6 +48,13 @@ describe('fates of real tokens (CoinGecko data recorded 2026-12-05 by scripts/re
     expect(r.because).toMatch(/starts 7 days after launch, so its first day can't be checked/);
     const collapse = fixture('collapse-vKDcbgu3');
     expect(facts(collapse.history, collapse.createdAt, collapse.recordedAt).launchCovered).toBe(true);
+  });
+
+  it('a busy token recorded after paging keeps its own launch-curve pool and covers its first day', () => {
+    const j = fixture('curvepage2-9Pq7aLAb');
+    expect(j.history.pools[0]).toMatchObject({ dex: 'pump-fun', side: 'base', launchCurve: true });
+    expect(j.history.sources.some((s) => s.endpoint.includes('/pools?') && s.endpoint.includes('page=2'))).toBe(true);
+    expect(facts(j.history, j.createdAt, j.recordedAt).launchCovered).toBe(true);
   });
 
   it('says the first day cannot be checked when no pool has an opening date either', () => {
