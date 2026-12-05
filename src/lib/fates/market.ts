@@ -26,7 +26,7 @@ export interface PoolHistory {
   minute: Candle[];
   /** Hour candles, the latest 1,000 hours with trades. Oldest first. */
   hour: Candle[];
-  /** Null when CoinGecko does not track liquidity for this DEX. */
+  /** Liquidity removals (newest first, up to 200). Null when CoinGecko does not track liquidity for this DEX. */
   liquidityEvents: LiquidityEvent[] | null;
 }
 
@@ -50,6 +50,8 @@ export interface MarketHistory {
 const MAX_POOLS = 3;
 /** Pages of pools (20 each) to read while looking for the token's own launch-curve pool. */
 const MAX_POOL_PAGES = 3;
+/** Pages of liquidity removals (50 each) to read per pool. */
+const MAX_REMOVAL_PAGES = 4;
 const tokenId = (mint: string) => `solana_${mint}`;
 
 function candles(list: number[][] | undefined): Candle[] {
@@ -148,18 +150,26 @@ export async function marketHistory(
     let liquidityEvents: LiquidityEvent[] | null = null;
     if (!LAUNCH_CURVE_DEXES.has(dex)) {
       try {
-        const le = await cg.poolLiquidityEvents(address, { perPage: 50 }, ttl);
-        sources.push(le.source);
-        liquidityEvents = (le.data.data ?? []).map((e) => {
-          const x = e.attributes;
-          return {
-            t: Math.floor(Date.parse(x.block_timestamp) / 1000),
-            kind: x.kind,
-            usd: num(x.volume_in_usd) || num(x.base_token_amount) * num(x.base_token_price_in_usd) + num(x.quote_token_amount) * num(x.quote_token_price_in_usd),
-            from: x.tx_from_address,
-            tx: x.tx_hash,
-          };
-        });
+        // Only removals feed the rules. Read up to MAX_REMOVAL_PAGES pages; on busier pools the total is a lower bound.
+        const events: LiquidityEvent[] = [];
+        let cursor: string | undefined;
+        for (let page = 0; page < MAX_REMOVAL_PAGES; page++) {
+          const le = await cg.poolLiquidityEvents(address, { kind: 'remove', perPage: 50, cursor }, ttl);
+          sources.push(le.source);
+          for (const e of le.data.data ?? []) {
+            const x = e.attributes;
+            events.push({
+              t: Math.floor(Date.parse(x.block_timestamp) / 1000),
+              kind: x.kind,
+              usd: num(x.volume_in_usd) || num(x.base_token_amount) * num(x.base_token_price_in_usd) + num(x.quote_token_amount) * num(x.quote_token_price_in_usd),
+              from: x.tx_from_address,
+              tx: x.tx_hash,
+            });
+          }
+          cursor = le.data.meta?.next_cursor ?? undefined;
+          if (!cursor) break;
+        }
+        liquidityEvents = events;
       } catch (e) {
         if (!isUntracked(e)) throw e;
       }

@@ -102,6 +102,28 @@ describe('marketHistory', () => {
     expect(seen.filter((u) => u.pathname.endsWith(`/tokens/${MINT}/pools`))).toHaveLength(2);
   });
 
+  it('reads liquidity removals page by page with the cursor CoinGecko returns', async () => {
+    const ev = (tx: string) => ({ id: tx, attributes: { kind: 'remove', block_timestamp: '2026-12-01T00:00:00Z', tx_from_address: 'W', tx_hash: tx, volume_in_usd: '10' } });
+    const seen: URL[] = [];
+    const fake = (async (input: RequestInfo | URL) => {
+      const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+      seen.push(url);
+      const body = url.pathname.endsWith(`/tokens/${MINT}/pools`)
+        ? { data: [pool(SWAP, 'pumpswap', MINT, OTHER)] }
+        : url.pathname.endsWith('/liquidity_events')
+          ? url.searchParams.get('cursor') === 'next1'
+            ? { data: [ev('B')], meta: { next_cursor: null } }
+            : { data: [ev('A')], meta: { next_cursor: 'next1' } }
+          : { data: { attributes: { ohlcv_list: [] } } };
+      return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
+    }) as typeof fetch;
+    const h = await marketHistory(client(fake), MINT, 1_800_000_000);
+    expect(h.pools[0].liquidityEvents!.map((e) => e.tx)).toEqual(['A', 'B']);
+    const le = seen.filter((u) => u.pathname.endsWith('/liquidity_events'));
+    expect(le).toHaveLength(2);
+    for (const u of le) expect(u.searchParams.get('kind')).toBe('remove');
+  });
+
   it('always keeps the earliest-created pool, even when it is not among the busiest', () => {
     const at = (address: string, created: string) => ({ ...pool(address, 'meteora', MINT, OTHER), attributes: { ...pool(address, 'meteora', MINT, OTHER).attributes, pool_created_at: created } });
     const own = [at('A', '2026-11-13T00:00:00Z'), at('B', '2026-10-30T00:00:00Z'), at('C', '2026-10-29T00:00:00Z'), at('D', '2026-10-21T00:00:00Z')];

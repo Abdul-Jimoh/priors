@@ -50,6 +50,7 @@ export interface FateFacts {
   volume24hUsd: number;
   reserveUsd: number;
   liquidityRemovedUsd: number;
+  /** The wallet that removed the most in total, with its largest single removal (tx, at). */
   largestRemover: { wallet: string; usd: number; tx: string; at: number } | null;
 }
 
@@ -123,14 +124,16 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
 
   const removals = h.pools.flatMap((p) => (p.liquidityEvents ?? []).filter((e) => e.kind === 'remove'));
   const liquidityRemovedUsd = removals.reduce((s, e) => s + e.usd, 0);
-  const byWallet = new Map<string, { usd: number; tx: string; at: number }>();
+  // Per wallet: the total removed, and its largest single removal as the evidence to show.
+  const byWallet = new Map<string, { usd: number; tx: string; at: number; largest: number }>();
   for (const e of removals) {
-    const w = byWallet.get(e.from) ?? { usd: 0, tx: e.tx, at: e.t };
+    const w = byWallet.get(e.from) ?? { usd: 0, tx: e.tx, at: e.t, largest: -1 };
     w.usd += e.usd;
+    if (e.usd > w.largest) Object.assign(w, { tx: e.tx, at: e.t, largest: e.usd });
     byWallet.set(e.from, w);
   }
   let largestRemover: FateFacts['largestRemover'] = null;
-  for (const [wallet, w] of byWallet) if (!largestRemover || w.usd > largestRemover.usd) largestRemover = { wallet, ...w };
+  for (const [wallet, { usd, tx, at }] of byWallet) if (!largestRemover || usd > largestRemover.usd) largestRemover = { wallet, usd, tx, at };
 
   return {
     ageSeconds: now - createdAt,

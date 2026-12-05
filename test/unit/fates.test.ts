@@ -102,6 +102,18 @@ describe('liquidity pulled', () => {
     expect(classifyFate(history([drainedPool(), elsewhere]), created, now).fate).not.toBe('liquidity-pulled');
   });
 
+  it("shows the remover's largest single removal as the evidence, not its first", () => {
+    const pool = drainedPool({
+      liquidityEvents: [
+        { t: now - 300, kind: 'remove', usd: 5_000, from: REMOVER, tx: 'small-first' },
+        { t: now - 200, kind: 'remove', usd: 200_000, from: REMOVER, tx: 'largest' },
+        { t: now - 100, kind: 'remove', usd: 6_000, from: REMOVER, tx: 'small-last' },
+      ],
+    });
+    const r = classifyFate(history([pool]), created, now);
+    expect(r.facts.largestRemover).toEqual({ wallet: REMOVER, usd: 211_000, tx: 'largest', at: now - 200 });
+  });
+
   it('small removals are ordinary trading, not a pull', () => {
     const small = drainedPool({ liquidityEvents: [{ t: now - 100, kind: 'remove', usd: 999, from: REMOVER, tx: 'x' }] });
     expect(classifyFate(history([small]), created, now).fate).not.toBe('liquidity-pulled');
