@@ -201,10 +201,11 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     };
 
   // Without data from its first day, a fall in that day can't be ruled out: say so rather than imply it didn't happen.
-  const gap =
-    !f.launchCovered && f.firstDataAt !== null
+  const gap = f.launchCovered
+    ? ''
+    : f.firstDataAt !== null
       ? ` CoinGecko's data for it starts ${fmtDuration(f.firstDataAt - createdAt)} after launch, so its first day can't be checked.`
-      : '';
+      : " CoinGecko doesn't say when its markets opened, so its first day can't be checked.";
 
   if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction)
     return {

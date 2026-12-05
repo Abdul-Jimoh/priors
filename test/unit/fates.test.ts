@@ -48,6 +48,14 @@ describe('fates of real tokens (CoinGecko data recorded 2026-12-05 by scripts/re
     expect(facts(collapse.history, collapse.createdAt, collapse.recordedAt).launchCovered).toBe(true);
   });
 
+  it('says the first day cannot be checked when no pool has an opening date either', () => {
+    const j = fixture('trading2-7SL2VnfY');
+    const undated = { ...j.history, pools: j.history.pools.map((p) => ({ ...p, createdAt: null })) };
+    const r = classifyFate(undated, j.createdAt, j.recordedAt);
+    expect(r.facts.launchCovered).toBe(false);
+    expect(r.because).toMatch(/doesn't say when its markets opened, so its first day can't be checked/);
+  });
+
   it('a graduated token is recognised by its open-market pool', () => {
     const j = fixture('graduated-9vxvQnC4');
     expect(facts(j.history, j.createdAt, j.recordedAt).graduated).toBe(true);
