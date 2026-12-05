@@ -1,0 +1,90 @@
+import { RateLimiter } from '../limiter';
+
+/** API keys travel in the RPC URL's query string; nothing that leaves this module may carry them. */
+export const redact = (s: string) => s.replace(/api-key=[^"&\s]+/g, 'api-key=REDACTED');
+
+export class RpcError extends Error {
+  constructor(public readonly method: string, public readonly code: number | undefined, message: string, public readonly retryable: boolean) {
+    super(redact(`${method}: ${message}`));
+    this.name = 'RpcError';
+  }
+}
+
+export interface RpcOptions {
+  url?: string;
+  limiter?: RateLimiter;
+  fetch?: typeof fetch;
+  sleep?: (ms: number) => Promise<void>;
+  attempts?: number;
+}
+
+export interface Rpc {
+  call<T>(method: string, params: unknown[]): Promise<T>;
+}
+
+/** JSON-RPC over HTTP with a rate limit (Helius free: 10 requests a second) and retries that each take a token. */
+export class SolanaRpc implements Rpc {
+  private readonly url: string;
+  private readonly limiter: RateLimiter;
+  private readonly fetchFn: typeof fetch;
+  private readonly sleep: (ms: number) => Promise<void>;
+  private readonly attempts: number;
+  private id = 0;
+
+  constructor(opts: RpcOptions = {}) {
+    const url = opts.url ?? process.env.SOLANA_RPC_URL;
+    if (!url) throw new Error('SOLANA_RPC_URL is not set');
+    this.url = url;
+    this.limiter = opts.limiter ?? new RateLimiter({ capacity: 8, perWindow: 8, windowMs: 1_000 });
+    this.fetchFn = opts.fetch ?? fetch;
+    this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
+    this.attempts = opts.attempts ?? 5;
+  }
+
+  /** Host only, for logs and "how we worked this out". */
+  get host(): string {
+    return new URL(this.url).host;
+  }
+
+  async call<T>(method: string, params: unknown[]): Promise<T> {
+    for (let attempt = 1; ; attempt++) {
+      await this.limiter.acquire();
+      try {
+        return await this.once<T>(method, params);
+      } catch (e) {
+        const retryable = e instanceof RpcError ? e.retryable : true;
+        if (attempt >= this.attempts || !retryable) throw e instanceof RpcError ? e : new RpcError(method, undefined, String((e as Error)?.message ?? e), true);
+        await this.sleep(400 * 2 ** (attempt - 1));
+      }
+    }
+  }
+
+  private async once<T>(method: string, params: unknown[]): Promise<T> {
+    let res: Response;
+    try {
+      res = await this.fetchFn(this.url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: ++this.id, method, params }),
+        signal: AbortSignal.timeout(30_000),
+      });
+    } catch (e) {
+      throw new RpcError(method, undefined, `network: ${(e as Error)?.message ?? e}`, true);
+    }
+    if (res.status === 429 || res.status >= 500) throw new RpcError(method, res.status, `HTTP ${res.status}`, true);
+    let body: { result?: T; error?: { code?: number; message?: string } };
+    try {
+      body = await res.json();
+    } catch {
+      throw new RpcError(method, res.status, `HTTP ${res.status}, body is not JSON`, res.status >= 500);
+    }
+    if (body.error) {
+      const code = body.error.code;
+      // -32429/429: rate limited; -32603: internal; -32005 / -32014: node behind. Everything else is our request.
+      const retryable = code === 429 || code === -32429 || code === -32603 || code === -32005 || code === -32014;
+      throw new RpcError(method, code, `${code}: ${body.error.message ?? 'error'}`, retryable);
+    }
+    if (!res.ok) throw new RpcError(method, res.status, `HTTP ${res.status}`, false);
+    return body.result as T;
+  }
+}

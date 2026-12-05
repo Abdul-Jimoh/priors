@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { RateLimiter } from '@/lib/limiter';
+import { RpcError, SolanaRpc } from '@/lib/solana/rpc';
+
+const URL_WITH_KEY = 'https://mainnet.helius-rpc.com/?api-key=00000000-secret-key';
+
+function setup(replies: (Response | Error)[]) {
+  let acquired = 0;
+  let calls = 0;
+  const limiter = new RateLimiter({ capacity: 1000, perWindow: 1000, windowMs: 1 });
+  const acquire = limiter.acquire.bind(limiter);
+  limiter.acquire = () => { acquired++; return acquire(); };
+  const rpc = new SolanaRpc({
+    url: URL_WITH_KEY,
+    limiter,
+    sleep: async () => {},
+    fetch: (async () => {
+      calls++;
+      const r = replies.shift() ?? new Response(JSON.stringify({ result: 'ok' }));
+      if (r instanceof Error) throw r;
+      return r;
+    }) as typeof fetch,
+  });
+  return { rpc, acquired: () => acquired, calls: () => calls };
+}
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+
+describe('SolanaRpc', () => {
+  it('retries rate limits, server errors and dropped connections, one limiter token per attempt', async () => {
+    const s = setup([json({}, 429), json({ error: { code: -32429, message: 'slow down' } }), new TypeError('fetch failed'), json({}, 502), json({ result: 42 })]);
+    expect(await s.rpc.call('getSlot', [])).toBe(42);
+    expect(s.calls()).toBe(5);
+    expect(s.acquired()).toBe(5);
+  });
+
+  it('does not retry a bad request', async () => {
+    const s = setup([json({ error: { code: -32602, message: 'invalid params' } })]);
+    await expect(s.rpc.call('getSlot', [])).rejects.toBeInstanceOf(RpcError);
+    expect(s.calls()).toBe(1);
+  });
+
+  it('gives up after its attempts', async () => {
+    const s = setup(Array.from({ length: 10 }, () => json({}, 503)));
+    await expect(s.rpc.call('getSlot', [])).rejects.toThrow(/503/);
+    expect(s.calls()).toBe(5);
+  });
+
+  it('never puts the API key in an error', async () => {
+    const s = setup([new TypeError(`connect failed for ${URL_WITH_KEY}`), ...Array.from({ length: 5 }, () => new TypeError(`bad ${URL_WITH_KEY}`))]);
+    const err = (await s.rpc.call('getSlot', []).catch((e: unknown) => e)) as Error;
+    expect(String(err.message)).not.toContain('secret-key');
+    expect(s.rpc.host).toBe('mainnet.helius-rpc.com');
+  });
+
+  it('refuses to start without a URL', () => {
+    const prev = process.env.SOLANA_RPC_URL;
+    delete process.env.SOLANA_RPC_URL;
+    try {
+      expect(() => new SolanaRpc()).toThrow(/SOLANA_RPC_URL/);
+    } finally {
+      if (prev !== undefined) process.env.SOLANA_RPC_URL = prev;
+    }
+  });
+});
