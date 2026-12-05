@@ -76,4 +76,29 @@ describe('walkCreations', () => {
     const r = await walkCreations(fakeRpc(txs).rpc, CREATOR, { slices: 2, pageSize: 1 });
     expect(r.creations.map((c) => c.blockTime)).toEqual([1_700_000_300, 1_700_000_200, 1_700_000_100]);
   });
+
+  it('under a cap, a second that was only partly read is not counted as covered (crowded seconds)', async () => {
+    // Times packed into a few seconds so many transactions share one.
+    const crowded = fc
+      .array(fc.tuple(fc.integer({ min: 0, max: 6 }), fc.boolean()), { minLength: 1, maxLength: 40 })
+      .map((rows) => ({ times: rows.map((r) => 1_700_000_000 + r[0]), creates: rows.map((r) => r[1]) }));
+    await fc.assert(
+      fc.asyncProperty(crowded, fc.integer({ min: 1, max: 4 }), fc.integer({ min: 1, max: 5 }), fc.integer({ min: 1, max: 20 }), async ({ times, creates }, slices, pageSize, max) => {
+        const txs = history(times, creates);
+        const seen: string[] = [];
+        const { rpc } = fakeHelius(txs);
+        const spy: Rpc = {
+          async call<T>(m: string, p: unknown[]) {
+            const r = await rpc.call<{ data: { transaction: { signatures: string[] } }[] }>(m, p);
+            if ((p[1] as { transactionDetails?: string }).transactionDetails === 'full') seen.push(...r.data.map((t) => t.transaction.signatures[0]));
+            return r as T;
+          },
+        };
+        const r = await walkCreations(spy, CREATOR, { slices, pageSize, maxTransactions: max });
+        if (r.readSince !== null)
+          for (const t of txs.filter((x) => x.blockTime! >= r.readSince!)) expect(seen).toContain(t.transaction.signatures[0]);
+      }),
+      { numRuns: 300 },
+    );
+  });
 });

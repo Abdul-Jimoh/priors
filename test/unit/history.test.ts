@@ -67,4 +67,29 @@ describe('creationHistory', () => {
     expect(full.complete).toBe(true);
     expect(full.creations).toHaveLength(10);
   });
+
+  it('several top-ups in a row that all land in the same last second still match a fresh walk', async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.array(fc.integer({ min: 1, max: 4 }), { minLength: 2, maxLength: 5 }), fc.integer({ min: 1, max: 3 }), async (bursts, pageSize) => {
+        const last = T0 + 100;
+        const txs = history([T0, last], [true, false]);
+        const helius = fakeHelius(txs);
+        let t = 0;
+        const cache = new SqlCache(createClient({ url: ':memory:' }), () => t);
+        await creationHistory(helius.rpc, cache, CREATOR, { pageSize, now: () => t });
+        let id = 10_000;
+        let topped;
+        for (const n of bursts) {
+          txs.push(...history(Array(n).fill(last), Array(n).fill(true), id));
+          id += n;
+          t += FRESH_MS + 1;
+          topped = await creationHistory(helius.rpc, cache, CREATOR, { pageSize, now: () => t });
+        }
+        const fresh = await walkCreations(fakeHelius(txs).rpc, CREATOR, { pageSize });
+        expect(topped!.transactions).toBe(fresh.transactions);
+        expect(new Set(topped!.creations.map((c) => c.mint))).toEqual(new Set(fresh.creations.map((c) => c.mint)));
+      }),
+      { numRuns: 100 },
+    );
+  });
 });
