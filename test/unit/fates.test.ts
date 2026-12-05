@@ -156,8 +156,8 @@ describe('fate rules hold for any market history', () => {
         const never = !f.graduated && f.volumeComplete && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd;
         expect(r.fate === 'never-took-off').toBe(never);
         if (never) return;
-        expect(['still-trading', 'faded']).toContain(r.fate);
-        if (r.fate === 'still-trading') expect(f.volume24hUsd).toBeGreaterThanOrEqual(RULES.stillTradingMinVolume24hUsd);
+        const trading = f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction;
+        expect(r.fate).toBe(trading ? 'still-trading' : 'faded');
       }),
       { numRuns: 500 },
     );
