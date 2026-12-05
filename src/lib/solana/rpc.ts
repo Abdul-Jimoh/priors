@@ -61,12 +61,18 @@ export class SolanaRpc implements Rpc {
   }
 
   private async once<T>(method: string, params: unknown[]): Promise<T> {
+    let body0: string;
+    try {
+      body0 = JSON.stringify({ jsonrpc: '2.0', id: ++this.id, method, params });
+    } catch (e) {
+      throw new RpcError(method, undefined, `bad request: ${(e as Error)?.message ?? e}`, false);
+    }
     let res: Response;
     try {
       res = await this.fetchFn(this.url, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: ++this.id, method, params }),
+        body: body0,
         signal: AbortSignal.timeout(30_000),
       });
     } catch (e) {

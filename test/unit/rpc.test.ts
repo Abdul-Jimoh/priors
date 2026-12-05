@@ -70,7 +70,10 @@ describe('SolanaRpc', () => {
     const circular: unknown[] = [];
     circular.push(circular);
     const t = setup([]);
-    await expect(t.rpc.call('getSlot', circular)).rejects.toBeInstanceOf(RpcError);
+    const err = (await t.rpc.call('getSlot', circular).catch((e: unknown) => e)) as RpcError;
+    expect(err).toBeInstanceOf(RpcError);
+    expect(err.retryable).toBe(false);
     expect(t.calls()).toBe(0);
+    expect(t.acquired()).toBe(1);
   });
 });
