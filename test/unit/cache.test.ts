@@ -37,3 +37,45 @@ describe('SqlCache', () => {
     expect(await make().cache.get('nope')).toBeNull();
   });
 });
+
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { defaultCacheUrl, openCache } from '@/lib/cache';
+
+describe('openCache', () => {
+  it('creates the folder for a file database that does not exist yet', async () => {
+    const root = mkdtempSync(join(tmpdir(), 'priors-cache-'));
+    try {
+      const cache = openCache(`file:${join(root, 'a', 'b', 'c.db')}`);
+      await cache.set('k', 1, 1_000);
+      expect((await cache.get('k'))?.value).toBe(1);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('picks Turso when configured, /tmp on Vercel, a local file otherwise', () => {
+    expect(defaultCacheUrl({ CACHE_DB_URL: 'libsql://x.turso.io' } as NodeJS.ProcessEnv)).toBe('libsql://x.turso.io');
+    expect(defaultCacheUrl({ VERCEL: '1' } as NodeJS.ProcessEnv)).toBe('file:/tmp/priors-cache.db');
+    expect(defaultCacheUrl({} as NodeJS.ProcessEnv)).toBe('file:data/cache/priors.db');
+  });
+
+  it('recovers when creating the table failed once', async () => {
+    let fail = true;
+    const real = createClient({ url: ':memory:' });
+    const flaky = new Proxy(real, {
+      get(t, p, r) {
+        if (p === 'execute') return (...a: Parameters<typeof real.execute>) => {
+          if (fail) { fail = false; return Promise.reject(new Error('unreachable')); }
+          return real.execute(...a);
+        };
+        return Reflect.get(t, p, r);
+      },
+    });
+    const cache = new SqlCache(flaky);
+    await expect(cache.get('k')).rejects.toThrow('unreachable');
+    await cache.set('k', 2, 1_000);
+    expect((await cache.get('k'))?.value).toBe(2);
+  });
+});
