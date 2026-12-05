@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { base58Decode, base58Encode } from '@/lib/solana/base58';
-import { LAYOUTS, creationsBy, parseCreations, type ParsedTx } from '@/lib/solana/creations';
+import { LAYOUTS, creationsBy, parseCreations, roleIn, type ParsedTx } from '@/lib/solana/creations';
 
 const dir = 'test/fixtures/tx';
 const load = (f: string): ParsedTx => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).tx;
@@ -11,7 +11,17 @@ const byPrefix = (p: string) => readdirSync(dir).find((f) => f.startsWith(p))!;
 
 // Expected values per fixture. Where CoinGecko knows the token, the creator must also equal its developer_address,
 // recorded in test/fixtures/coingecko/developer-addresses.json by scripts/verify/11-creator-vs-coingecko.ts.
+const NOARG_MINT = '2DaTrnb8qEEwA57XKixa2Uj58TQx318tYuamWtsN68M9';
+const NOARG_USER = 'ERo17sMMUfGeoeoG1LGYqC3DL7UEqr7YeWNX3wnUwxAx';
+const OTHER_MINT = '6dbNUBfQMx4Wcb6iioUa2Kr7avUf8HDRpE6w8kpFBpfx';
+const OTHER_CREATOR = 'HuAiV7DT7TDWvRekmi8YxMetbeyEpogzBu51SaWr1BjW';
+const OTHER_SIGNER = 'ydmVZVRtJMEgM7toC41DzgpvVdeM7tejHhGqoPPD1g5';
+
 const EXPECTED = [
+  // March 2024 layout: no creator argument; the signing user launched it.
+  { file: 'create-pump-fun-create-noarg-yENJ1xym', launchpad: 'pump.fun', instruction: 'create', mint: NOARG_MINT, creator: NOARG_USER, cg: false },
+  // create_v2 naming a creator other than the signer.
+  { file: 'create-pump-fun-create-v2-other-creator-7NAmjBGo', launchpad: 'pump.fun', instruction: 'create_v2', mint: OTHER_MINT, creator: OTHER_CREATOR, cg: false },
   { file: 'create-pump-fun-4MuhJLMs', launchpad: 'pump.fun', instruction: 'create_v2', mint: '9DwSUSVJ6DLgqMnLV3XPb1A2STcwKisSVqUtA1Aspump', creator: 'De7ZaDfEmFtWk8gjVivLeNmR9r7HgaqxiP8hfYwBWF8q', cg: true },
   // pump.fun's own CreateEvent names BwaVFCDJ… as creator; 25zkeh… signed as `user`.
   { file: 'create-pump-fun-create-34qfRsyV', launchpad: 'pump.fun', instruction: 'create', mint: 'Cu4fcwQuH1hXjJaw5ghxQJymqy6SZtPWpFbWxLbF3yZj', creator: 'BwaVFCDJ4HfRfFWq1S23LHkk5VF4GKEw9oz7F1PxgcHv', cg: false },
@@ -55,13 +65,33 @@ describe('parseCreations on real transactions', () => {
     const [c] = parseCreations(tx);
     expect(c.creator).toBe('BwaVFCDJ4HfRfFWq1S23LHkk5VF4GKEw9oz7F1PxgcHv');
     expect(c.signer).toBe('25zkehUqXqroixmbjt7Jd5G4rqcNgpHH4XsFf6icwiL5');
-    expect(creationsBy(tx, c.signer)).toHaveLength(0);
     expect(creationsBy(tx, c.creator)).toHaveLength(1);
+    expect(roleIn(c, c.creator)).toBe('created');
+    // The signer is credited too, marked as having signed for another wallet.
+    expect(creationsBy(tx, c.signer)).toHaveLength(1);
+    expect(roleIn(c, c.signer)).toBe('signed-for-another-wallet');
+  });
+
+  it('pump.fun create_v2 naming another wallet: credited to both, with the right roles', () => {
+    const tx = load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo'));
+    const [c] = parseCreations(tx);
+    expect(c).toMatchObject({ creator: OTHER_CREATOR, signer: OTHER_SIGNER, mint: OTHER_MINT });
+    expect(roleIn(c, OTHER_CREATOR)).toBe('created');
+    expect(roleIn(c, OTHER_SIGNER)).toBe('signed-for-another-wallet');
+    expect(creationsBy(tx, OTHER_SIGNER)).toHaveLength(1);
+    expect(roleIn(c, 'Someone')).toBeNull();
+  });
+
+  it('pump.fun before the creator argument existed: the signing user is the launcher', () => {
+    const tx = load(byPrefix('create-pump-fun-create-noarg-yENJ1xym'));
+    const [c] = parseCreations(tx);
+    expect(c).toMatchObject({ creator: NOARG_USER, signer: NOARG_USER, mint: NOARG_MINT, instruction: 'create' });
+    expect(creationsBy(tx, NOARG_USER)).toHaveLength(1);
   });
 
   it("pump.fun: the creator credited is the one in pump.fun's own CreateEvent log", () => {
     const eventDisc = createHash('sha256').update('event:CreateEvent').digest().subarray(0, 8);
-    for (const prefix of ['create-pump-fun-4MuhJLMs', 'create-pump-fun-create-34qfRsyV']) {
+    for (const prefix of ['create-pump-fun-4MuhJLMs', 'create-pump-fun-create-34qfRsyV', 'create-pump-fun-create-v2-other-creator-7NAmjBGo', 'create-pump-fun-create-noarg-yENJ1xym']) {
       const tx = load(byPrefix(prefix));
       const logs = (tx.meta as { logMessages?: string[] }).logMessages ?? [];
       const events = logs
@@ -77,7 +107,9 @@ describe('parseCreations on real transactions', () => {
       const [c] = parseCreations(tx);
       expect(key(0)).toBe(c.mint);
       expect(key(2)).toBe(c.signer);
-      expect(key(3)).toBe(c.creator);
+      // Events from before the creator field end after `user`; then the user is the creator.
+      const hasCreator = b.length - o >= 4 * 32;
+      expect(hasCreator ? key(3) : key(2)).toBe(c.creator);
     }
   });
 

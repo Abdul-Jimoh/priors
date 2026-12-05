@@ -28,6 +28,8 @@ export interface Layout {
 export const LAYOUTS: Record<string, Layout[]> = {
   // pump.fun takes the creator as an argument (name, symbol, uri, creator); its CreateEvent and UI use that value.
   // The signing `user` can differ: in fixture 34qfRsyV a different wallet signed for the creator.
+  // Launches from before the argument existed (fixture yENJ1xym, March 2024) carry only name, symbol, uri;
+  // their CreateEvent has no creator and the signing user is the launcher.
   [PROGRAMS.pumpfun]: [
     { launchpad: 'pump.fun', name: 'create', disc: '181ec828051c0777', mint: 0, creator: 'args', signer: 7 },
     { launchpad: 'pump.fun', name: 'create_v2', disc: 'd6904cec5f8b31b4', mint: 0, creator: 'args', signer: 5 },
@@ -106,8 +108,8 @@ function matchLaunchpad(ix: ParsedIx) {
   const l = layouts.find((x) => x.disc === head);
   if (!l) return null;
   const mint = ix.accounts[l.mint];
-  const creator = l.creator === 'args' ? pumpCreatorArg(bytes) : ix.accounts[l.creator];
   const signer = ix.accounts[l.signer];
+  const creator = l.creator === 'args' ? (pumpCreatorArg(bytes) ?? signer) : ix.accounts[l.creator];
   if (!mint || !creator || !signer) return null;
   return { l, mint, creator, signer };
 }
@@ -150,7 +152,9 @@ export function parseCreations(tx: ParsedTx): Creation[] {
 
 /**
  * Creations in a transaction that belong to `wallet`.
- * Launchpads: the wallet is the creator the launchpad records.
+ * Launchpads: the wallet is the creator the launchpad records, or it signed the launch. A launcher can sign and
+ * name a throwaway wallet as creator; crediting the signer keeps that launch on the record that made it.
+ * (The named creator often never appears in the transaction, so its own history would not show the launch.)
  * Plain mints: the wallet both paid for the mint and holds its mint authority, and the token has decimals.
  * Paying alone also matches pool shares, position tokens and mints made for others; holding the authority alone
  * can be assigned by anyone; whole-number tokens are NFTs. None of those is a token launch.
@@ -159,6 +163,13 @@ export function creationsBy(tx: ParsedTx, wallet: string): Creation[] {
   return parseCreations(tx).filter((c) =>
     c.launchpad === 'spl-token'
       ? c.feePayer === wallet && c.mintAuthority === wallet && (c.decimals ?? 0) > 0
-      : c.creator === wallet,
+      : c.creator === wallet || c.signer === wallet,
   );
+}
+
+/** How `wallet` took part in a launch it is credited with. */
+export function roleIn(c: Creation, wallet: string): 'created' | 'signed-for-another-wallet' | null {
+  if (c.creator === wallet) return 'created';
+  if (c.signer === wallet) return 'signed-for-another-wallet';
+  return null;
 }
