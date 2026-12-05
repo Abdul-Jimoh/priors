@@ -62,4 +62,15 @@ describe('SolanaRpc', () => {
       if (prev !== undefined) process.env.SOLANA_RPC_URL = prev;
     }
   });
+
+  it('does not retry its own failures, and rejects a reply with no result', async () => {
+    const s = setup([json({ jsonrpc: '2.0', id: 1 })]);
+    await expect(s.rpc.call('getSlot', [])).rejects.toThrow(/no result/);
+    expect(s.calls()).toBe(1);
+    const circular: unknown[] = [];
+    circular.push(circular);
+    const t = setup([]);
+    await expect(t.rpc.call('getSlot', circular)).rejects.toBeInstanceOf(RpcError);
+    expect(t.calls()).toBe(0);
+  });
 });

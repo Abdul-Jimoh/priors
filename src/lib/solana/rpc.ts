@@ -52,8 +52,9 @@ export class SolanaRpc implements Rpc {
       try {
         return await this.once<T>(method, params);
       } catch (e) {
-        const retryable = e instanceof RpcError ? e.retryable : true;
-        if (attempt >= this.attempts || !retryable) throw e instanceof RpcError ? e : new RpcError(method, undefined, String((e as Error)?.message ?? e), true);
+        // Network and HTTP failures arrive as RpcError; anything else is a bug here and retrying will not help.
+        if (!(e instanceof RpcError)) throw new RpcError(method, undefined, String((e as Error)?.message ?? e), false);
+        if (attempt >= this.attempts || !e.retryable) throw e;
         await this.sleep(400 * 2 ** (attempt - 1));
       }
     }
@@ -85,6 +86,7 @@ export class SolanaRpc implements Rpc {
       throw new RpcError(method, code, `${code}: ${body.error.message ?? 'error'}`, retryable);
     }
     if (!res.ok) throw new RpcError(method, res.status, `HTTP ${res.status}`, false);
+    if (body.result === undefined) throw new RpcError(method, res.status, 'response has no result', false);
     return body.result as T;
   }
 }
