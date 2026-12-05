@@ -61,6 +61,23 @@ describe('deployerRecord on real tokens', () => {
     expect(mixed.summary).toMatch(/Of those no longer trading, half stopped within .+ of launch\./);
   });
 
+  it('a faded token that still traded recently has not stopped trading', async () => {
+    const mint = 'Fade1111111111111111111111111111111111111111'.slice(0, 44);
+    const T = NOW - 30 * 86_400;
+    const candle = (t: number, close: number, v: number) => ({ t, open: 1, high: 1, low: close, close, volumeUsd: v });
+    const history: MarketHistory = {
+      mint, tracked: true, sources: [], fetchedAt: NOW,
+      pools: [{ address: 'P', dex: 'pumpswap', side: 'base', launchCurve: false, createdAt: T, reserveUsd: 5_000, volume24hUsd: 500,
+        minute: [], hour: [candle(T - (T % 3600), 1, 5_000), candle(NOW - 7_200, 0.5, 500)], liquidityEvents: [] }],
+    };
+    const d: RecordDeps = { ...deps([]), walk: async () => ({ wallet: WALLET, creations: [creation(mint, T)], transactions: 1, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] }),
+      listed: async (m) => ({ listed: new Set(m), sources: [] }), market: async () => history };
+    const r = await deployerRecord(d, WALLET);
+    expect(r.fates.faded).toBe(1);
+    expect(r.stopped).toBe(0);
+    expect(r.summary).not.toMatch(/stopped/);
+  });
+
   it('a new launcher with nothing before gets an even-handed sentence', async () => {
     const r = await deployerRecord(deps([]), WALLET);
     expect(r.summary).toBe('No other launches found from this wallet. A new launcher is neither a good nor a bad sign on its own.');

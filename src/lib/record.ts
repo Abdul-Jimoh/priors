@@ -45,7 +45,9 @@ export interface DeployerRecord {
   signedForOthers: number;
   judged: number;
   fates: Record<Fate, number>;
-  /** Median time from launch to last trade, over judged launches that have stopped trading (not too new, not still trading). */
+  /** Judged launches with no trade in the last STOPPED_QUIET_SECONDS: they have stopped trading. */
+  stopped: number;
+  /** Median time from launch to last trade, over the launches that stopped trading. */
   medianActiveSeconds: number | null;
   /** Most launches were signed for other wallets: this looks like a launch service, not one launcher. */
   likelyService: boolean;
@@ -65,6 +67,9 @@ const EMPTY_FATES: Record<Fate, number> = {
 
 /** A wallet that signed at least this many launches for others, and more than it created, is treated as a service. */
 export const SERVICE_MIN_SIGNED_FOR_OTHERS = 5;
+
+/** A token with no trade for this long counts as having stopped trading. */
+export const STOPPED_QUIET_SECONDS = 24 * 3600;
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (t: T) => Promise<R>): Promise<R[]> {
   const out = new Array<R>(items.length);
@@ -121,7 +126,7 @@ export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
   const life =
     r.medianActiveSeconds === null
       ? ''
-      : f['still-trading']
+      : r.stopped < judgedPast - f['not-tracked']
         ? ` Of those no longer trading, half stopped within ${fmtDuration(r.medianActiveSeconds)} of launch.`
         : ` Half stopped trading within ${fmtDuration(r.medianActiveSeconds)} of launch.`;
   return `${lead}${recent}${of} ${parts.join(', ')}.${life}`;
@@ -179,8 +184,13 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   for (const l of launches) if (l.fate) fates[l.fate.fate]++;
   const created = launches.filter((l) => l.role === 'created').length;
   const signedForOthers = launches.length - created;
-  const active = launches
-    .filter((l) => l.fate && !['too-new', 'not-tracked', 'still-trading'].includes(l.fate.fate) && l.fate.facts.lastTradeAt !== null && l.blockTime !== null)
+  // Stopped: judged, traded at some point, and nothing since. lastTradeAt is a candle's start; allow the full hour.
+  const stoppedLaunches = launches.filter((l) => {
+    const t = l.fate && l.fate.fate !== 'too-new' && l.fate.fate !== 'not-tracked' ? l.fate.facts.lastTradeAt : null;
+    return t !== null && t !== undefined && now - (t + 3600) >= STOPPED_QUIET_SECONDS;
+  });
+  const active = stoppedLaunches
+    .filter((l) => l.blockTime !== null)
     .map((l) => Math.max(0, l.fate!.facts.lastTradeAt! + 60 - l.blockTime!));
 
   const base = {
@@ -191,6 +201,7 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     signedForOthers,
     judged: launches.filter((l) => l.fate).length,
     fates,
+    stopped: stoppedLaunches.length,
     medianActiveSeconds: median(active),
     likelyService: signedForOthers >= SERVICE_MIN_SIGNED_FOR_OTHERS && signedForOthers > created,
     sources: allSources,
