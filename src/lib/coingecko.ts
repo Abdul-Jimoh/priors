@@ -256,7 +256,8 @@ export class CoinGecko {
   ): Promise<Sourced<LiquidityEvents>> {
     assertSolanaAddress(pool, 'pool');
     if (opts.kind !== undefined) check(opts.kind === 'add' || opts.kind === 'remove', "kind must be 'add' or 'remove'");
-    if (opts.perPage !== undefined) check(Number.isInteger(opts.perPage) && opts.perPage >= 1 && opts.perPage <= 300, 'perPage must be 1-300');
+    // CoinGecko answers 400 above 50 for this endpoint.
+    if (opts.perPage !== undefined) check(Number.isInteger(opts.perPage) && opts.perPage >= 1 && opts.perPage <= 50, 'perPage must be 1-50');
     if (opts.cursor !== undefined) check(/^[A-Za-z0-9_\-=+/.:]{1,512}$/.test(opts.cursor), 'cursor has unexpected characters');
     const q = { kind: opts.kind, cursor: opts.cursor, per_page: opts.perPage };
     const ep = path(`/onchain/networks/${NETWORK}/pools/${pool}/liquidity_events`, q);
