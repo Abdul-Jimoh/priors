@@ -12,9 +12,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "vitest run",
+    "test": "vitest run test/unit",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:live": "vitest run test/live"
   },
   "dependencies": {
     "@coingecko/coingecko-typescript": "^9.1.0",
