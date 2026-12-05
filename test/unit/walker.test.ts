@@ -1,49 +1,11 @@
-import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import type { Rpc } from '@/lib/solana/rpc';
+import { CREATOR, fakeHelius, history } from '../helpers/fake-helius';
 import { walkCreations } from '@/lib/solana/walker';
 import type { ParsedTx } from '@/lib/solana/creations';
 
-const dir = 'test/fixtures/tx';
-const load = (prefix: string): ParsedTx => JSON.parse(readFileSync(`${dir}/${readdirSync(dir).find((f) => f.startsWith(prefix))}`, 'utf8')).tx;
-const CREATE = load('create-pump-fun-4MuhJLMs');
-const CREATOR = 'De7ZaDfEmFtWk8gjVivLeNmR9r7HgaqxiP8hfYwBWF8q';
-const ORIGINAL_MINT = '9DwSUSVJ6DLgqMnLV3XPb1A2STcwKisSVqUtA1Aspump';
-const TRADE = load('other-pump-trade-');
-
-/** A history of `times.length` transactions; those flagged as creations are copies of a real create with a fresh mint. */
-function history(times: number[], isCreate: boolean[]): ParsedTx[] {
-  const CREATE_JSON = JSON.stringify(CREATE);
-  return times.map((t, i) => {
-    // Swap the mint everywhere it appears, as a different real creation would have it.
-    const tx: ParsedTx = isCreate[i] ? JSON.parse(CREATE_JSON.split(ORIGINAL_MINT).join(`Mint${i}`)) : structuredClone(TRADE);
-    tx.blockTime = t;
-    tx.transaction.signatures = [`sig${i}`];
-    return tx;
-  });
-}
-
-/** Fake Helius getTransactionsForAddress: blockTime gte/lt, sortOrder, limit, paginationToken (an offset). */
-function fakeRpc(txs: ParsedTx[]) {
-  let calls = 0;
-  const rpc: Rpc = {
-    async call<T>(method: string, params: unknown[]): Promise<T> {
-      calls++;
-      if (method !== 'getTransactionsForAddress') throw new Error(method);
-      const o = params[1] as { limit: number; sortOrder?: 'asc' | 'desc'; paginationToken?: string; transactionDetails?: string; filters?: { blockTime?: { gte?: number; lt?: number } } };
-      const bt = o.filters?.blockTime;
-      let rows = txs.filter((t) => (bt?.gte === undefined || t.blockTime! >= bt.gte) && (bt?.lt === undefined || t.blockTime! < bt.lt));
-      rows = [...rows].sort((a, b) => (o.sortOrder === 'asc' ? 1 : -1) * (a.blockTime! - b.blockTime!) || a.transaction.signatures[0].localeCompare(b.transaction.signatures[0]));
-      const from = Number(o.paginationToken ?? 0);
-      const page = rows.slice(from, from + o.limit);
-      const next = from + o.limit < rows.length ? String(from + o.limit) : null;
-      const data = o.transactionDetails === 'full' ? page : page.map((t) => ({ signature: t.transaction.signatures[0], blockTime: t.blockTime }));
-      return { data, paginationToken: next } as T;
-    },
-  };
-  return { rpc, calls: () => calls };
-}
+const fakeRpc = fakeHelius;
 
 const arbHistory = fc
   .array(fc.tuple(fc.integer({ min: 1_700_000_000, max: 1_700_100_000 }), fc.boolean()), { maxLength: 120 })
