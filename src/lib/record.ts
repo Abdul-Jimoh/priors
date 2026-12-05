@@ -1,4 +1,4 @@
-import { classifyFate, fmtDuration, type Fate, type FateResult } from './fates/classify';
+import { classifyFate, fmtDuration, RULES, type Fate, type FateResult } from './fates/classify';
 import type { MarketHistory } from './fates/market';
 import type { Source } from './coingecko';
 import { roleIn, type Creation } from './solana/creations';
@@ -15,7 +15,10 @@ export interface RecordDeps {
 }
 
 export interface RecordOptions {
-  /** Most launches to classify (newest first); older ones are counted but not judged. */
+  /**
+   * Most launches past the too-new window to classify (newest first); older ones are counted but not judged.
+   * Launches from the last day are always marked too new, without a market call, and do not use this budget.
+   */
   maxJudged?: number;
   concurrency?: number;
 }
@@ -98,8 +101,11 @@ export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
 
   const f = r.fates;
   const lead = `This wallet launched ${plural(r.created, 'token')}${r.signedForOthers ? ` and signed ${plural(r.signedForOthers, 'launch', 'launches')} for other wallets` : ''}.`;
-  const judgedPast = r.judged - f['too-new'];
-  if (judgedPast <= 0) return `${lead} All of them are too new to judge.`;
+  const tooNew = f['too-new'];
+  const past = r.launches.length - tooNew; // every launch from the last day is marked too new
+  const judgedPast = r.judged - tooNew;
+  const recent = tooNew ? ` ${tooNew === r.launches.length ? (tooNew === 1 ? 'It was' : 'All were') : `${tooNew} ${tooNew === 1 ? 'was' : 'were'}`} launched in the last day, too soon to judge.` : '';
+  if (judgedPast <= 0) return `${lead}${recent}`;
 
   const parts: string[] = [];
   if (f['collapsed-within-a-day']) parts.push(`${f['collapsed-within-a-day']} fell 90% within a day`);
@@ -108,9 +114,10 @@ export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
   if (f.faded) parts.push(`${f.faded} faded`);
   if (f['still-trading']) parts.push(`${f['still-trading']} ${f['still-trading'] === 1 ? 'is' : 'are'} still trading`);
   if (f['not-tracked']) parts.push(`${f['not-tracked']} never traded`);
-  const of = r.judged < total ? ` Of the ${r.judged} most recent,` : ' Of those,';
+  const of =
+    judgedPast < past ? ` Of the ${judgedPast} most recent from before that,` : tooNew ? ' Of the older ones,' : ' Of those,';
   const life = r.medianActiveSeconds !== null ? ` Half stopped trading within ${fmtDuration(r.medianActiveSeconds)}.` : '';
-  return `${lead}${of} ${parts.join(', ')}.${life}`;
+  return `${lead}${recent}${of} ${parts.join(', ')}.${life}`;
 }
 
 export async function deployerRecord(deps: RecordDeps, wallet: string, opts: RecordOptions = {}): Promise<DeployerRecord> {
@@ -123,12 +130,22 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     .filter((x): x is { c: Creation; role: Role } => x.role !== null)
     .sort((a, b) => (b.c.blockTime ?? 0) - (a.c.blockTime ?? 0));
 
-  const toJudge = all.slice(0, maxJudged);
-  const { listed, sources } = toJudge.length ? await deps.listed(toJudge.map((x) => x.c.mint)) : { listed: new Set<string>(), sources: [] };
+  // Launches from the last day are too new to judge whatever their market says: mark them without a market call,
+  // and spend the judging budget on the newest launches old enough to have a fate.
+  const isRecent = (c: Creation) => c.blockTime === null || now - c.blockTime < RULES.tooNewSeconds;
+  const recent = all.filter((x) => isRecent(x.c));
+  const toJudge = all.filter((x) => !isRecent(x.c)).slice(0, maxJudged);
+  const asked = [...recent, ...toJudge].map((x) => x.c.mint);
+  const { listed, sources } = asked.length ? await deps.listed(asked) : { listed: new Set<string>(), sources: [] };
   const allSources: Source[] = [...sources];
 
+  const fateOf = new Map<Creation, FateResult>();
+  for (const { c } of recent) {
+    const h: MarketHistory = { mint: c.mint, tracked: true, pools: [], sources: [], fetchedAt: now };
+    fateOf.set(c, classifyFate(h, c.blockTime ?? now, now));
+  }
   const judged = await mapLimit(toJudge, opts.concurrency ?? 4, async ({ c }) => {
-    const created = c.blockTime ?? now;
+    const created = c.blockTime!;
     if (!listed.has(c.mint)) {
       const h: MarketHistory = { mint: c.mint, tracked: false, pools: [], sources: [], fetchedAt: now };
       return classifyFate(h, created, now);
@@ -137,14 +154,15 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     allSources.push(...h.sources);
     return classifyFate(h, created, now);
   });
+  toJudge.forEach(({ c }, i) => fateOf.set(c, judged[i]));
 
   // A plain mint CoinGecko never listed is most likely a test or scratch token, not a launch: leave it out.
   const launches: Launch[] = [];
-  all.forEach(({ c, role }, i) => {
-    const fate = i < judged.length ? judged[i] : null;
-    if (c.launchpad === 'spl-token' && fate?.fate === 'not-tracked') return;
+  for (const { c, role } of all) {
+    const fate = fateOf.get(c) ?? null;
+    if (c.launchpad === 'spl-token' && fate && !listed.has(c.mint)) continue;
     launches.push({ mint: c.mint, launchpad: c.launchpad, instruction: c.instruction, signature: c.signature, blockTime: c.blockTime, role, creator: c.creator, fate });
-  });
+  }
 
   const fates = { ...EMPTY_FATES };
   for (const l of launches) if (l.fate) fates[l.fate.fate]++;

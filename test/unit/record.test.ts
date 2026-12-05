@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { deployerRecord, SERVICE_MIN_SIGNED_FOR_OTHERS, type RecordDeps } from '@/lib/record';
+import { RULES } from '@/lib/fates/classify';
 import type { MarketHistory } from '@/lib/fates/market';
 import type { Creation } from '@/lib/solana/creations';
 import type { WalkResult } from '@/lib/solana/walker';
@@ -46,7 +47,7 @@ describe('deployerRecord on real tokens', () => {
     expect(r.created).toBe(6);
     expect(r.judged).toBe(6);
     expect(r.fates).toMatchObject({ 'collapsed-within-a-day': 2, 'never-took-off': 2, faded: 1, 'too-new': 1 });
-    expect(r.summary).toMatch(/^This wallet launched 6 tokens\. Of those, 2 fell 90% within a day, 2 never took off, 1 faded\./);
+    expect(r.summary).toMatch(/^This wallet launched 6 tokens\. 1 was launched in the last day, too soon to judge\. Of the older ones, 2 fell 90% within a day, 2 never took off, 1 faded\./);
     expect(r.summary).toMatch(/Half stopped trading within/);
     expect(r.likelyService).toBe(false);
   });
@@ -77,7 +78,25 @@ describe('deployerRecord on real tokens', () => {
     expect(r.launches.filter((l) => l.fate === null)).toHaveLength(2);
     const newest3 = [...list].sort((a, b) => b.blockTime! - a.blockTime!).slice(0, 3).map((c) => c.mint);
     expect(r.launches.filter((l) => l.fate).map((l) => l.mint)).toEqual(newest3);
-    expect(r.summary).toMatch(/Of the 3 most recent,/);
+    expect(r.summary).toMatch(/Of the 3 most recent from before that,/);
+  });
+
+  it('does not spend the judging budget on launches from the last day', async () => {
+    const fresh = Array.from({ length: 5 }, (_, i) => creation(`Fresh${i}111111111111111111111111111111111111`.slice(0, 44), NOW - 600 * (i + 1)));
+    const older = ['collapse', 'old', 'flat'].map(real);
+    const d = deps([...fresh, ...older]);
+    const r = await deployerRecord(d, WALLET, { maxJudged: 2 });
+    expect(r.fates['too-new']).toBe(5);
+    expect(r.judged).toBe(7);
+    expect(d.marketCalls).toHaveLength(2);
+    expect(r.summary).toMatch(/^This wallet launched 8 tokens\. 5 were launched in the last day, too soon to judge\. Of the 2 most recent from before that,/);
+  });
+
+  it('a wallet whose launches are all from the last day says so', async () => {
+    const d = deps([creation('Fresh11111111111111111111111111111111111111', NOW - 60)]);
+    const r = await deployerRecord(d, WALLET);
+    expect(d.marketCalls).toEqual([]);
+    expect(r.summary).toBe('This wallet launched 1 token. It was launched in the last day, too soon to judge.');
   });
 });
 
@@ -119,7 +138,9 @@ describe('summary for any record', () => {
           const r = await deployerRecord(deps(list), WALLET, { maxJudged });
           expect(r.created + r.signedForOthers).toBe(r.launches.length);
           expect(Object.values(r.fates).reduce((a, b) => a + b, 0)).toBe(r.judged);
-          expect(r.judged).toBe(Math.min(maxJudged, list.length));
+          const recent = list.filter((c) => NOW - c.blockTime! < RULES.tooNewSeconds).length;
+          expect(r.judged).toBe(recent + Math.min(maxJudged, list.length - recent));
+          expect(r.fates['too-new']).toBe(recent);
           expect(r.summary).not.toMatch(/scam|rug|fraud|thief|criminal|steal/i);
           expect(r.summary.length).toBeGreaterThan(20);
         },
