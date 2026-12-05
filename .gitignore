@@ -1,0 +1,27 @@
+# deps / build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets
+.env
+.env.*
+!.env.example
+
+# private planning stays local
+*.md
+!README.md
+!AGENTS.md
+.claude/
+
+# local data
+*.db
+*.db-journal
+*.sqlite
+data/cache/
+.DS_Store
+.vercel
