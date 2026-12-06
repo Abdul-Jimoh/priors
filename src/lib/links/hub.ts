@@ -1,3 +1,4 @@
+import { fmtDuration } from '../fates/classify';
 import type { ParsedIx, ParsedTx } from '../solana/creations';
 import type { Rpc } from '../solana/rpc';
 import { FULL, type Page } from '../solana/walker';
@@ -62,7 +63,7 @@ export function judgeHub(wallet: string, times: number[], txs: ParsedTx[]): HubP
   const busy = times.length >= HUB_RULES.signatures && spanSeconds < HUB_RULES.busySpanSeconds;
   const payout = recipients >= HUB_RULES.payoutRecipients;
   const reason = busy
-    ? `It made ${HUB_RULES.signatures.toLocaleString('en-US')} transactions in ${Math.max(1, Math.round(spanSeconds / 3600))} hours, which is how exchanges and services behave.`
+    ? `It made ${HUB_RULES.signatures.toLocaleString('en-US')} transactions in ${fmtDuration(spanSeconds)}, which is how exchanges and services behave.`
     : payout
       ? `It paid SOL to ${recipients} different wallets in its latest ${HUB_RULES.recentTxs} transactions, which is how payout services behave.`
       : null;
