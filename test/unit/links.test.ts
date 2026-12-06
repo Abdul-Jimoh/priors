@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { FUNDING_WINDOWS_SECONDS, firstFunding, solInto, type CgTransfer, type Funding, type FundingDeps } from '@/lib/links/funding';
+import { FUNDING_WINDOWS_SECONDS, MIN_FUNDING_SOL, firstFunding, solInto, type CgTransfer, type Funding, type FundingDeps } from '@/lib/links/funding';
 import { HUB_RULES, judgeHub, solRecipients } from '@/lib/links/hub';
 import type { ParsedTx } from '@/lib/solana/creations';
 
@@ -87,6 +87,18 @@ describe('the earlier of the two sources wins', () => {
       message: { accountKeys: [], instructions: [{ programId: '11111111111111111111111111111111', program: 'system', parsed: { type: 'transfer', info: { source: from, destination: W, lamports: sol * 1e9 } } }] },
     },
   });
+  it('dust is not funding: tiny amounts sprayed at many wallets say nothing about who owns one', async () => {
+    const base = 1_760_000_000;
+    const d: FundingDeps = {
+      oldestTxs: async () => [tx('dust', base, 'DustSender', 0.002044188), tx('real', base + 60, 'RealFunder', 0.5)],
+      incomingSol: async () => ({ transfers: [{ from: 'DustSender', tx: 'dust', at: base, sol: 0.002044188 }], source: null }),
+      now: () => base + 10 * 86_400,
+    };
+    const r = await firstFunding(d, W);
+    expect(r.funding).toMatchObject({ from: 'RealFunder', tx: 'real', foundBy: ['chain'] });
+    expect(MIN_FUNDING_SOL).toBe(0.01);
+  });
+
   it('for any times', async () => {
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: 0, max: 5000 }), fc.integer({ min: 0, max: 5000 }), fc.boolean(), fc.boolean(), async (tc, tg, hasChain, hasCg) => {
@@ -132,7 +144,7 @@ describe('hubs, on real wallets', () => {
     expect(p.signatures).toBe(HUB_RULES.signatures);
     expect(p.spanSeconds).toBeLessThan(HUB_RULES.busySpanSeconds);
     expect(p.hub).toBe(true);
-    expect(p.reason).toMatch(/^It made 1,000 transactions in \d+ hours/);
+    expect(p.reason).toMatch(/^It made 1,000 transactions in \d+ (hours?|minutes?), which is how exchanges/);
   });
 
   it('a wallet that paid SOL to hundreds of wallets is a hub', () => {

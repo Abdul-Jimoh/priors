@@ -35,6 +35,12 @@ export interface FundingDeps {
  * the first page even for wallets that receive a lot.
  */
 export const FUNDING_WINDOWS_SECONDS = [3600, 86_400, 7 * 86_400] as const;
+/**
+ * Smaller amounts are not counted as funding: dust is sprayed at many wallets at once (often to plant look-alike
+ * addresses in their history), so the sender says nothing about who owns the wallet.
+ */
+export const MIN_FUNDING_SOL = 0.01;
+
 /** Oldest transactions read on chain when looking for the first funding. */
 export const OLDEST_TXS = 50;
 
@@ -66,7 +72,7 @@ export async function firstFunding(deps: FundingDeps, wallet: string): Promise<{
   let chain: Funding | null = null;
   for (const t of txs) {
     const s = solInto(t, wallet);
-    if (s && t.blockTime != null) {
+    if (s && s.sol >= MIN_FUNDING_SOL && t.blockTime != null) {
       chain = { wallet, from: s.from, sol: s.sol, tx: t.transaction.signatures[0], at: t.blockTime, foundBy: ['chain'] };
       break;
     }
@@ -82,7 +88,7 @@ export async function firstFunding(deps: FundingDeps, wallet: string): Promise<{
       if (to <= from) break;
       const r = await deps.incomingSol(wallet, from, to);
       if (r.source) sources.push(r.source);
-      const earliest = r.transfers.filter((x) => x.from !== wallet && x.sol > 0).sort((a, b) => a.at - b.at)[0];
+      const earliest = r.transfers.filter((x) => x.from !== wallet && x.sol >= MIN_FUNDING_SOL).sort((a, b) => a.at - b.at)[0];
       if (earliest) {
         cg = { wallet, ...earliest, foundBy: ['coingecko'] };
         break;
