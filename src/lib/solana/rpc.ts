@@ -83,7 +83,9 @@ export class SolanaRpc implements Rpc {
     try {
       body = await res.json();
     } catch {
-      throw new RpcError(method, res.status, `HTTP ${res.status}, body is not JSON`, res.status >= 500);
+      // A 200 whose body will not parse was cut off or garbled in transit (large pages of full transactions):
+      // worth another try. A 4xx that is not JSON is an answer about our request.
+      throw new RpcError(method, res.status, `HTTP ${res.status}, body is not JSON`, res.ok || res.status >= 500);
     }
     if (body.error) {
       const code = body.error.code;

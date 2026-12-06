@@ -34,6 +34,15 @@ describe('SolanaRpc', () => {
     expect(s.acquired()).toBe(5);
   });
 
+  it('retries a 200 reply cut off mid-body, but not a 4xx that is not JSON', async () => {
+    const cut = setup([new Response('{"jsonrpc":"2.0","result":{"data":[{"blockTi', { status: 200 }), json({ result: 7 })]);
+    expect(await cut.rpc.call('getSlot', [])).toBe(7);
+    expect(cut.calls()).toBe(2);
+    const html = setup([new Response('<html>Forbidden</html>', { status: 403 })]);
+    await expect(html.rpc.call('getSlot', [])).rejects.toThrow(/403, body is not JSON/);
+    expect(html.calls()).toBe(1);
+  });
+
   it('does not retry a bad request', async () => {
     const s = setup([json({ error: { code: -32602, message: 'invalid params' } })]);
     await expect(s.rpc.call('getSlot', [])).rejects.toBeInstanceOf(RpcError);
