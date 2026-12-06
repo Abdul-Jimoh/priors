@@ -93,6 +93,8 @@ export interface CoinGeckoOptions {
   sleep?: (ms: number) => Promise<void>;
   /** Attempts per request, each one taking a limiter token. */
   attempts?: number;
+  /** A cache read slower than this counts as a miss (default 2 s), so a stalled cache never holds up an answer. */
+  cacheReadTimeoutMs?: number;
 }
 
 /** Rate limits, server errors and dropped connections are worth another try; 4xx answers are not. */
@@ -109,6 +111,7 @@ export class CoinGecko {
   private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly attempts: number;
+  private readonly cacheReadTimeoutMs: number;
   private readonly inflight = new Map<string, Promise<Sourced<unknown>>>();
 
   constructor(opts: CoinGeckoOptions) {
@@ -122,6 +125,7 @@ export class CoinGecko {
     this.now = opts.now ?? Date.now;
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
     this.attempts = opts.attempts ?? 4;
+    this.cacheReadTimeoutMs = opts.cacheReadTimeoutMs ?? CACHE_READ_TIMEOUT_MS;
   }
 
   /** Cache, then rate limit, then call. The endpoint string is both the cache key and the source shown to users. */
@@ -138,7 +142,7 @@ export class CoinGecko {
   private async fetchThroughCache<T>(endpoint: string, ttlMs: number, call: () => Promise<T>): Promise<Sourced<T>> {
     const key = `cg:${endpoint}`;
     // A broken or stalled cache costs speed, not answers: fall through to the API.
-    const hit = await withTimeout(this.cache.get<T>(key), CACHE_READ_TIMEOUT_MS, null);
+    const hit = await withTimeout(this.cache.get<T>(key), this.cacheReadTimeoutMs, null);
     if (hit) return { data: hit.value, source: this.source(endpoint, hit.fetchedAt, true) };
     const data = await this.withRetries(call);
     const t = this.now();

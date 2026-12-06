@@ -20,7 +20,7 @@ function randomAddresses(n: number): string[] {
 
 type Reply = { status: number; body?: unknown } | 'network-error';
 
-function setup(opts: { replies?: Reply[]; cache?: Cache; capacity?: number } = {}) {
+function setup(opts: { replies?: Reply[]; cache?: Cache; capacity?: number; cacheReadTimeoutMs?: number } = {}) {
   const calls: { url: URL; headers: Headers }[] = [];
   const replies = [...(opts.replies ?? [])];
   let acquired = 0;
@@ -43,6 +43,8 @@ function setup(opts: { replies?: Reply[]; cache?: Cache; capacity?: number } = {
     limiter,
     fetch: fakeFetch,
     sleep: async () => {},
+    // Generous, so a busy test machine never turns a cache hit into a miss; the stalled-cache test sets its own.
+    cacheReadTimeoutMs: opts.cacheReadTimeoutMs ?? 60_000,
   });
   return { cg, calls, acquired: () => acquired };
 }
@@ -167,7 +169,7 @@ describe('CoinGecko client', () => {
     vi.useFakeTimers();
     try {
       const stalled: Cache = { get: () => new Promise(() => {}), set: async () => {} };
-      const { cg, calls } = setup({ cache: stalled });
+      const { cg, calls } = setup({ cache: stalled, cacheReadTimeoutMs: 2_000 });
       const p = cg.tokenInfo(MINT);
       await vi.advanceTimersByTimeAsync(2_500);
       const r = await p;
