@@ -1,0 +1,690 @@
+{
+ "measured": "2026-12-06T20:40:11.029Z",
+ "source": "scripts/research/funders-cg-vs-helius.ts",
+ "requestedDeployers": 40,
+ "summary": {
+  "deployers": 40,
+  "heliusFound": 27,
+  "coingeckoFound": 28,
+  "bothFound": 26,
+  "sameFunder": 25,
+  "sameTx": 25
+ },
+ "rows": [
+  {
+   "dev": "AqVTg9fkFSFGB9nuapdGSHTpMp8pFFnE9FSPtHCJwXLF",
+   "firstTxAt": 1783141508,
+   "helius": {
+    "from": "8QCVZ7KL65pBhUxbvfwbyyg4ronxNAEXbDrGLYLrRNn5",
+    "tx": "38oCfCuNaBnp7fZTLzGkb5TLUD8yhPXU46DoqUMqnHjUCB2xrnC1gDdb71JQKvJ8nCneM4ZSKLcST5cDGWKhjNmA",
+    "at": 1783141508,
+    "sol": 0.435490422
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "8QCVZ7KL65pBhUxbvfwbyyg4ronxNAEXbDrGLYLrRNn5",
+    "tx": "38oCfCuNaBnp7fZTLzGkb5TLUD8yhPXU46DoqUMqnHjUCB2xrnC1gDdb71JQKvJ8nCneM4ZSKLcST5cDGWKhjNmA",
+    "at": 1783141508,
+    "sol": 0.435490422
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "8ztzKRqvXZ3Myve7WT6jWSkBFt5fZeUhArvb8TfePct7",
+   "firstTxAt": 1796589217,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 200,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "F7HFLNYmC1NA8LoqiCSFjH5NzLfJxUJRM756ph724xh4",
+   "firstTxAt": 1791670575,
+   "helius": {
+    "from": "9gFfADRXtWnDmPFwpVivY1UuVP17DGgw36QzXPBaxRzj",
+    "tx": "647n4j7bGvq7TA3YcTuyKuKGFjbNmAwpjaB8Xz5XVBRp3EGwTjr48KKexxBCkoY1epFBN96tq73jF5a5C4XSH52i",
+    "at": 1791696137,
+    "sol": 0.018
+   },
+   "heliusPosition": 5,
+   "coingecko": {
+    "from": "9gFfADRXtWnDmPFwpVivY1UuVP17DGgw36QzXPBaxRzj",
+    "tx": "647n4j7bGvq7TA3YcTuyKuKGFjbNmAwpjaB8Xz5XVBRp3EGwTjr48KKexxBCkoY1epFBN96tq73jF5a5C4XSH52i",
+    "at": 1791696137,
+    "sol": 0.018
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "BpPGfBUoHMSyg4k25dNem2HBW5Q6gQ8gZmrUzssanGsi",
+   "firstTxAt": 1796589509,
+   "helius": {
+    "from": "ErHS52zr4VAWrrq6jbReT3erESnBxy7RG6BMVP2HcC7S",
+    "tx": "HMeyjduSeJj9qpV3Q9cE9TtdKeYxufG5NBjiJd2Wirfwfwj4HR3LczighcLV92RjoHMdXMTBveu7A9zRAYRTfoN",
+    "at": 1796589509,
+    "sol": 0.465773073
+   },
+   "heliusPosition": 0,
+   "coingecko": null,
+   "cgStatus": 200,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "81HNjFqbnSxDxJSv1ViU3rjqUAhtbQrjx7tznqPctBtA",
+   "firstTxAt": 1794671022,
+   "helius": {
+    "from": "2gUNqjjYe95Gwzc7cPL4Cbn5UDvaromNSXht8cg1mj2C",
+    "tx": "4ETTSQyg175A7qA1NEkNrwTZPEPM68nJVx7vyiUTvvpX3DPpne9TNu7wSecnR1bjJ8b5AaMmyXzb4jnvSYFFjTT5",
+    "at": 1794671022,
+    "sol": 0.623287792
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "2gUNqjjYe95Gwzc7cPL4Cbn5UDvaromNSXht8cg1mj2C",
+    "tx": "4ETTSQyg175A7qA1NEkNrwTZPEPM68nJVx7vyiUTvvpX3DPpne9TNu7wSecnR1bjJ8b5AaMmyXzb4jnvSYFFjTT5",
+    "at": 1794671022,
+    "sol": 0.623287792
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "76KdPVYf4GvbABJf1U2YdwD8haeGQapVTxQjUkU59RKK",
+   "firstTxAt": 1796575173,
+   "helius": {
+    "from": "6bHwi8qTmfowpkQmFV4wzg6qAmSBXN8JZJyhekjieHmD",
+    "tx": "4HjV4h92qikHrCNgJXmNWyB5yxQ7bakuTMTRgWcQVKiHYDE2VGtqgnRkV3y2t4KcFvL27c2w6GGMxzmiYNkZVrEm",
+    "at": 1796575173,
+    "sol": 27.592043082
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "6bHwi8qTmfowpkQmFV4wzg6qAmSBXN8JZJyhekjieHmD",
+    "tx": "4HjV4h92qikHrCNgJXmNWyB5yxQ7bakuTMTRgWcQVKiHYDE2VGtqgnRkV3y2t4KcFvL27c2w6GGMxzmiYNkZVrEm",
+    "at": 1796575173,
+    "sol": 27.592043082
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "6fEmD4TtRz8by9e4zZDFamaoH4wCHvS63UWTBiZYJHXZ",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "3MV7vpqwERmBHsxwhWXFVzuv9NP9Nron9v5tk9AdRUvp",
+   "firstTxAt": 1796589434,
+   "helius": {
+    "from": "AKLGGu16d4b1eGqjs4nyinT1xa7hwCHsu6EwVzdponmj",
+    "tx": "44qh4ktSbdtcVxGQ1ABFvDgTDq5kmXqQCAzxgzAgqEo1rvMepWutn6p9MyMeVkU8NP6kGN6SacyN35v3cGFN8Sqx",
+    "at": 1796589434,
+    "sol": 53.762418468
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "AKLGGu16d4b1eGqjs4nyinT1xa7hwCHsu6EwVzdponmj",
+    "tx": "44qh4ktSbdtcVxGQ1ABFvDgTDq5kmXqQCAzxgzAgqEo1rvMepWutn6p9MyMeVkU8NP6kGN6SacyN35v3cGFN8Sqx",
+    "at": 1796589434,
+    "sol": 53.762418468
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "Df9EM6RdSrcHHUMRYc9XSXsEMo7cXFCVZ8GyQX855rbQ",
+   "firstTxAt": 1796589382,
+   "helius": {
+    "from": "DF1JbtAU369GQym1ybQNdrjTVSVDV5R6ZPfXe3Be7qjH",
+    "tx": "21FGyfTfU5dC1DyggcDXXZwyTg8HLgV62gZa4TWVgYk4xRdx7grc7tMiv8FQKHdhF3DQSYEg64cWuBdn495b6V6M",
+    "at": 1796589382,
+    "sol": 196.219449664
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "DF1JbtAU369GQym1ybQNdrjTVSVDV5R6ZPfXe3Be7qjH",
+    "tx": "21FGyfTfU5dC1DyggcDXXZwyTg8HLgV62gZa4TWVgYk4xRdx7grc7tMiv8FQKHdhF3DQSYEg64cWuBdn495b6V6M",
+    "at": 1796589382,
+    "sol": 196.219449664
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "EvUvFZx68eLAu8zB7fuxr4NDidjADgUFrugzsH41oA96",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "4Z51nDwztevTbMY6fDRU5vm119ZwTkH4SEaQ3CvgB3u1",
+   "firstTxAt": 1752591309,
+   "helius": {
+    "from": "F2TYbuMZARdJUw398orMJHdpFskSX6vPynrgKFmfjgEq",
+    "tx": "21JWR2psvQjfDDPwiXFG4n5mRmq8rYafotYsQwLTwThCSyRt9e6jfCAbs1hn2cgfzeSrxnbYYuNuNXX14NwEXpe7",
+    "at": 1752591309,
+    "sol": 0.047871957
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "F2TYbuMZARdJUw398orMJHdpFskSX6vPynrgKFmfjgEq",
+    "tx": "21JWR2psvQjfDDPwiXFG4n5mRmq8rYafotYsQwLTwThCSyRt9e6jfCAbs1hn2cgfzeSrxnbYYuNuNXX14NwEXpe7",
+    "at": 1752591309,
+    "sol": 0.047871957
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "FRnrVLe2DRqpkrPVcTASWEqrp2K6BLQEieV52sV1f2Be",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "3q9MNfsspMhFiNs4Q9V8dsbDeYXf8N2DrprjTvZwKazw",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "GFkg2p1Do2aUkexPngJ9FtCKH5Ny8UpLFtwDTSXxcz3m",
+   "firstTxAt": 1796588190,
+   "helius": {
+    "from": "Biw4eeaiYYYq6xSqEd7GzdwsrrndxA8mqdxfAtG3PTUU",
+    "tx": "5CAJCz2xcYNDzTfgfnMXUxTh98ZZPy8bD9rqtGHnMfmDg351M2wHPiJ9grVzECzHimYAf4ziz7eQTTf25k3Up4et",
+    "at": 1796588190,
+    "sol": 4.250754
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "Biw4eeaiYYYq6xSqEd7GzdwsrrndxA8mqdxfAtG3PTUU",
+    "tx": "5CAJCz2xcYNDzTfgfnMXUxTh98ZZPy8bD9rqtGHnMfmDg351M2wHPiJ9grVzECzHimYAf4ziz7eQTTf25k3Up4et",
+    "at": 1796588190,
+    "sol": 4.250754
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "4n1AdL4vv5ToWVaNA9PzdjBdH1twVV9on92iGq3KcTHJ",
+   "firstTxAt": 1745267911,
+   "helius": {
+    "from": "EashBBGrNU7RfG7ncD8D5xHZJ447KRkPo25jYWuLiKae",
+    "tx": "4itCJAox8QQRS4B3QBK3okuuxY47Sr25yLpbSiNn1vw5bTWjkjWk3AvyGiGw97V85JZ2HN13msk91qcUtJotp3fW",
+    "at": 1745267911,
+    "sol": 1.214665114
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "EashBBGrNU7RfG7ncD8D5xHZJ447KRkPo25jYWuLiKae",
+    "tx": "4itCJAox8QQRS4B3QBK3okuuxY47Sr25yLpbSiNn1vw5bTWjkjWk3AvyGiGw97V85JZ2HN13msk91qcUtJotp3fW",
+    "at": 1745267911,
+    "sol": 1.214665114
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "firstTxAt": 1788130051,
+   "helius": {
+    "from": "C2bNMEUu5jsnhpA3yKmUz2fVML4HkqLW3DV3kJwZftfi",
+    "tx": "26K1suauSUV6v9fH1E2oLcTPDTnNBAxieM9dck3PTsaXo1GNhKAxUsVPXinFiCnPKY4MFEZoMr9b6SBZQs3k6Rum",
+    "at": 1788130051,
+    "sol": 0.002044188
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "C2bNMEUu5jsnhpA3yKmUz2fVML4HkqLW3DV3kJwZftfi",
+    "tx": "26K1suauSUV6v9fH1E2oLcTPDTnNBAxieM9dck3PTsaXo1GNhKAxUsVPXinFiCnPKY4MFEZoMr9b6SBZQs3k6Rum",
+    "at": 1788130051,
+    "sol": 0.002044188
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "EJ44g4nYp6E9nogEjAskCQhtJZAeW5fvnF1gApQXg9w5",
+   "firstTxAt": 1792785657,
+   "helius": {
+    "from": "5F1seMKUqSNhv45f6FhB2cFmgJbk8U1avJw7M6TexUq1",
+    "tx": "5gtUPhG1i3qa9ptjRGMzV8wFQHHvYWbaMAKzrDb12zQivoTu8QYGm7ykSTqVwyeoJL9ZKJMKynoy9H9onb5FuctC",
+    "at": 1792785657,
+    "sol": 0.199972752
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "5F1seMKUqSNhv45f6FhB2cFmgJbk8U1avJw7M6TexUq1",
+    "tx": "5gtUPhG1i3qa9ptjRGMzV8wFQHHvYWbaMAKzrDb12zQivoTu8QYGm7ykSTqVwyeoJL9ZKJMKynoy9H9onb5FuctC",
+    "at": 1792785657,
+    "sol": 0.199972752
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "CzG3o5dHmGiJEGV7vxh2EZvESQ4cJwuWJ5e2eLetyNH",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "GJsm7Jke2Qp5FHr6N41T4Fi24grg34Gctrg4RgmHUQUQ",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "HMbwUCfdV4vGG7GbWHMyuYmvag3nx4Uwx95BX6MbeMGZ",
+   "firstTxAt": 1796538917,
+   "helius": {
+    "from": "PJk9QWAPstRtYXm6uu1eLC2knX4gzX6KBsfNkRD2JPz",
+    "tx": "5EbbChJUoXJGGAW2cHJxvPDzmdYTCmiFUcYqDkJs2q6q36bXgKMPWPTpMSLGNhSkdYm3zNtixcjCxoAw7rtiakYb",
+    "at": 1796538917,
+    "sol": 265.585993417
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "3GKNZSumqN5dC8uUCGhXuqMZhYTuuZEWTchBGZuNDfkY",
+    "tx": "GwWhrCDEvYAuin9c2D7tcRZRmypbK9fRir7rLe5cvE8XKWCK7gQbLwjnphdXFW6tdtfLX7y8fQzQFaz5M4sM2k1",
+    "at": 1796557521,
+    "sol": 6.445797537
+   },
+   "cgStatus": 200,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "5xiH1NSKmGc8oeyaqoHb61mB2tZ1Hg7F7kXCbYbJUNUd",
+   "firstTxAt": 1796518986,
+   "helius": {
+    "from": "5GrpdEyutoZpk842uXhCjQKYD65xZwxDg2oHJjrXKrat",
+    "tx": "4WbuRGZHYnE1MjdmhEJE6y1TGLiCX1UxuKTwzAPkVjKFreRLJtWaSicL9YwyuHUinb8rcBWTdAWmMbxjT1Pp1B9f",
+    "at": 1796518986,
+    "sol": 0.04
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "5GrpdEyutoZpk842uXhCjQKYD65xZwxDg2oHJjrXKrat",
+    "tx": "4WbuRGZHYnE1MjdmhEJE6y1TGLiCX1UxuKTwzAPkVjKFreRLJtWaSicL9YwyuHUinb8rcBWTdAWmMbxjT1Pp1B9f",
+    "at": 1796518986,
+    "sol": 0.04
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "7accwxcEjgearrQ1rPxMDphHJz11CWLHvPCqRDvRDoSt",
+   "firstTxAt": 1791137929,
+   "helius": {
+    "from": "3UD4Yt6tbpnE2K3N4s1NPbZVchkGXs4VBgz1kcigwkqG",
+    "tx": "kSyFZCkpEPLxdKQpkCGy6iiRLGPkv8ZT6STghnhqeQ7U3yfV2c5MpnvaL5DVUNzX6bHQRob1X3bbW3W5XWDHyKw",
+    "at": 1791137929,
+    "sol": 0.120552066
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "3UD4Yt6tbpnE2K3N4s1NPbZVchkGXs4VBgz1kcigwkqG",
+    "tx": "kSyFZCkpEPLxdKQpkCGy6iiRLGPkv8ZT6STghnhqeQ7U3yfV2c5MpnvaL5DVUNzX6bHQRob1X3bbW3W5XWDHyKw",
+    "at": 1791137929,
+    "sol": 0.120552066
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "3oE9nZ2TQAD8QeQN37b8kahAhcoYgNK4s2tiuiUhDXKT",
+   "firstTxAt": 1796589003,
+   "helius": {
+    "from": "cgnx52CNLeaZuVSakhZmBa7a9b1Vs45BUstHChRmpa2",
+    "tx": "xDvcX1iLAzxR72PkWm2aFkAiYaYU3eofW6kFfPpWZGN4HvKV2WS1hjdzS49FUjCQWA6DoDqLLkcwK3hTo7ZtwdF",
+    "at": 1796589003,
+    "sol": 1.922953492
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "cgnx52CNLeaZuVSakhZmBa7a9b1Vs45BUstHChRmpa2",
+    "tx": "xDvcX1iLAzxR72PkWm2aFkAiYaYU3eofW6kFfPpWZGN4HvKV2WS1hjdzS49FUjCQWA6DoDqLLkcwK3hTo7ZtwdF",
+    "at": 1796589003,
+    "sol": 1.922953492
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "9AY7ZZgDj2bqnRCojtkdFKSfyBuWkF28E9WrwcD1Y7kA",
+   "firstTxAt": 1796448712,
+   "helius": {
+    "from": "AaZkwhkiDStDcgrU37XAj9fpNLrD8Erz5PNkdm4k5hjy",
+    "tx": "48SJVJY5FYFCC3huWgJDjhy7Vn1GXPK74sar3neupKcCimm9qNQbyFAjXx5iMj7y3f3BwpN4S5aUB8fMNDNe1xBS",
+    "at": 1796448712,
+    "sol": 0.98056594
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "AaZkwhkiDStDcgrU37XAj9fpNLrD8Erz5PNkdm4k5hjy",
+    "tx": "48SJVJY5FYFCC3huWgJDjhy7Vn1GXPK74sar3neupKcCimm9qNQbyFAjXx5iMj7y3f3BwpN4S5aUB8fMNDNe1xBS",
+    "at": 1796448712,
+    "sol": 0.98056594
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "B4nyoUYbjc8N28CvFPvbPwZwgfABJs69Z73ESiNd1qsJ",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "CaMzd6pntz5sFA8o4YYykXWePLGU2No3sScKbZ1divsT",
+   "firstTxAt": 1796589450,
+   "helius": {
+    "from": "FUYCy9dXi8YASpfJfMi9WWWN69XcBzPfn85N28VpFTJU",
+    "tx": "3BzZpaUqqvdWAdR7SQm1BzSHLS5S3MSW1pd8rGPHLz2Y8DKVBvW6TDn8iwDHZQqkdhMTtMUHL1U6B9iRU4v9Zwem",
+    "at": 1796589463,
+    "sol": 0.360576923
+   },
+   "heliusPosition": 1,
+   "coingecko": {
+    "from": "FUYCy9dXi8YASpfJfMi9WWWN69XcBzPfn85N28VpFTJU",
+    "tx": "3BzZpaUqqvdWAdR7SQm1BzSHLS5S3MSW1pd8rGPHLz2Y8DKVBvW6TDn8iwDHZQqkdhMTtMUHL1U6B9iRU4v9Zwem",
+    "at": 1796589463,
+    "sol": 0.360576923
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "5E8NZcSoU3GF154ysS2S16AEzfbeME69ketCc5gk4cW7",
+   "firstTxAt": 1790129950,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": {
+    "from": "Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6",
+    "tx": "JCZxv1YJhD6oEoEzXrqevBEh5GKzXyV82qgvEX5wTxCQzc84T3eKdBXfn4YQTnABARKAeFCZRZC272TtgdvoaEz",
+    "at": 1790175649,
+    "sol": 0.84138014
+   },
+   "cgStatus": 200,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "6nU2L7MQVUWjtdKHVpuZA9aind73nd3rXC4YFo8KQCy4",
+   "firstTxAt": 1765672620,
+   "helius": {
+    "from": "G2YxRa6wt1qePMwfJzdXZG62ej4qaTC7YURzuh2Lwd3t",
+    "tx": "4K3zdsThb22m4y5F3tLW1p6bQvvFgutgrD7NwYGWXrM6MrdRhv8Mi5sfijW7jRfj5JAdUxyTjiVk7SuNm78M3dRT",
+    "at": 1765672620,
+    "sol": 98.99878211
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "G2YxRa6wt1qePMwfJzdXZG62ej4qaTC7YURzuh2Lwd3t",
+    "tx": "4K3zdsThb22m4y5F3tLW1p6bQvvFgutgrD7NwYGWXrM6MrdRhv8Mi5sfijW7jRfj5JAdUxyTjiVk7SuNm78M3dRT",
+    "at": 1765672620,
+    "sol": 98.99878211
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "9oNuq1wi9vx4i9o3DQZvEBLNhyYap4RLpRydhLsTpy9F",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "7FVfSdnR9VPGjMtmBP1Hz9C2DFTpoNX8gVVRmnimnGt9",
+   "firstTxAt": 1739655125,
+   "helius": {
+    "from": "7gkbtU27UFdmKA3m3NVgjXcEytRvQooQxinW6T5Z7djg",
+    "tx": "2d4XLjQdHy6eXbkDrX7Hs5QLQxXmxuuMkSqbVJwRt8rHHpg1agKPLZfaQrdLrL7uSjaFtt183vJ2bNXX9fCqSENr",
+    "at": 1739655125,
+    "sol": 0.18
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "7gkbtU27UFdmKA3m3NVgjXcEytRvQooQxinW6T5Z7djg",
+    "tx": "2d4XLjQdHy6eXbkDrX7Hs5QLQxXmxuuMkSqbVJwRt8rHHpg1agKPLZfaQrdLrL7uSjaFtt183vJ2bNXX9fCqSENr",
+    "at": 1739655125,
+    "sol": 0.18
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "3d9ZSATX4KaU2NLZZZ8k21WZjFiJrJjyRLckG95ioaHx",
+   "firstTxAt": 1796589447,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 200,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "8D1JxDj6bHaKsDUnw2tbeumRwiBDoMpSG4NVF8Mfq1WZ",
+   "firstTxAt": 1788670032,
+   "helius": {
+    "from": "fr6yQkDmWy6R6pecbUsxXaw6EvRJznZ2HsK5frQgud8",
+    "tx": "5XvXjrGtsZwaCA9WLBms9T6C5JFJqHQDGAMawZM5ogNH2T3wZRySpDzBjzSEED2pJBSei81kFpx98vP4gTfebXZw",
+    "at": 1788670032,
+    "sol": 0.06069456
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "fr6yQkDmWy6R6pecbUsxXaw6EvRJznZ2HsK5frQgud8",
+    "tx": "5XvXjrGtsZwaCA9WLBms9T6C5JFJqHQDGAMawZM5ogNH2T3wZRySpDzBjzSEED2pJBSei81kFpx98vP4gTfebXZw",
+    "at": 1788670032,
+    "sol": 0.06069456
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "3afzxJHyTQMRbpMczQa94XcscM18BfreTTKVEhYuVomj",
+   "firstTxAt": 1796589473,
+   "helius": {
+    "from": "8RiPm9yEfua4kRK1dMZP2cqaqUgrL4jR9eg2ohEr9KjL",
+    "tx": "4wCkMFeWcUYGWDEa5eGN1GJ9ojuiwPPH38TuXbJ5fptYvqrWJRM7SevPEDWiLp13jJNmdKoUpHNn3pxbhsZb1rj7",
+    "at": 1796589473,
+    "sol": 0.369007675
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "8RiPm9yEfua4kRK1dMZP2cqaqUgrL4jR9eg2ohEr9KjL",
+    "tx": "4wCkMFeWcUYGWDEa5eGN1GJ9ojuiwPPH38TuXbJ5fptYvqrWJRM7SevPEDWiLp13jJNmdKoUpHNn3pxbhsZb1rj7",
+    "at": 1796589473,
+    "sol": 0.369007675
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "Cd8vntvb8NZzgSugykrdGkUeP7VjBw74uGa11qQUMszT",
+   "firstTxAt": 1796589468,
+   "helius": {
+    "from": "8nufazLUVkhttWvuc8US87jMfFEBfbroomCUzX589xkw",
+    "tx": "23q6WWyjogaMTZ36ynL3RDpkbeM36NigVWdztPhA3BUfU1M3EjGDt79GvbGBbqHEvBAZxfQ7eV9DHo9ZouVHGPTt",
+    "at": 1796589468,
+    "sol": 0.441704881
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "8nufazLUVkhttWvuc8US87jMfFEBfbroomCUzX589xkw",
+    "tx": "23q6WWyjogaMTZ36ynL3RDpkbeM36NigVWdztPhA3BUfU1M3EjGDt79GvbGBbqHEvBAZxfQ7eV9DHo9ZouVHGPTt",
+    "at": 1796589468,
+    "sol": 0.441704881
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "9XaHL3WgT6CFxFb1B9dkRjjaPv7j1r3bm3eT42PcVib",
+   "firstTxAt": 1796554184,
+   "helius": {
+    "from": "B5LGybywzarbsWHwaYPXXg2cERQ2qPcMUoD6gU59p9KJ",
+    "tx": "eTo9ZT2hnTadiKe8SgW1BbzS6jjHrkc58fwC1uPxiMCTqexbBX9UKcXai3vmDt44TCWCbxwdWd8Qj61QZRFtMkU",
+    "at": 1796554184,
+    "sol": 0.1814
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "B5LGybywzarbsWHwaYPXXg2cERQ2qPcMUoD6gU59p9KJ",
+    "tx": "eTo9ZT2hnTadiKe8SgW1BbzS6jjHrkc58fwC1uPxiMCTqexbBX9UKcXai3vmDt44TCWCbxwdWd8Qj61QZRFtMkU",
+    "at": 1796554184,
+    "sol": 0.1814
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "HCmpNERh28MmMEGAEKYjkUo5Rwa7gNiTW4XfGnjqrqbd",
+   "firstTxAt": 1732095767,
+   "helius": {
+    "from": "89JEscW6BpEfhAvhK5p5NMG3CBgoULZNiAMzUxV7Zw8h",
+    "tx": "4QZYz7JWmJz3K3dLobHNFXLpe4V84et73rCdLxoKe9xXJSmcPRq77J6tjodvLkvAmgKQ2mzLLBtuifK8U3vMvH6",
+    "at": 1732095767,
+    "sol": 0.28
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "89JEscW6BpEfhAvhK5p5NMG3CBgoULZNiAMzUxV7Zw8h",
+    "tx": "4QZYz7JWmJz3K3dLobHNFXLpe4V84et73rCdLxoKe9xXJSmcPRq77J6tjodvLkvAmgKQ2mzLLBtuifK8U3vMvH6",
+    "at": 1732095767,
+    "sol": 0.28
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "EGkKcpAPcvvsofKPJnrgboPrqS8BpBuUR5Ht8CzAXLQS",
+   "firstTxAt": 1772390530,
+   "helius": {
+    "from": "KPLsRSxcG6RzN4DzMgLsg56mFaqhAr3sc7aSNwfTfMz",
+    "tx": "3SFyMMK84YDjpHdyw6v6ZCkYddKtFjSQW12SP3nFVyS2JfYet6TDbXha7JF8jx5at9G3Qz5ChNPtC6WApGn9Xo5R",
+    "at": 1772390530,
+    "sol": 0.004038511
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "KPLsRSxcG6RzN4DzMgLsg56mFaqhAr3sc7aSNwfTfMz",
+    "tx": "3SFyMMK84YDjpHdyw6v6ZCkYddKtFjSQW12SP3nFVyS2JfYet6TDbXha7JF8jx5at9G3Qz5ChNPtC6WApGn9Xo5R",
+    "at": 1772390530,
+    "sol": 0.004038511
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "6K9Qu4Q98h3AHe2T6mRxQGaY8fRZR3ttdggXgGkfZnSR",
+   "firstTxAt": 1796586079,
+   "helius": {
+    "from": "7wR1GyaHFSFKHmMt2Bcmybg1kxbceb97fingJ6TdSshy",
+    "tx": "jhGinAGPH64XtNgHq9iEvMqYQN3LjYtgzaWpmJaMcM31UKEwg5tG4WfwYoeorEWCcV71z93wnn2gZzVpWicXcgE",
+    "at": 1796586079,
+    "sol": 433.405849195
+   },
+   "heliusPosition": 0,
+   "coingecko": {
+    "from": "7wR1GyaHFSFKHmMt2Bcmybg1kxbceb97fingJ6TdSshy",
+    "tx": "jhGinAGPH64XtNgHq9iEvMqYQN3LjYtgzaWpmJaMcM31UKEwg5tG4WfwYoeorEWCcV71z93wnn2gZzVpWicXcgE",
+    "at": 1796586079,
+    "sol": 433.405849195
+   },
+   "cgStatus": 200,
+   "sameFunder": true,
+   "sameTx": true
+  },
+  {
+   "dev": "En9XxZNj8rC25EvUw4KeMxdLgfJtHhSp8Xt4is4jQgia",
+   "firstTxAt": null,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": null,
+   "cgStatus": 0,
+   "sameFunder": false,
+   "sameTx": false
+  },
+  {
+   "dev": "JDYPa5SKouS417NuVUGyKhwW1pNQz7Be9jW4yHfCXPxY",
+   "firstTxAt": 1796485874,
+   "helius": null,
+   "heliusPosition": -1,
+   "coingecko": {
+    "from": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
+    "tx": "61kccUXXkSL1qpCZC4GJwwJBNspPKwLuwdw9eLaAkxnjhxsbkN2SFev1Xx8bzFN8P42tYrGyM6nmdBe8t9eKWHee",
+    "at": 1796501255,
+    "sol": 0.01966176
+   },
+   "cgStatus": 200,
+   "sameFunder": false,
+   "sameTx": false
+  }
+ ]
+}
