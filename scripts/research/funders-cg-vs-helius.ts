@@ -50,17 +50,24 @@ for (const dev of devs) {
   let coingecko: Funding | null = null;
   let cgStatus = 0;
   if (firstAt) {
-    const from = String(firstAt - 3600);
-    // CoinGecko refuses a window that ends in the future.
-    const to = String(Math.min(firstAt + 86_400, Math.floor(Date.now() / 1000) - 60));
-    const r = await cg(`/onchain/networks/solana/wallets/${dev}/transfers?direction=in&token=${NATIVE_SOL}&per_page=300&from=${from}&to=${to}`);
-    cgStatus = r.status;
-    const list = ((r.body?.data ?? []) as any[])
-      .map((d) => d.attributes)
-      .filter((a) => a.from_address !== dev)
-      .sort((a, b) => Date.parse(a.block_timestamp) - Date.parse(b.block_timestamp));
-    const a = list[0];
-    if (a) coingecko = { from: a.from_address, tx: a.tx_hash, at: Date.parse(a.block_timestamp) / 1000, sol: Number(a.amount) };
+    // Same windows as src/lib/links/funding.ts: CoinGecko lists newest first, so narrow windows come first.
+    // (A first run with one day-wide window missed the first funding of a wallet that received 300+ transfers that day.)
+    for (const w of [3600, 86_400, 7 * 86_400]) {
+      const from = String(firstAt - 60);
+      // CoinGecko refuses a window that ends in the future.
+      const to = String(Math.min(firstAt + w, Math.floor(Date.now() / 1000) - 60));
+      const r = await cg(`/onchain/networks/solana/wallets/${dev}/transfers?direction=in&token=${NATIVE_SOL}&per_page=300&from=${from}&to=${to}`);
+      cgStatus = r.status;
+      const list = ((r.body?.data ?? []) as any[])
+        .map((d) => d.attributes)
+        .filter((a) => a.from_address !== dev)
+        .sort((a, b) => Date.parse(a.block_timestamp) - Date.parse(b.block_timestamp));
+      const a = list[0];
+      if (a) {
+        coingecko = { from: a.from_address, tx: a.tx_hash, at: Date.parse(a.block_timestamp) / 1000, sol: Number(a.amount) };
+        break;
+      }
+    }
   }
   const row = {
     dev,
