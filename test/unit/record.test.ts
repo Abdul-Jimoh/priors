@@ -26,7 +26,7 @@ function creation(mint: string, blockTime: number, over: Partial<Creation> = {})
 function deps(creations: Creation[], opts: { untracked?: Set<string> } = {}): RecordDeps & { marketCalls: string[] } {
   const marketCalls: string[] = [];
   const byMint = new Map(Object.values(FIX).map((j) => [j.mint, j.history]));
-  const walk: WalkResult = { wallet: WALLET, creations, transactions: 1234, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] };
+  const walk: WalkResult = { wallet: WALLET, creations, alongside: [], transactions: 1234, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] };
   return {
     marketCalls,
     walk: async () => walk,
@@ -70,7 +70,7 @@ describe('deployerRecord on real tokens', () => {
       pools: [{ address: 'P', dex: 'pumpswap', side: 'base', launchCurve: false, createdAt: T, reserveUsd: 5_000, volume24hUsd: 500,
         minute: [], hour: [candle(T - (T % 3600), 1, 5_000), candle(NOW - 7_200, 0.5, 500)], liquidityEvents: [] }],
     };
-    const d: RecordDeps = { ...deps([]), walk: async () => ({ wallet: WALLET, creations: [creation(mint, T)], transactions: 1, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] }),
+    const d: RecordDeps = { ...deps([]), walk: async () => ({ wallet: WALLET, creations: [creation(mint, T)], alongside: [], transactions: 1, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] }),
       listed: async (m) => ({ listed: new Set(m), sources: [] }), market: async () => history };
     const r = await deployerRecord(d, WALLET);
     expect(r.fates.faded).toBe(1);

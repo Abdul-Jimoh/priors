@@ -42,6 +42,21 @@ describe('creationHistory', () => {
     );
   });
 
+  it("a top-up keeps other wallets' launches the wallet took part in, like a fresh walk", async () => {
+    const OTHER = 'SomeoneElse1111111111111111111111111111111';
+    const txs = history([T0, T0 + 10], [true, false]);
+    let t = 0;
+    const cache = new SqlCache(createClient({ url: ':memory:' }), () => t);
+    const helius = fakeHelius(txs);
+    await creationHistory(helius.rpc, cache, OTHER, { now: () => t });
+    txs.push(...history([T0 + 20], [true], 100));
+    t += FRESH_MS + 1;
+    const topped = await creationHistory(helius.rpc, cache, OTHER, { now: () => t });
+    const fresh = await walkCreations(fakeHelius(txs).rpc, OTHER);
+    expect(topped.alongside.map((c) => c.mint)).toEqual(fresh.alongside.map((c) => c.mint));
+    expect(topped.alongside).toHaveLength(2);
+  });
+
   it('answers from storage while fresh, without touching the chain', async () => {
     const helius = fakeHelius(history([T0, T0 + 5], [true, false]));
     let t = 0;

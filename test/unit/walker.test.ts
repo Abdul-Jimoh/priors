@@ -59,11 +59,21 @@ describe('walkCreations', () => {
     );
   });
 
-  it('ignores tokens other wallets created', async () => {
+  it("does not credit tokens other wallets created, but keeps them as launches it was part of", async () => {
     const txs = history([1_700_000_000, 1_700_000_100], [true, true]);
     const r = await walkCreations(fakeRpc(txs).rpc, 'SomeoneElse1111111111111111111111111111111');
     expect(r.creations).toEqual([]);
     expect(r.transactions).toBe(2);
+    expect(r.alongside.map((c) => [c.mint, c.creator])).toEqual([
+      ['Mint1', CREATOR],
+      ['Mint0', CREATOR],
+    ]);
+  });
+
+  it("the creator's own launches are not also listed as launches alongside", async () => {
+    const r = await walkCreations(fakeRpc(history([1_700_000_000], [true])).rpc, CREATOR);
+    expect(r.creations).toHaveLength(1);
+    expect(r.alongside).toEqual([]);
   });
 
   it('handles a wallet with no history', async () => {

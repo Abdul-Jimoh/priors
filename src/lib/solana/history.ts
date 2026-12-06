@@ -24,7 +24,8 @@ export async function creationHistory(
   opts: WalkOptions & { now?: () => number } = {},
 ): Promise<History> {
   const now = opts.now ?? Date.now;
-  const key = `walk:v1:${wallet}`;
+  // v2: walks also keep launches by other wallets found in this wallet's transactions.
+  const key = `walk:v2:${wallet}`;
   const stored = await cache.get<History>(key).catch(() => null);
   if (stored && now() - stored.value.updatedAt < FRESH_MS) return { ...stored.value, cached: true };
 
@@ -36,10 +37,13 @@ export async function creationHistory(
     if (top.complete) {
       const byMint = new Map(prev.creations.map((c) => [c.mint, c]));
       for (const c of top.creations) byMint.set(c.mint, c);
+      const alongside = new Map(prev.alongside.map((c) => [c.mint, c]));
+      for (const c of top.alongside) if (!byMint.has(c.mint)) alongside.set(c.mint, c);
       const newest = top.newest ?? prev.newest;
       result = {
         wallet,
         creations: [...byMint.values()].sort((a, b) => (b.blockTime ?? 0) - (a.blockTime ?? 0)),
+        alongside: [...alongside.values()].filter((c) => !byMint.has(c.mint)).sort((a, b) => (b.blockTime ?? 0) - (a.blockTime ?? 0)),
         transactions: prev.transactions + top.transactions,
         complete: true,
         readSince: prev.readSince,

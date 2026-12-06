@@ -1,5 +1,5 @@
 import type { Rpc } from './rpc';
-import { creationsBy, type Creation, type ParsedTx } from './creations';
+import { creationsBy, parseCreations, type Creation, type ParsedTx } from './creations';
 
 export interface WalkOptions {
   /** Stop after this many transactions and mark the walk partial. Bounds cost: Helius bills 10 credits per 100. */
@@ -17,6 +17,8 @@ export interface WalkOptions {
 export interface WalkResult {
   wallet: string;
   creations: Creation[];
+  /** Launchpad launches by other wallets inside this wallet's transactions (it took part, but neither created nor signed them). */
+  alongside: Creation[];
   transactions: number;
   /** False when maxTransactions was reached before the whole history was read. */
   complete: boolean;
@@ -59,7 +61,7 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
   const hi = newestPage.data[0]?.blockTime ?? null;
   const first = oldestPage.data[0]?.blockTime ?? null;
   const lo = first === null ? null : Math.max(first, opts.since ?? first);
-  if (hi === null || lo === null || lo > hi) return { wallet, creations: [], transactions: 0, complete: true, readSince: lo, oldest: lo, newest: hi, newestSignatures: [] };
+  if (hi === null || lo === null || lo > hi) return { wallet, creations: [], alongside: [], transactions: 0, complete: true, readSince: lo, oldest: lo, newest: hi, newestSignatures: [] };
 
   // Half-open slices [start, end) that cover [lo, hi] exactly once, newest first.
   const span = hi + 1 - lo;
@@ -73,6 +75,7 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
   let seen = 0;
   let stopped = false;
   const found = new Map<string, Creation>();
+  const others = new Map<string, Creation>();
   const signatures = new Set<string>(opts.skip ?? []);
   const atNewest: string[] = [];
 
@@ -97,7 +100,9 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
         seen++;
         if (tx.blockTime === hi) atNewest.push(sig);
         if (tx.blockTime != null) progress[i].reached = Math.min(progress[i].reached, tx.blockTime);
-        for (const c of creationsBy(tx, wallet)) if (!found.has(c.mint)) found.set(c.mint, c);
+        const own = creationsBy(tx, wallet);
+        for (const c of own) if (!found.has(c.mint)) found.set(c.mint, c);
+        for (const c of parseCreations(tx)) if (c.launchpad !== 'spl-token' && !own.some((o) => o.mint === c.mint) && !others.has(c.mint)) others.set(c.mint, c);
       }
       opts.onProgress?.({ transactions: seen, creations: found.size });
       token = page.data.length ? page.paginationToken : null;
@@ -121,7 +126,9 @@ export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions 
   }
   const complete = !stopped && progress.every((p) => p.done);
 
-  const creations = [...found.values()].sort((a, b) => (b.blockTime ?? 0) - (a.blockTime ?? 0));
+  const byTime = (a: Creation, b: Creation) => (b.blockTime ?? 0) - (a.blockTime ?? 0);
+  const creations = [...found.values()].sort(byTime);
+  const alongside = [...others.values()].filter((c) => !found.has(c.mint)).sort(byTime);
   const newestSignatures = atNewest;
-  return { wallet, creations, transactions: seen, complete, readSince: complete ? lo : readSince > hi ? null : readSince, oldest: lo, newest: hi, newestSignatures };
+  return { wallet, creations, alongside, transactions: seen, complete, readSince: complete ? lo : readSince > hi ? null : readSince, oldest: lo, newest: hi, newestSignatures };
 }
