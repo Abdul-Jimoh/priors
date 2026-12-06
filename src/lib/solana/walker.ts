@@ -29,7 +29,7 @@ export interface WalkResult {
   newestSignatures: string[];
 }
 
-interface Page<T> {
+export interface Page<T> {
   data: T[];
   paginationToken: string | null;
 }
@@ -39,7 +39,8 @@ interface SigRow {
   blockTime: number | null;
 }
 
-const FULL = { transactionDetails: 'full', encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 } as const;
+/** Full jsonParsed transactions, version 1 included. */
+export const FULL = { transactionDetails: 'full', encoding: 'jsonParsed', maxSupportedTransactionVersion: 1 } as const;
 
 /**
  * Reads a wallet's successful transactions (Helius getTransactionsForAddress) and returns every token it created.
