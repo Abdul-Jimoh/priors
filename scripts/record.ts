@@ -1,8 +1,8 @@
 // Print a wallet's (or a token's deployer's) record from live data.
 // Usage: npx tsx scripts/record.ts <wallet | token mint>
-import { APIError } from '@coingecko/coingecko-typescript';
 import { openCache } from '../src/lib/cache';
 import { CoinGecko } from '../src/lib/coingecko';
+import { deployerDeps, resolveDeployer } from '../src/lib/deployer';
 import { marketHistory } from '../src/lib/fates/market';
 import { deployerRecord } from '../src/lib/record';
 import { creationHistory } from '../src/lib/solana/history';
@@ -15,15 +15,15 @@ const cache = openCache();
 const cg = new CoinGecko({ cache });
 const rpc = new SolanaRpc();
 
-// A token mint resolves to its deployer through CoinGecko. Only "not found" means the address is a wallet;
-// any other failure stops here, so an outage never quietly turns a token into a wallet.
+// A token resolves to the wallet that created it on chain (CoinGecko's developer_address as a cross-check);
+// an address that is not a token is treated as a wallet.
 let wallet = arg;
-const info = await cg.tokenInfo(arg).catch((e) => {
-  if (e instanceof APIError && e.status === 404) return null;
-  throw e;
-});
-const dev = info?.data.data?.attributes?.developer_address;
-if (dev) { console.log(`token ${arg} -> deployer ${dev} (CoinGecko developer_address)`); wallet = dev; }
+const who = await resolveDeployer(deployerDeps(rpc, cg), arg);
+if (who.wallet) {
+  console.log(`token ${arg} -> deployer ${who.wallet}${who.agrees ? ' (CoinGecko agrees)' : ''}`);
+  if (who.note) console.log(who.note);
+  wallet = who.wallet;
+}
 
 const t0 = Date.now();
 const r = await deployerRecord(
