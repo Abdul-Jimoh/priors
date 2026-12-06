@@ -1,6 +1,6 @@
 {
  "wallet": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
- "recordedAt": 1796590757,
+ "recordedAt": 1796591056,
  "likelyService": false,
  "creations": [
   {
@@ -1724,18 +1724,18 @@
     {
      "provider": "coingecko",
      "endpoint": "/onchain/networks/solana/wallets/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg/transfers?direction=in&from=1792389839&per_page=300&to=1792393499&token=11111111111111111111111111111111",
-     "fetchedAt": "2026-12-06T20:53:43.935Z",
-     "cached": true
+     "fetchedAt": "2026-12-06T21:04:23.198Z",
+     "cached": false
     }
    ]
   },
   "hub:FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT": {
    "wallet": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
    "signatures": 1000,
-   "spanSeconds": 258,
+   "spanSeconds": 177,
    "recipients": 89,
    "hub": true,
-   "reason": "It made 1,000 transactions in 4 minutes, which is how exchanges and services behave."
+   "reason": "It made 1,000 transactions in 3 minutes, which is how exchanges and services behave."
   },
   "launches:ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g": {
    "created": 16,
@@ -1762,7 +1762,7 @@
    {
     "wallet": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
     "kind": "hub",
-    "reason": "It made 1,000 transactions in 4 minutes, which is how exchanges and services behave.",
+    "reason": "It made 1,000 transactions in 3 minutes, which is how exchanges and services behave.",
     "evidence": {
      "tx": "3CpGghCijJL3xsfk4vrvsUK2eJtmjMK2HRub4hMHFfZNsKSpB9o5hZ9eKDB5RMv2P7BvaNMebPx2XErJ63Pyo8aU",
      "at": 1792390340,
@@ -1772,15 +1772,16 @@
   ],
   "siblingsChecked": 0,
   "siblingsUnchecked": 0,
+  "payoutFunders": [],
   "coLaunchersSkipped": false,
   "sources": [
    {
     "provider": "coingecko",
     "endpoint": "/onchain/networks/solana/wallets/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg/transfers?direction=in&from=1792389839&per_page=300&to=1792393499&token=11111111111111111111111111111111",
-    "fetchedAt": "2026-12-06T20:53:43.935Z",
-    "cached": true
+    "fetchedAt": "2026-12-06T21:04:23.198Z",
+    "cached": false
    }
   ],
-  "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 4 minutes, which is how exchanges and services behave. The trail stops there. It launched tokens in the same transactions as 1 other wallet."
+  "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 3 minutes, which is how exchanges and services behave. The trail stops there. It launched tokens in the same transactions as 1 other wallet."
  }
 }

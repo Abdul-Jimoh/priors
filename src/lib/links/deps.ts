@@ -24,7 +24,7 @@ export function clusterDeps(rpc: Rpc, cg: CoinGecko): ClusterDeps {
         at: Math.floor(Date.parse(d.attributes.block_timestamp) / 1000),
         sol: Number(d.attributes.amount ?? Number(d.attributes.amount_raw) / 1e9),
       }));
-      return { payments, sources: [r.source] };
+      return { payments, more: !!r.data.meta?.next_cursor, sources: [r.source] };
     },
     launches: async (w) => {
       const walk = await walkCreations(rpc, w, { maxTransactions: LINKED_WALLET_TXS });

@@ -1,7 +1,7 @@
 import type { Source } from '../coingecko';
 import { roleIn, type Creation } from '../solana/creations';
 import type { Funding } from './funding';
-import type { HubProfile } from './hub';
+import { HUB_RULES, type HubProfile } from './hub';
 
 /**
  * How a wallet is tied to the deployer. Every tie is one transaction anyone can open:
@@ -46,6 +46,11 @@ export interface Cluster {
   /** Wallets the funder paid that were checked for launches, and how many more were left unchecked. */
   siblingsChecked: number;
   siblingsUnchecked: number;
+  /**
+   * Funders that paid so many wallets around the time they funded the trail that those wallets are strangers to
+   * each other (a payout service, an airdrop): their other recipients are not checked.
+   */
+  payoutFunders: { wallet: string; recipients: number; atLeast: boolean }[];
   /** True when launch-together ties were left out because the deployer signs launches for many wallets. */
   coLaunchersSkipped: boolean;
   summary: string;
@@ -68,8 +73,8 @@ export interface Payment {
 export interface ClusterDeps {
   funding: (wallet: string) => Promise<{ funding: Funding | null; sources: Source[] }>;
   hub: (wallet: string) => Promise<HubProfile>;
-  /** SOL the wallet sent between two times, seconds. */
-  paid: (wallet: string, from: number, to: number) => Promise<{ payments: Payment[]; sources: Source[] }>;
+  /** SOL the wallet sent between two times, seconds (one page; `more` when the source had further pages). */
+  paid: (wallet: string, from: number, to: number) => Promise<{ payments: Payment[]; more?: boolean; sources: Source[] }>;
   /**
    * Tokens the wallet created, read from a bounded slice of its history, and how many different wallets it
    * launched with (signers of its launches, creators of launches it signed).
@@ -133,6 +138,9 @@ export function summariseCluster(c: Omit<Cluster, 'summary'>): string {
   } else if (c.siblingsChecked === 1) out.push('The one other wallet the same funder paid around then did not launch tokens.');
   else if (c.siblingsChecked) out.push(`None of the ${c.siblingsChecked} other wallets the same funder paid around then launched tokens.`);
 
+  for (const p of c.payoutFunders)
+    out.push(`${short(p.wallet)} paid SOL to ${p.recipients}${p.atLeast ? ' or more' : ''} wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked.`);
+
   const together = c.links.filter((l) => l.relation === 'launched-together');
   if (together.length) out.push(`It launched tokens in the same transactions as ${plural(together.length, 'other wallet')}.`);
   const services = c.stops.filter((s) => s.kind === 'launch-service');
@@ -184,9 +192,15 @@ export async function clusterOf(
 
   // Other wallets the funders paid around the time they funded the trail.
   const candidates = new Map<string, { via: string; p: Payment; distance: number }>();
+  const payoutFunders: Cluster['payoutFunders'] = [];
   for (const fu of funders) {
     const r = await deps.paid(fu.from, fu.at - FUNDING_SIBLING_WINDOW, Math.min(fu.at + FUNDING_SIBLING_WINDOW, now - 60));
     sources.push(...r.sources);
+    const recipients = new Set(r.payments.map((p) => p.to)).size;
+    if (recipients >= HUB_RULES.payoutRecipients) {
+      payoutFunders.push({ wallet: fu.from, recipients, atLeast: !!r.more });
+      continue;
+    }
     for (const p of r.payments) {
       if (known.has(p.to) || p.sol <= 0) continue;
       const distance = Math.abs(p.at - fu.at);
@@ -237,6 +251,6 @@ export async function clusterOf(
     });
   });
 
-  const base = { root, links, stops, siblingsChecked: checked.length, siblingsUnchecked: ordered.length - checked.length, coLaunchersSkipped, sources };
+  const base = { root, links, stops, siblingsChecked: checked.length, siblingsUnchecked: ordered.length - checked.length, payoutFunders, coLaunchersSkipped, sources };
   return { ...base, summary: summariseCluster(base) };
 }

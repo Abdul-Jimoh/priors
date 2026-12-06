@@ -1,6 +1,6 @@
 {
  "wallet": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
- "recordedAt": 1796590732,
+ "recordedAt": 1796591022,
  "likelyService": false,
  "creations": [
   {
@@ -7000,6 +7000,7 @@
      "sol": 0.09211
     }
    ],
+   "more": true,
    "sources": [
     {
      "provider": "coingecko",
@@ -7009,120 +7010,20 @@
     }
    ]
   },
-  "launches:EMPfmSZcB2BCyUifTiKK8SbELtZ4pqGFR3kzs7GzfRgf": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:CTT5E2Z9uZXgDTS9KMxkwsZtK4tqScpPu5C7d1a2fogp": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:nqeVX3YwU9uq9nY9L5Ke838nXdm1gBMEbooihasgqQ5": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:G4gnWhBbrFd9P7dUXSuJnmFG7PRA8kXDDQ5L8hBS43qA": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:PgQkaMrhBYMkV3cKzkWxYzRgkbnWx1KcGpqoyDjhLNU": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:AH7qZwrCGyrUNrFZ7EZUrsYDkbPC8xYJfXXtYTVLYMY8": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:HyRcXN79xn1Tt3j9UDJJaxS4P9XVCawrH9Am4w3yLkWV": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:DyTVkm3VA6CnxAn4SWAc1UoAzRtjcRP3nnGRWrvvjRkr": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:BsVEexYwyndN9ZMMSVaztY9z1uAY5XzKty6jEtwD6qiZ": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:A7fqVZHRPMjmm9RBUskS6WXkBzPkdsV3x8pvazrAKU5g": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:4cSbthMQ9zDXpJJ68AM9LNhrrMVyTxQCikwyb8hk18jU": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:EYvmvT9fx7fX8X48vjZ49PZBAsEFNgJmPkReSHrz58jt": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:EGxfKG9X9Et4xmq9uUpXJQEkpSstAtTgyYWA8DBhBGr5": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:DuRaLdzh7mxVQNpMrVC4pD7x7mLiCLsmjQKyS1HBz8Jd": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:3ExmgeWE8ryLipbTgSc3vQyJBApUAVyj9BokPPDWuQDt": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:3nswx779quAW6TDiUbCu2TesJWKkrCrSrCLKRBHRUGpW": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:4sA3hLW18DdFWMMJiSeJxVRqRAdq2WV8XtFoTxrHie6w": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:4z6gYmGKueNF3kjHtnoFT3DwZSWyLXdoemU5pUVzaraF": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:AfTkNjBo2rE4Nxv4GYzvdVMg1vxUdFBrPXv7JXGHSWkm": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:HFeaSrxorKmpA9NVxroyVJh9BibFWpVhraXg3fKdBUt": {
-   "created": 0,
-   "complete": true,
-   "partners": 0
-  },
-  "launches:BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv": {
-   "created": 219,
-   "complete": false,
-   "partners": 430
-  },
-  "launches:EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8": {
-   "created": 99,
-   "complete": false,
-   "partners": 1
-  },
   "launches:Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM": {
    "created": 0,
    "complete": false,
    "partners": 0
+  },
+  "launches:BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv": {
+   "created": 215,
+   "complete": false,
+   "partners": 400
+  },
+  "launches:EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8": {
+   "created": 83,
+   "complete": false,
+   "partners": 1
   }
  },
  "result": {
@@ -7148,7 +7049,7 @@
      "tx": "E4upHc6MHthQTjHpDSnzdmE4oF1mQqvr2rdCkCNGt7rLF3yuaBtJMvzTt8Pn4KRNEN8yhmnZBp8xZ5btfFBc7Fn",
      "at": 1790816666
     },
-    "launches": 99,
+    "launches": 83,
     "launchesComplete": false
    }
   ],
@@ -7156,15 +7057,22 @@
    {
     "wallet": "BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv",
     "kind": "launch-service",
-    "reason": "It launched tokens together with 430 or more different wallets, as a launch service or platform does.",
+    "reason": "It launched tokens together with 400 or more different wallets, as a launch service or platform does.",
     "evidence": {
      "tx": "hzuC2w9y8UuoGm53MJSAFYVE5e5CEKc4pZVd67jRtsqVDtgGD7kRyFy2daR9AN8KaN2m8SMZHBQBxx4p2GoFEY2",
      "at": 1794538322
     }
    }
   ],
-  "siblingsChecked": 20,
-  "siblingsUnchecked": 230,
+  "siblingsChecked": 0,
+  "siblingsUnchecked": 0,
+  "payoutFunders": [
+   {
+    "wallet": "Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM",
+    "recipients": 250,
+    "atLeast": true
+   }
+  ],
   "coLaunchersSkipped": false,
   "sources": [
    {
@@ -7180,6 +7088,6 @@
     "cached": true
    }
   ],
-  "summary": "Its first SOL (9.80 SOL) came from Dv34…QvKM. None of the 20 other wallets the same funder paid around then launched tokens. It launched tokens in the same transactions as 1 other wallet. It also launched with 1 wallet that launches with many others, like a launch service; that is not treated as linked."
+  "summary": "Its first SOL (9.80 SOL) came from Dv34…QvKM. Dv34…QvKM paid SOL to 250 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked. It launched tokens in the same transactions as 1 other wallet. It also launched with 1 wallet that launches with many others, like a launch service; that is not treated as linked."
  }
 }

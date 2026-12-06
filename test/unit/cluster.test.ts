@@ -39,12 +39,16 @@ describe('clusters of real deployers', () => {
     expect(c.summary).toMatch(/The trail stops there\. It launched tokens in the same transactions as 1 other wallet\.$/);
   });
 
-  it('follows a real funder, checks the other wallets it paid, and does not link a launch platform', async () => {
+  it('follows a real funder, does not tie together the hundreds of wallets it paid, and does not link a launch platform', async () => {
     const j = load('platform-');
     const c = await clusterOf(replay(j), j.wallet, j);
     expect(c).toEqual(j.result);
     expect(c.links[0]).toMatchObject({ relation: 'funded-this-wallet', wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM' });
-    expect(c.siblingsChecked).toBe(20);
+    // Dv34… paid 250+ wallets in the two weeks around funding this one: a payout pattern, so none are checked.
+    expect(c.payoutFunders).toEqual([{ wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM', recipients: expect.any(Number), atLeast: true }]);
+    expect(c.payoutFunders[0].recipients).toBeGreaterThanOrEqual(100);
+    expect(c.siblingsChecked).toBe(0);
+    expect(c.links.some((l) => l.relation === 'funded-by-same-wallet')).toBe(false);
     const platform = c.stops.find((s) => s.kind === 'launch-service')!;
     expect(platform.wallet).toBe('BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv');
     expect(c.links.some((l) => l.wallet === platform.wallet)).toBe(false);
@@ -128,6 +132,27 @@ describe('money trails', () => {
     expect(c.siblingsChecked).toBe(20);
     expect(c.siblingsUnchecked).toBe(10);
     expect(c.summary).toMatch(/also sent SOL to 2 other wallets that launched 5 tokens between them/);
+  });
+});
+
+describe('payout funders', () => {
+  it("a funder that paid 100 or more wallets around then stays a link, but the wallets it paid are not checked", async () => {
+    const paid = Array.from({ length: 100 }, (_, i) => W(100 + i));
+    const w: World = { fundedBy: { [ROOT]: W(1) }, sigs: {}, hubs: new Set(), paid: { [W(1)]: paid }, launched: { [W(100)]: 5 }, partners: {} };
+    const d = worldDeps(w);
+    const c = await clusterOf(d, ROOT, { creations: [], alongside: [] });
+    expect(c.links.map((l) => l.wallet)).toEqual([W(1)]);
+    expect(c.payoutFunders).toEqual([{ wallet: W(1), recipients: 100, atLeast: false }]);
+    expect(d.launchReads).toEqual([W(1)]);
+    expect(c.summary).toMatch(/paid SOL to 100 wallets in the two weeks around then, like a payout service/);
+  });
+
+  it('99 wallets is still a group worth checking', async () => {
+    const paid = Array.from({ length: 99 }, (_, i) => W(100 + i));
+    const w: World = { fundedBy: { [ROOT]: W(1) }, sigs: {}, hubs: new Set(), paid: { [W(1)]: paid }, launched: { [W(100)]: 5 }, partners: {} };
+    const c = await clusterOf(worldDeps(w), ROOT, { creations: [], alongside: [] });
+    expect(c.payoutFunders).toEqual([]);
+    expect(c.links.map((l) => l.wallet)).toContain(W(100));
   });
 });
 
