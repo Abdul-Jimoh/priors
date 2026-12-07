@@ -21,6 +21,8 @@ export interface RecordOptions {
    */
   maxJudged?: number;
   concurrency?: number;
+  /** Called as market histories arrive: `of` is how many will be read in all. */
+  onProgress?: (p: { judged: number; of: number }) => void;
 }
 
 export type Role = 'created' | 'signed-for-another-wallet';
@@ -160,12 +162,16 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     const h: MarketHistory = { mint: c.mint, tracked: true, pools: [], sources: [], fetchedAt: now };
     fateOf.set(c, classifyFate(h, c.blockTime!, now));
   }
+  const of = toJudge.filter(({ c }) => listed.has(c.mint)).length;
+  let done = 0;
+  opts.onProgress?.({ judged: 0, of });
   const judged = await mapLimit(toJudge, concurrency, async ({ c }) => {
     if (!listed.has(c.mint)) {
       const h: MarketHistory = { mint: c.mint, tracked: false, pools: [], sources: [], fetchedAt: now };
       return classifyFate(h, c.blockTime ?? now, now);
     }
     const h = await deps.market(c.mint, c.blockTime);
+    opts.onProgress?.({ judged: ++done, of });
     allSources.push(...h.sources);
     const firstPool = Math.min(...h.pools.map((p) => p.createdAt ?? Infinity));
     return classifyFate(h, c.blockTime ?? (Number.isFinite(firstPool) ? firstPool : now), now);
