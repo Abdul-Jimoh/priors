@@ -39,6 +39,8 @@ export interface FateFacts {
   dropFromPeak: number | null;
   /** End of the first candle whose close was at or below RULES.collapseFraction of its running peak. */
   fellBelowFractionAt: number | null;
+  /** End of the first later candle that closed above the peak it had fallen from: the fall did not last. */
+  recoveredAt: number | null;
   lastTradeAt: number | null;
   lifetimeVolumeUsd: number;
   /** True when hourly data reaches the token's first hour, so lifetime volume is complete. */
@@ -103,10 +105,13 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
   const series = [...minute.map((c) => ({ c, len: 60 })), ...hour.filter((c) => c.t >= minuteEnd).map((c) => ({ c, len: HOUR }))];
   let running = 0;
   let fellAt: number | null = null;
+  let recoveredAt: number | null = null;
   for (const { c, len } of series) {
-    running = Math.max(running, c.high);
-    if (running > 0 && c.close <= running * RULES.collapseFraction) {
-      fellAt = c.t + len;
+    if (fellAt === null) {
+      running = Math.max(running, c.high);
+      if (running > 0 && c.close <= running * RULES.collapseFraction) fellAt = c.t + len;
+    } else if (c.close > running) {
+      recoveredAt = c.t + len;
       break;
     }
   }
@@ -143,6 +148,7 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
     currentPriceUsd: latest?.close ?? null,
     dropFromPeak: peak && latest && peak.high > 0 ? Math.min(1, Math.max(0, 1 - latest.close / peak.high)) : null,
     fellBelowFractionAt: fellAt,
+    recoveredAt,
     lastTradeAt,
     lifetimeVolumeUsd,
     volumeComplete,
@@ -182,8 +188,9 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
       facts: f,
     };
 
-  if (f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds) {
-    const took = fmtDuration(Math.max(60, f.fellBelowFractionAt - createdAt));
+  const fellEarly = f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds;
+  if (fellEarly && f.recoveredAt === null) {
+    const took = fmtDuration(Math.max(60, f.fellBelowFractionAt! - createdAt));
     return {
       fate: 'collapsed-within-a-day',
       headline: `Price fell ${drop}% within ${took}`,
@@ -206,12 +213,17 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     : f.firstDataAt !== null
       ? ` CoinGecko's data for it starts ${fmtDuration(f.firstDataAt - createdAt)} after launch, so its first day can't be checked.`
       : " CoinGecko doesn't say when its markets opened, so its first day can't be checked.";
+  // A token that fell hard early and then climbed past its old high is not called collapsed, but the fall is still told.
+  const recovered =
+    fellEarly && f.recoveredAt !== null
+      ? ` It fell ${drop}% within ${fmtDuration(Math.max(60, f.fellBelowFractionAt! - createdAt))} of launch, then traded above its earlier high ${fmtDuration(f.recoveredAt - createdAt)} after launch.`
+      : '';
 
   if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction)
     return {
       fate: 'still-trading',
       headline: 'Still trading',
-      because: `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours, ${pct(f.dropFromPeak ?? 0)} below its peak.${gap}`,
+      because: `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours, ${pct(f.dropFromPeak ?? 0)} below its peak.${recovered}${gap}`,
       facts: f,
     };
 
@@ -221,7 +233,9 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     because:
       (f.dropFromPeak !== null && f.dropFromPeak >= 1 - RULES.collapseFraction
         ? `${pct(f.dropFromPeak)} below its peak; ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours.`
-        : `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours${f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : ''}.`) + gap,
+        : `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours${f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : ''}.`) +
+      recovered +
+      gap,
     facts: f,
   };
 }

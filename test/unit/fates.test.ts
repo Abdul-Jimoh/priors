@@ -25,6 +25,8 @@ describe('fates of real tokens (CoinGecko data recorded 2026-12-05 by scripts/re
     ['gt-usdc-GThUuvC3', 'still-trading'],
     // Recorded with page-2 pool lookup: its own launch-curve pool was not on CoinGecko's first page.
     ['curvepage2-9Pq7aLAb', 'still-trading'],
+    // GOAT (recorded 2026-12-07): fell 90% in its first 2 hours, was back above that high an hour later, and went far higher.
+    ['recovered-CzLSujWB', 'faded', /It fell 90% within 2 hours of launch, then traded above its earlier high 3 hours after launch/],
   ];
   for (const [prefix, fate, text] of cases) {
     it(`${prefix} -> ${fate}`, () => {
@@ -157,6 +159,21 @@ describe('when a fall happened', () => {
     expect(classifyFate(h([c(T - 40, 1, 1), c(start, 1, 0.05)], []), T, T + 3 * 86_400).headline).toBe('Price fell 90% within 59 minutes');
   });
 
+  it('a token that fell 90% early but later closed above the high it fell from is not called collapsed, and the fall is still told', () => {
+    const fell = T - 40 + 60 * 60; // closes at 5% of its first high an hour in
+    const back = T - 40 + 5 * 86_400; // closes at twice that high five days later
+    const r = classifyFate(h([c(T - 40, 1, 1), c(fell, 1, 0.05)], [c(back, 2.5, 2), c(back + 3600, 2, 2)]), T, T + 7 * 86_400);
+    expect(r.facts.fellBelowFractionAt).toBe(fell + 60);
+    expect(r.facts.recoveredAt).toBe(back + 3600);
+    expect(r.fate).not.toBe('collapsed-within-a-day');
+    expect(r.because).toMatch(/It fell 90% within 1 hour of launch, then traded above its earlier high 5 days after launch\./);
+
+    // Climbing back to just under the old high is not a recovery.
+    const near = classifyFate(h([c(T - 40, 1, 1), c(fell, 1, 0.05)], [c(back, 1, 0.99)]), T, T + 7 * 86_400);
+    expect(near.facts.recoveredAt).toBeNull();
+    expect(near.fate).toBe('collapsed-within-a-day');
+  });
+
   it('an hour candle that ends after the first 24 hours is not counted as a fall within a day', () => {
     const hourStart = T - 40 + 24 * 3600 - 1800; // starts inside the first day, ends after it
     const r = classifyFate(h([], [c(T - 40, 1, 1), c(hourStart, 1, 0.05)]), T, T + 3 * 86_400);
@@ -202,7 +219,8 @@ describe('fate rules hold for any market history', () => {
         const pulled = !!f.largestRemover && f.liquidityRemovedUsd >= RULES.pulledMinUsd && f.reserveUsd < f.liquidityRemovedUsd * RULES.pulledRemainingFraction;
         expect(r.fate === 'liquidity-pulled').toBe(pulled);
         if (pulled) return;
-        const collapsed = f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds;
+        const collapsed = f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds && f.recoveredAt === null;
+        if (f.recoveredAt !== null) expect(f.recoveredAt).toBeGreaterThan(f.fellBelowFractionAt!);
         expect(r.fate === 'collapsed-within-a-day').toBe(collapsed);
         if (collapsed) return;
         const never = !f.graduated && f.volumeComplete && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd;
