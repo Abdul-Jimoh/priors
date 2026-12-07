@@ -46,8 +46,8 @@ export const OLDEST_TXS = 50;
 
 const SYSTEM = '11111111111111111111111111111111';
 
-/** SOL moved into `wallet` by a system transfer or account creation, top-level or inner. */
-export function solInto(tx: ParsedTx, wallet: string): { from: string; sol: number } | null {
+/** The first SOL of at least `minSol` moved into `wallet` by a system transfer or account creation, top-level or inner. */
+export function solInto(tx: ParsedTx, wallet: string, minSol = Number.MIN_VALUE): { from: string; sol: number } | null {
   if (tx.meta?.err) return null;
   const ixs: ParsedIx[] = [...tx.transaction.message.instructions, ...(tx.meta?.innerInstructions ?? []).flatMap((x) => x.instructions)];
   for (const ix of ixs) {
@@ -55,7 +55,8 @@ export function solInto(tx: ParsedTx, wallet: string): { from: string; sol: numb
     const { type, info } = ix.parsed as { type?: string; info: Record<string, unknown> };
     const to = type === 'transfer' || type === 'transferWithSeed' ? info.destination : type === 'createAccount' || type === 'createAccountWithSeed' ? info.newAccount : null;
     const from = info.source;
-    if (to === wallet && typeof from === 'string' && from !== wallet && Number(info.lamports) > 0) return { from, sol: Number(info.lamports) / 1e9 };
+    const sol = Number(info.lamports) / 1e9;
+    if (to === wallet && typeof from === 'string' && from !== wallet && sol >= minSol) return { from, sol };
   }
   return null;
 }
@@ -71,8 +72,8 @@ export async function firstFunding(deps: FundingDeps, wallet: string): Promise<{
 
   let chain: Funding | null = null;
   for (const t of txs) {
-    const s = solInto(t, wallet);
-    if (s && s.sol >= MIN_FUNDING_SOL && t.blockTime != null) {
+    const s = solInto(t, wallet, MIN_FUNDING_SOL);
+    if (s && t.blockTime != null) {
       chain = { wallet, from: s.from, sol: s.sol, tx: t.transaction.signatures[0], at: t.blockTime, foundBy: ['chain'] };
       break;
     }

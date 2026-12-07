@@ -99,6 +99,14 @@ describe('the earlier of the two sources wins', () => {
     expect(MIN_FUNDING_SOL).toBe(0.01);
   });
 
+  it('dust and real funding in one transaction: the real funding counts', async () => {
+    const base = 1_760_000_000;
+    const both = tx('mixed', base, 'DustSender', 0.002);
+    both.transaction.message.instructions.push({ programId: '11111111111111111111111111111111', parsed: { type: 'transfer', info: { source: 'RealFunder', destination: W, lamports: 0.5e9 } } });
+    const d: FundingDeps = { oldestTxs: async () => [both], incomingSol: async () => ({ transfers: [], source: null }), now: () => base + 10 * 86_400 };
+    expect((await firstFunding(d, W)).funding).toMatchObject({ from: 'RealFunder', tx: 'mixed', sol: 0.5 });
+  });
+
   it('for any times', async () => {
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: 0, max: 5000 }), fc.integer({ min: 0, max: 5000 }), fc.boolean(), fc.boolean(), async (tc, tg, hasChain, hasCg) => {
