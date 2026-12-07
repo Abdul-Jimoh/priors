@@ -1,0 +1,2459 @@
+{
+ "measured": "2026-12-07",
+ "source": "scripts/research/stray-trades.ts",
+ "thresholdsUsd": [
+  0,
+  1,
+  10,
+  50,
+  100
+ ],
+ "note": "0 means any trade; the others mean a candle with at least that many USD traded",
+ "deployers": [
+  {
+   "token": "9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump",
+   "deployer": "HyYNVYmnFmi87NsQqWzLJhUTPBKQUfgfhdbBa554nMFF",
+   "checkedAt": 1796678633,
+   "judged": 60,
+   "summary": [
+    {
+     "atLeastUsd": 0,
+     "stopped": 57,
+     "medianSecondsToStop": 55189895
+    },
+    {
+     "atLeastUsd": 1,
+     "stopped": 56,
+     "medianSecondsToStop": 21139982
+    },
+    {
+     "atLeastUsd": 10,
+     "stopped": 56,
+     "medianSecondsToStop": 66602
+    },
+    {
+     "atLeastUsd": 50,
+     "stopped": 57,
+     "medianSecondsToStop": 60143
+    },
+    {
+     "atLeastUsd": 100,
+     "stopped": 57,
+     "medianSecondsToStop": 60112
+    }
+   ],
+   "launches": [
+    {
+     "mint": "BxqxU463pba6BKCaKkP2zXtdmMvtTmN6nTyHEXW5fart",
+     "launchedAt": 1792789186,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 3621614,
+      "1": 3387614,
+      "10": 3387614,
+      "50": 176414,
+      "100": 108014
+     },
+     "lastTradedCandleUsd": 0.017434597214296944
+    },
+    {
+     "mint": "6NLUC3veg7NGuQBNewE1UM7G6ir2mymJM4PvwdkGpump",
+     "launchedAt": 1792200157,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 4477043,
+      "1": 4477043,
+      "10": 4477043,
+      "50": 4477043,
+      "100": 4477043
+     },
+     "lastTradedCandleUsd": 127.88708321248902
+    },
+    {
+     "mint": "9LtkZRp3q3JhgqBi7Wp5yn1GH1ytFdEWb57GL67wpump",
+     "launchedAt": 1777986315,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 16959285,
+      "1": 16959285,
+      "10": 16959285,
+      "50": 57405,
+      "100": 29985
+     },
+     "lastTradedCandleUsd": 15.306742635223475
+    },
+    {
+     "mint": "JEFEs45DdhAauqJcGniBzPuayL48VBJrGnMkmxUspump",
+     "launchedAt": 1775432878,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 21139922,
+      "1": 21139922,
+      "10": 21139922,
+      "50": 21139922,
+      "100": 19361522
+     },
+     "lastTradedCandleUsd": 51.139454271593216
+    },
+    {
+     "mint": "EQvWs9No4Xdp4VpK2Uy7gp8tFAJGbLBXHd19xdnLpump",
+     "launchedAt": 1774878437,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 21388363,
+      "1": 21388363,
+      "10": 19656763,
+      "50": 19656763,
+      "100": 17964763
+     },
+     "lastTradedCandleUsd": 1.586994147576202
+    },
+    {
+     "mint": "BLZyLTPFrzkzLXTnT14XG9HkCWyNCMLE6ni8czwvpump",
+     "launchedAt": 1773948283,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 20414117,
+      "1": 52757,
+      "10": 42677,
+      "50": 14477,
+      "100": 14297
+     },
+     "lastTradedCandleUsd": 0.280235957036515
+    },
+    {
+     "mint": "BbVUG6K7HP45BoLzFU8dHCqNK2yhgYcrBdZyye43pump",
+     "launchedAt": 1773257142,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 23330058,
+      "1": 23330058,
+      "10": 23330058,
+      "50": 45798,
+      "100": 21858
+     },
+     "lastTradedCandleUsd": 16.933442151571295
+    },
+    {
+     "mint": "8iHtTuWFQ5r97Hg2HL164U4Q4C2BCxrMzSs5vXfopump",
+     "launchedAt": 1772698228,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 23478572,
+      "1": 23478572,
+      "10": 23478572,
+      "50": 59912,
+      "100": 59852
+     },
+     "lastTradedCandleUsd": 20.43945469807622
+    },
+    {
+     "mint": "94RJKTM7awbgRu6m9NgZeb5YEuPQYKQ1LKKxZYEgpump",
+     "launchedAt": 1771890636,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 24581364,
+      "1": 59844,
+      "10": 59424,
+      "50": 59244,
+      "100": 59244
+     },
+     "lastTradedCandleUsd": 0.10278744482203156
+    },
+    {
+     "mint": "5osw1YmXMsEWWjuK2ZGcP84aJRzNiweARuybX3GKpump",
+     "launchedAt": 1771888288,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 21818912,
+      "1": 21818912,
+      "10": 57932,
+      "50": 57932,
+      "100": 57932
+     },
+     "lastTradedCandleUsd": 4.954909390202199
+    },
+    {
+     "mint": "4oERTdtSCns3Zrxv2HJ8fw6Y6rticaRcu8GVGTgXpump",
+     "launchedAt": 1771579242,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 24979158,
+      "1": 24979158,
+      "10": 24979158,
+      "50": 24669558,
+      "100": 23297958
+     },
+     "lastTradedCandleUsd": 19.60283821941433
+    },
+    {
+     "mint": "vBGQWwdjxWsxqFGaTCSdnS4rYoM3GcNopViY6vtpump",
+     "launchedAt": 1759729096,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 35274104,
+      "1": 32746904,
+      "10": 7078904,
+      "50": 7078904,
+      "100": 7078904
+     },
+     "lastTradedCandleUsd": 0.9493859492742507
+    },
+    {
+     "mint": "BGqnLAfZQ2HzNk79SXHmZT9JJCuGeT4tFnhF1Srspump",
+     "launchedAt": 1759471442,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 33364558,
+      "1": 56518,
+      "10": 56518,
+      "50": 44938,
+      "100": 44938
+     },
+     "lastTradedCandleUsd": 0.4724163978037362
+    },
+    {
+     "mint": "24iq57a3YEw7co8JTQ53Ay5oSKQ4NGUW297ZCWBfpump",
+     "launchedAt": 1759457083,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 23457317,
+      "1": 23457317,
+      "10": 46037,
+      "50": 39977,
+      "100": 39977
+     },
+     "lastTradedCandleUsd": 2.113354689964077
+    },
+    {
+     "mint": "BkVhSD77bUoYN2arYYCnzaBPkxFVbg4KsQYmHjKgpump",
+     "launchedAt": 1758759690,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 37885110,
+      "1": 37885110,
+      "10": 37827510,
+      "50": 59430,
+      "100": 57390
+     },
+     "lastTradedCandleUsd": 8.91155082058901
+    },
+    {
+     "mint": "ARyMXvnjPEUZcdqCfr5Qb9tk6jZwh9YvNTQt2CAcpump",
+     "launchedAt": 1758264486,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 37231914,
+      "1": 115914,
+      "10": 115914,
+      "50": 59934,
+      "100": 59934
+     },
+     "lastTradedCandleUsd": 0.11511249397729424
+    },
+    {
+     "mint": "GuLvigFjAm1yyReTk6EeboHNnLj1tCi62pzWLorxbonk",
+     "launchedAt": 1758154921,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 916679,
+      "1": 495479,
+      "10": 135479,
+      "50": 81479,
+      "100": 81479
+     },
+     "lastTradedCandleUsd": 0.022521817704156514
+    },
+    {
+     "mint": "HTHoTkfT5uxRTNuWpgtE4amFnpLtEMWQeueBwhLhpump",
+     "launchedAt": 1736410583,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 54834217,
+      "1": 61177,
+      "10": 61117,
+      "50": 60817,
+      "100": 60817
+     },
+     "lastTradedCandleUsd": 0.012089630789986556
+    },
+    {
+     "mint": "4kXPjJhtvQ3TWRDgdRyjpLMd2kefYY71sgNXpyXopump",
+     "launchedAt": 1736410391,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 59190409,
+      "1": 59190409,
+      "10": 89209,
+      "50": 89209,
+      "100": 89209
+     },
+     "lastTradedCandleUsd": 5.962935521946234
+    },
+    {
+     "mint": "FtCrP9F48W1hYfuJMxxozPnDuXaf1Z3cYdx2qxWhpump",
+     "launchedAt": 1736409968,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 59882032,
+      "1": 59752,
+      "10": 58132,
+      "50": 58132,
+      "100": 49912
+     },
+     "lastTradedCandleUsd": 0.018082087284274642
+    },
+    {
+     "mint": "G2ZebU6Qh222gFoq6fKuMiMPNTqXgZdScYX95yJVpump",
+     "launchedAt": 1736409645,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 49769955,
+      "1": 49769955,
+      "10": 59295,
+      "50": 58455,
+      "100": 58455
+     },
+     "lastTradedCandleUsd": 1.6976388027878586
+    },
+    {
+     "mint": "4RVSgVeoDNwb1iM5f3HLs4Pc9au878kff1DCM4KPpump",
+     "launchedAt": 1736321257,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 54797543,
+      "1": 54797543,
+      "10": 54797543,
+      "50": 59843,
+      "100": 59843
+     },
+     "lastTradedCandleUsd": 10.163354799004995
+    },
+    {
+     "mint": "9FLoRqzWDPpDbxfuHKEesaSnmmRBUJPagsebrWRLpump",
+     "launchedAt": 1736320978,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 59240222,
+      "1": 59240222,
+      "10": 25403822,
+      "50": 25403822,
+      "100": 25400222
+     },
+     "lastTradedCandleUsd": 2.0184366189196763
+    },
+    {
+     "mint": "HF3KdQWW9agqhrew58yoFd11mRfvfSRcoBra4APApump",
+     "launchedAt": 1736320597,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 60043403,
+      "1": 60083,
+      "10": 60083,
+      "50": 60083,
+      "100": 60083
+     },
+     "lastTradedCandleUsd": 0.17132753055502226
+    },
+    {
+     "mint": "6vJGsmDGPrzTUKaHt6Nxb9D72pNczNZHGtJyCGkypump",
+     "launchedAt": 1736315053,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55379747,
+      "1": 54821747,
+      "10": 60107,
+      "50": 60107,
+      "100": 59867
+     },
+     "lastTradedCandleUsd": 0.281281405137018
+    },
+    {
+     "mint": "6aDYCw4KV4Go7aanuPLnafmNWw2R8sSdnXPoExuKpump",
+     "launchedAt": 1736313564,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 53869236,
+      "1": 59556,
+      "10": 59256,
+      "50": 59256,
+      "100": 59256
+     },
+     "lastTradedCandleUsd": 0.0003616377502070819
+    },
+    {
+     "mint": "UatG5jTwYHvHLuPNj3rfJdJnCjgaCJoqLzyERS5pump",
+     "launchedAt": 1736244987,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 58628613,
+      "1": 60033,
+      "10": 60033,
+      "50": 60033,
+      "100": 60033
+     },
+     "lastTradedCandleUsd": 0.00004189906059457553
+    },
+    {
+     "mint": "Gzp1mRSVbcEExfhfYn5nSeAcmy1p9QmVNszARV2bpump",
+     "launchedAt": 1736212975,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55233425,
+      "1": 55233425,
+      "10": 60065,
+      "50": 60065,
+      "100": 60065
+     },
+     "lastTradedCandleUsd": 2.764978493452179
+    },
+    {
+     "mint": "GvbVVRdbPjfVhHqaBcZmuSk6ErNo3QLGESrzKd23pump",
+     "launchedAt": 1736209051,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 60126149,
+      "1": 60115349,
+      "10": 55885349,
+      "50": 60269,
+      "100": 60269
+     },
+     "lastTradedCandleUsd": 0.5301814520842045
+    },
+    {
+     "mint": "HqegFm3i4tUMALYc4ifV1vpgi1umsYresi7M6U5zpump",
+     "launchedAt": 1736163406,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55182194,
+      "1": 2780594,
+      "10": 2780594,
+      "50": 2780594,
+      "100": 2416994
+     },
+     "lastTradedCandleUsd": 0.10952358836502564
+    },
+    {
+     "mint": "4JpDHAkDExxXq5xKYCaYeLL4ytcYtHJWg7Soh7Aupump",
+     "launchedAt": 1736161709,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 56451091,
+      "1": 56451091,
+      "10": 59131,
+      "50": 59071,
+      "100": 56851
+     },
+     "lastTradedCandleUsd": 3.2966303349438455
+    },
+    {
+     "mint": "6bjNoGdmr8HEc4NLWzqe3XpaqkQeQHfoBNmP7xi4pump",
+     "launchedAt": 1736161157,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55047643,
+      "1": 59683,
+      "10": 59683,
+      "50": 59683,
+      "100": 59443
+     },
+     "lastTradedCandleUsd": 0.0119308388461538
+    },
+    {
+     "mint": "287vVoS3KHfNJRsEbuJ76LNTHa1cYuriKyhgM5eppump",
+     "launchedAt": 1736159263,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 59265137,
+      "1": 59265137,
+      "10": 60197,
+      "50": 60077,
+      "100": 60077
+     },
+     "lastTradedCandleUsd": 1.2091329684432783
+    },
+    {
+     "mint": "4fDfioZS3beBt6x17jN1ojiPL5imBhiHiajCZtHJpump",
+     "launchedAt": 1736153548,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 60181652,
+      "1": 857252,
+      "10": 857252,
+      "50": 857252,
+      "100": 857252
+     },
+     "lastTradedCandleUsd": 0.01771120028204517
+    },
+    {
+     "mint": "ANrH25cfJmYPTboaK9o5iG7t2cD9cN8oABvsG5KWpump",
+     "launchedAt": 1736146136,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55300264,
+      "1": 55300264,
+      "10": 180364,
+      "50": 180364,
+      "100": 177064
+     },
+     "lastTradedCandleUsd": 1.7167822769197725
+    },
+    {
+     "mint": "2jyXPgtbgLfGYhpvP7xTccJ8tFFYcuoSKoHLUiMipump",
+     "launchedAt": 1736141765,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55160635,
+      "1": 59995,
+      "10": 59995,
+      "50": 59995,
+      "100": 59995
+     },
+     "lastTradedCandleUsd": 0.012039619307590538
+    },
+    {
+     "mint": "4xkr58dTU2nBXxzSdcW2qkyyexCigmXj5pi42Ap3pump",
+     "launchedAt": 1736126408,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55082392,
+      "1": 60052,
+      "10": 60052,
+      "50": 60052,
+      "100": 60052
+     },
+     "lastTradedCandleUsd": 0.012058929292929302
+    },
+    {
+     "mint": "8tiEUhY1FWEdsU4hCSfW99QvBCHKevL35hUxEPYYpump",
+     "launchedAt": 1736121656,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 60134344,
+      "1": 60134344,
+      "10": 60304,
+      "50": 60244,
+      "100": 60244
+     },
+     "lastTradedCandleUsd": 4.192234020033484
+    },
+    {
+     "mint": "CWX6t6pGJ1zsnuywnyd2ZMZJ7inB2sWuPdsteoT6pump",
+     "launchedAt": 1736079418,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 60540182,
+      "1": 60540182,
+      "10": 60518582,
+      "50": 60489782,
+      "100": 60489782
+     },
+     "lastTradedCandleUsd": 9.930248822733844
+    },
+    {
+     "mint": "Hx3i8VX8GaAFid83hAx3LY7LnswDUMgny7jEY47Qpump",
+     "launchedAt": 1736079027,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55666173,
+      "1": 55666173,
+      "10": 92013,
+      "50": 92013,
+      "100": 91953
+     },
+     "lastTradedCandleUsd": 1.1864263887015176
+    },
+    {
+     "mint": "3Tr9CJeBs5Snj4BX9YMFxQMbunvRtH9gYHYtuoJtpump",
+     "launchedAt": 1736070898,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55134302,
+      "1": 66542,
+      "10": 66542,
+      "50": 66542,
+      "100": 66542
+     },
+     "lastTradedCandleUsd": 0.012081880173831501
+    },
+    {
+     "mint": "28BxCgNT6L1zfdqYmsiSQGFUHrzLzGmNbNzji3yxpump",
+     "launchedAt": 1736063967,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 60242433,
+      "1": 59774433,
+      "10": 59774433,
+      "50": 59774433,
+      "100": 59774433
+     },
+     "lastTradedCandleUsd": 0.00010194760854091187
+    },
+    {
+     "mint": "CJwEnJ1YxK3nVqk8kUwkV3MUpKqfu3EXuM921UzSpump",
+     "launchedAt": 1736063677,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 58122323,
+      "1": 111923,
+      "10": 111923,
+      "50": 111923,
+      "100": 111923
+     },
+     "lastTradedCandleUsd": 0.0000026437520456857613
+    },
+    {
+     "mint": "5XBRJSMia4qfu1cPZW3S6sS9HTjDNUUZLgoq9DnTpump",
+     "launchedAt": 1736062733,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55146067,
+      "1": 112207,
+      "10": 111967,
+      "50": 111307,
+      "100": 111307
+     },
+     "lastTradedCandleUsd": 0.012048297303603326
+    },
+    {
+     "mint": "CA8XxbyhFQSkqwEzJRRSxxCYPQvXtXAvcZXVb47Epump",
+     "launchedAt": 1736052940,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55177460,
+      "1": 127220,
+      "10": 127220,
+      "50": 125660,
+      "100": 125660
+     },
+     "lastTradedCandleUsd": 0.012015873979577605
+    },
+    {
+     "mint": "EsxUTK5qykReJr8jiQQMzwHiJsjuy7MBCS7ZWA7Rpump",
+     "launchedAt": 1736044165,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55189835,
+      "1": 57695,
+      "10": 48755,
+      "50": 48755,
+      "100": 48755
+     },
+     "lastTradedCandleUsd": 0.01208900279676999
+    },
+    {
+     "mint": "A9DZMvwoBhdPkKqHRFREEwqXDSTcLw5BdUUEgcG5pump",
+     "launchedAt": 1736039909,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55183291,
+      "1": 134191,
+      "10": 134191,
+      "50": 134191,
+      "100": 134191
+     },
+     "lastTradedCandleUsd": 0.012012376332700603
+    },
+    {
+     "mint": "FWNTDVN1APcr4eCJaiyYbNAFnQhFLZRVPktrsVrvpump",
+     "launchedAt": 1736033555,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 59909245,
+      "1": 59909245,
+      "10": 57238045,
+      "50": 56845645,
+      "100": 61945
+     },
+     "lastTradedCandleUsd": 3.3676543615815504
+    },
+    {
+     "mint": "8BPGf3zHEp9xTq9eH5uqny4rPSFMb168RGZCqpiqpump",
+     "launchedAt": 1736033339,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55182661,
+      "1": 60001,
+      "10": 60001,
+      "50": 60001,
+      "100": 60001
+     },
+     "lastTradedCandleUsd": 0.011904281280088577
+    },
+    {
+     "mint": "7vpzpAEV4vjZBwBS9daCcXXYioV8iPtwMmVetvhvpump",
+     "launchedAt": 1736032822,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 55712378,
+      "1": 55078778,
+      "10": 54895178,
+      "50": 59798,
+      "100": 58598
+     },
+     "lastTradedCandleUsd": 0.2754522652955936
+    },
+    {
+     "mint": "5eYymAEAJtwxDtyq35MVHWdg1vHzMQBxCnFpG1f2pump",
+     "launchedAt": 1735979308,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 60024692,
+      "1": 60024692,
+      "10": 60572,
+      "50": 60392,
+      "100": 60392
+     },
+     "lastTradedCandleUsd": 2.8995274248938463
+    },
+    {
+     "mint": "7KfCFCDUULhY8GJHZ5qXKskPKq7NESQzm8U9xRjmpump",
+     "launchedAt": 1735968191,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 57292609,
+      "1": 64189,
+      "10": 64189,
+      "50": 63229,
+      "100": 51169
+     },
+     "lastTradedCandleUsd": 0.26789268903457275
+    },
+    {
+     "mint": "FesmNctnMNEggKyoLMQFiboxfoEb4pH1sPx7bgSdpump",
+     "launchedAt": 1735967491,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55270109,
+      "1": 61109,
+      "10": 61049,
+      "50": 61049,
+      "100": 60869
+     },
+     "lastTradedCandleUsd": 0.012108694863757548
+    },
+    {
+     "mint": "GtX2kXBELiViEAtfQBzN4NZvuYJeAZTLfBnyGH7Lpump",
+     "launchedAt": 1735953152,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 55288048,
+      "1": 54326848,
+      "10": null,
+      "50": null,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.012061144640338852
+    },
+    {
+     "mint": "3rh3h8HxgNDLQKPkvbGVMVKPnXYxp1MFf8gNmDyppump",
+     "launchedAt": 1735952767,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 55281233,
+      "1": null,
+      "10": null,
+      "50": null,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.012075714502683474
+    },
+    {
+     "mint": "6rwnA5vk1B7PQFkjw9g52hgBg3Ng6xG5HaFeQpJ4pump",
+     "launchedAt": 1735951685,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 59325115,
+      "1": 59325115,
+      "10": 59325115,
+      "50": 57835,
+      "100": 57835
+     },
+     "lastTradedCandleUsd": 39.67382509434749
+    },
+    {
+     "mint": "8x4Dm1ieCqSiGnFsU496h1WAui15sYtuY5qihRd8mzEm",
+     "launchedAt": 1735918570,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 58152230,
+      "1": 56280230,
+      "10": 59690,
+      "50": 59690,
+      "100": 59270
+     },
+     "lastTradedCandleUsd": 0.2626382265340896
+    },
+    {
+     "mint": "8Rncd6uRKK7y2gutrDqMj2u9BmNwwvau8qJZtfZ7594b",
+     "launchedAt": 1735916461,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55529939,
+      "1": 55529939,
+      "10": 59639,
+      "50": 59639,
+      "100": 59639
+     },
+     "lastTradedCandleUsd": 5.0372207687342225
+    },
+    {
+     "mint": "7qCnXnodmym6fESggyKBrgxRXJxD91teBngCqTRRdTJb",
+     "launchedAt": 1735915866,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55296534,
+      "1": 59874,
+      "10": 59874,
+      "50": 59814,
+      "100": 46794
+     },
+     "lastTradedCandleUsd": 0.01195733595658946
+    },
+    {
+     "mint": "3LApwheFgBhepXTs3VqJ9AXtvdzKpw1ewWL7DvcTpump",
+     "launchedAt": 1735895304,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 56969496,
+      "1": 56969496,
+      "10": 56969496,
+      "50": 60096,
+      "100": 59916
+     },
+     "lastTradedCandleUsd": 19.525105114573847
+    }
+   ]
+  },
+  {
+   "token": "9vxvQnC42JPYTqchj6YCucRQ1qE5LymRK41F6z2Jpump",
+   "deployer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "checkedAt": 1796678726,
+   "judged": 60,
+   "summary": [
+    {
+     "atLeastUsd": 0,
+     "stopped": 57,
+     "medianSecondsToStop": 537
+    },
+    {
+     "atLeastUsd": 1,
+     "stopped": 59,
+     "medianSecondsToStop": 112
+    },
+    {
+     "atLeastUsd": 10,
+     "stopped": 59,
+     "medianSecondsToStop": 94
+    },
+    {
+     "atLeastUsd": 50,
+     "stopped": 55,
+     "medianSecondsToStop": 91
+    },
+    {
+     "atLeastUsd": 100,
+     "stopped": 46,
+     "medianSecondsToStop": 70
+    }
+   ],
+   "launches": [
+    {
+     "mint": "C6S7x9kq1MzeZ4ddfFru3wRma5x4V6xSG2U8SoPBpump",
+     "launchedAt": 1796555114,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 46,
+      "1": 46,
+      "10": -14,
+      "50": -14,
+      "100": -14
+     },
+     "lastTradedCandleUsd": 1.1528143210027386
+    },
+    {
+     "mint": "E3bdsDc1eYS1uyRqsXbVt15rnYiCqkLx6VFAAKtgpump",
+     "launchedAt": 1796554901,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 559,
+      "1": 499,
+      "10": 439,
+      "50": -101,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.09730237850758702
+    },
+    {
+     "mint": "GksgUWxHGC9RA2sYFLNwJaCuJZh6Fm4C6UgcZRPHpump",
+     "launchedAt": 1796554703,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 7477,
+      "1": 7477,
+      "10": 757,
+      "50": 97,
+      "100": 37
+     },
+     "lastTradedCandleUsd": 2.4208019584820004
+    },
+    {
+     "mint": "26mgx7RfhUcKmx7phcFLjiu3XazETtbVtnJRW74Bpump",
+     "launchedAt": 1796553663,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 12657,
+      "1": 117,
+      "10": 117,
+      "50": 57,
+      "100": 57
+     },
+     "lastTradedCandleUsd": 0.011664447956199184
+    },
+    {
+     "mint": "9nrfsDqatXckkjW1FVpVHxm3aAf4bLnZENrti13zpump",
+     "launchedAt": 1796553376,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 12944,
+      "1": 44,
+      "10": 44,
+      "50": 44,
+      "100": 44
+     },
+     "lastTradedCandleUsd": 0.021501097587555917
+    },
+    {
+     "mint": "8LdEun5xBivKZtP1caX8YqoksnSpkWWyXWnvWpd4pump",
+     "launchedAt": 1796553290,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 6550,
+      "1": 70,
+      "10": 70,
+      "50": 70,
+      "100": 70
+     },
+     "lastTradedCandleUsd": 0.08234705014574123
+    },
+    {
+     "mint": "5QLPz3z4KzriM2tBHwX6EyjCCFaASMSQHGde6KR1pump",
+     "launchedAt": 1796553066,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 2214,
+      "1": 54,
+      "10": 54,
+      "50": 54,
+      "100": 54
+     },
+     "lastTradedCandleUsd": 0.027788875656565796
+    },
+    {
+     "mint": "CSKyc2w7rVPmhqJVwxRrVquw89mft6k9fvBwPHY9pump",
+     "launchedAt": 1796552684,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 76,
+      "1": 16,
+      "10": 16,
+      "50": 16,
+      "100": 16
+     },
+     "lastTradedCandleUsd": 0.5233312326449466
+    },
+    {
+     "mint": "DJQJ3ng7shEAqGsmTQUai5baxocryFFF1JL3CD6upump",
+     "launchedAt": 1796552429,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 13891,
+      "1": 91,
+      "10": 31,
+      "50": 31,
+      "100": -29
+     },
+     "lastTradedCandleUsd": 0.026879755021446666
+    },
+    {
+     "mint": "HpVR6tHgbDscHijC8QzSG9RQNcKNFdYpAk9a8sCVpump",
+     "launchedAt": 1796552271,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 54969,
+      "1": 429,
+      "10": 429,
+      "50": 69,
+      "100": 69
+     },
+     "lastTradedCandleUsd": 0.07506155382238033
+    },
+    {
+     "mint": "qSGHr39LcxoPbmNMH3Nfa7z2bkCR4aXFEWDjTcVpump",
+     "launchedAt": 1796552221,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -1,
+      "1": -1,
+      "10": null,
+      "50": null,
+      "100": null
+     },
+     "lastTradedCandleUsd": 7.069537900099
+    },
+    {
+     "mint": "J3ManHTEMXJbDD8jVmVG4Rj4ZucXdryMAxhDh3hapump",
+     "launchedAt": 1796552133,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 927,
+      "1": 87,
+      "10": 27,
+      "50": 27,
+      "100": 27
+     },
+     "lastTradedCandleUsd": 0.11833688803106147
+    },
+    {
+     "mint": "2trauJUAeM9hQ1fm73XFpZvKk6rgKCfrLxix5Xwcpump",
+     "launchedAt": 1796551877,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 163,
+      "1": 163,
+      "10": 163,
+      "50": 103,
+      "100": -17
+     },
+     "lastTradedCandleUsd": 20.482456118587592
+    },
+    {
+     "mint": "HquwTka8voBmho1jRgmP5YweTbfV14nWzHhHHqeqpump",
+     "launchedAt": 1796551683,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 957,
+      "1": 57,
+      "10": 57,
+      "50": 57,
+      "100": 57
+     },
+     "lastTradedCandleUsd": 0.16629606693340604
+    },
+    {
+     "mint": "HzdRMUBtajKaTDQuCN93ohTJNrrwZ6T1PAEFhCE2pump",
+     "launchedAt": 1796545594,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 1406,
+      "1": 446,
+      "10": 26,
+      "50": 26,
+      "100": -1594
+     },
+     "lastTradedCandleUsd": 0.10337116785971738
+    },
+    {
+     "mint": "hNj2vdBPCzwpusA6kiSEmvxcMJ8ewAsibp5joGMpump",
+     "launchedAt": 1796545290,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 930,
+      "1": 30,
+      "10": 30,
+      "50": 30,
+      "100": -30
+     },
+     "lastTradedCandleUsd": 0.15232350496797678
+    },
+    {
+     "mint": "B1jqVuWAiJ5jN9yWWxXTxx5w4tJqq76y4VSfWe1Kpump",
+     "launchedAt": 1796545178,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 6322,
+      "1": 22,
+      "10": 22,
+      "50": -38,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.21256793431111634
+    },
+    {
+     "mint": "6NuVzgyhyecW7A8B8uCHUjujwx2v7wfRa8hEE16Qpump",
+     "launchedAt": 1796545038,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": -18,
+      "1": -18,
+      "10": -18,
+      "50": -18,
+      "100": null
+     },
+     "lastTradedCandleUsd": 72.17089642775703
+    },
+    {
+     "mint": "4Ppy7seR3cmdK5nf7xzcqwYyJbTzhRURTXhXX99Fpump",
+     "launchedAt": 1796544929,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 37711,
+      "1": 91,
+      "10": 31,
+      "50": 31,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.5788218138253405
+    },
+    {
+     "mint": "HrKzG7aQ9fe71aAUPie6L5rSd3eNFXh8abCToUivpump",
+     "launchedAt": 1796544721,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 179,
+      "1": 119,
+      "10": 119,
+      "50": 59,
+      "100": 59
+     },
+     "lastTradedCandleUsd": 0.2135400561044461
+    },
+    {
+     "mint": "FNnDdvX5wqYWLqZcfXj43RY9XZDjFSt3aP8Whq9Apump",
+     "launchedAt": 1796541459,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 2301,
+      "1": 2301,
+      "10": 2301,
+      "50": -1059,
+      "100": null
+     },
+     "lastTradedCandleUsd": 29.182733483680977
+    },
+    {
+     "mint": "4fdUzHpArzFHc4JFRairT38mPmAxH9bQtSG35rmmpump",
+     "launchedAt": 1796541072,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 5448,
+      "1": 1188,
+      "10": 1188,
+      "50": 1188,
+      "100": 1188
+     },
+     "lastTradedCandleUsd": 0.20205688828250148
+    },
+    {
+     "mint": "7LPLRV6bmkTLo3VSQKnSouB2PJQH9gnMhRiuVjuxpump",
+     "launchedAt": 1796540415,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 45,
+      "1": 45,
+      "10": -15,
+      "50": null,
+      "100": null
+     },
+     "lastTradedCandleUsd": 1.2861955102778155
+    },
+    {
+     "mint": "EfF5RSBSVK5zarAjPhBZw2UC1e9rRdSDiJz2Ec7Npump",
+     "launchedAt": 1796540202,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 18,
+      "1": 18,
+      "10": -42,
+      "50": -3402,
+      "100": null
+     },
+     "lastTradedCandleUsd": 1.9090652706560975
+    },
+    {
+     "mint": "6qVxBSdABbTW13yFWyVCohSRJ3qB43iRXQZh9HAhpump",
+     "launchedAt": 1796539937,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -17,
+      "1": -17,
+      "10": -17,
+      "50": -17,
+      "100": -17
+     },
+     "lastTradedCandleUsd": 179.18986353109773
+    },
+    {
+     "mint": "Hze5nEFhpXVehfz55HW6xabqy9fQvKu2dvR4bfp5pump",
+     "launchedAt": 1796539301,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 19,
+      "1": 19,
+      "10": -41,
+      "50": -41,
+      "100": -41
+     },
+     "lastTradedCandleUsd": 7.042958161425756
+    },
+    {
+     "mint": "2CBbh3CPLNwEewbBpQksrC5nYaXyQhuvKK5UEdwUpump",
+     "launchedAt": 1796539143,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 477,
+      "1": -3,
+      "10": -3,
+      "50": -3,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.024685877742984683
+    },
+    {
+     "mint": "5Qntj7eBc535DNJ3eVFgBipoXw29xPMakfXfLxNApump",
+     "launchedAt": 1796538964,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 116,
+      "1": 116,
+      "10": 116,
+      "50": 56,
+      "100": 56
+     },
+     "lastTradedCandleUsd": 38.635179102218345
+    },
+    {
+     "mint": "FRpBVa7YZdBEfVBREKTKx5mHNbqpiMDLxjk5MAzKpump",
+     "launchedAt": 1796538836,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 364,
+      "1": 364,
+      "10": 244,
+      "50": 64,
+      "100": 4
+     },
+     "lastTradedCandleUsd": 5.834694048039424
+    },
+    {
+     "mint": "Dr8zWF66mNd8f3HbVsj1ywpYoy9QEJfcULHcg5Mupump",
+     "launchedAt": 1796538747,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 13113,
+      "1": 33,
+      "10": 33,
+      "50": 33,
+      "100": 33
+     },
+     "lastTradedCandleUsd": 0.17029061930482128
+    },
+    {
+     "mint": "ARkv2wNqcUzKVQjn1oD1qtsC4hXV3Jd8D3UZ6Dacpump",
+     "launchedAt": 1796537528,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 52,
+      "1": 52,
+      "10": 52,
+      "50": 52,
+      "100": -8
+     },
+     "lastTradedCandleUsd": 93.87100704096711
+    },
+    {
+     "mint": "Fb1hZybaR5mndQPD8QnCXN6rAHLPFbyQj5Y711Azpump",
+     "launchedAt": 1796537021,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 199,
+      "1": 199,
+      "10": 199,
+      "50": 199,
+      "100": 19
+     },
+     "lastTradedCandleUsd": 96.07483869807254
+    },
+    {
+     "mint": "6eknzhyFt88EJywWz1jNHyT3aiNcDm9qqtJFbWZ9pump",
+     "launchedAt": 1796536768,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 32,
+      "1": 32,
+      "10": -28,
+      "50": -28,
+      "100": -28
+     },
+     "lastTradedCandleUsd": 7.504312246914133
+    },
+    {
+     "mint": "FYd7QShEFYBCvDACFFKeo65KJMuvD2Tyais5bNnApump",
+     "launchedAt": 1796536631,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 49,
+      "1": 49,
+      "10": 49,
+      "50": 49,
+      "100": 49
+     },
+     "lastTradedCandleUsd": 151.56585972566776
+    },
+    {
+     "mint": "G8D4t8DdeAaGrfHusFrgEBGgKmAXRZZT2nTLiCiipump",
+     "launchedAt": 1796536273,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 101327,
+      "1": 101327,
+      "10": -13,
+      "50": -13,
+      "100": -13
+     },
+     "lastTradedCandleUsd": 8.816709799437213
+    },
+    {
+     "mint": "ALrWA8QFvuWMeYc2SSJEm6skE62bpNvAdxNb2Kgtpump",
+     "launchedAt": 1796536083,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 57,
+      "1": 57,
+      "10": 57,
+      "50": -3,
+      "100": null
+     },
+     "lastTradedCandleUsd": 14.570335500862702
+    },
+    {
+     "mint": "99YbyTxW3fGsktjDp4eUy4xxxLaBSGCCNxA6r3vFpump",
+     "launchedAt": 1796535981,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 1539,
+      "1": 1539,
+      "10": -2781,
+      "50": null,
+      "100": null
+     },
+     "lastTradedCandleUsd": 1.4365445279539841
+    },
+    {
+     "mint": "HJiB8y2gsiUt9ehstnDyzrwzZuQKBBjCKVrzzKNTpump",
+     "launchedAt": 1796535304,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 56,
+      "1": 56,
+      "10": -4,
+      "50": -4,
+      "100": -4
+     },
+     "lastTradedCandleUsd": 8.034413455734136
+    },
+    {
+     "mint": "HYQxV6s3kKbK96QHJgTfXRPx17QfkjUCki8AJVfZpump",
+     "launchedAt": 1796535257,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 1123,
+      "1": 43,
+      "10": 43,
+      "50": 43,
+      "100": -17
+     },
+     "lastTradedCandleUsd": 0.07918988762138868
+    },
+    {
+     "mint": "GkNpjJ8fApmgavYdxKErC1SMKwKJMCNBP7BSaxtRpump",
+     "launchedAt": 1796535067,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 53,
+      "1": 53,
+      "10": 53,
+      "50": 53,
+      "100": 53
+     },
+     "lastTradedCandleUsd": 120.86811251039848
+    },
+    {
+     "mint": "88U1fXf7Tt3291z1hRqt3d2mxemjNzKsTA717gkEpump",
+     "launchedAt": 1796534948,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 9292,
+      "1": 52,
+      "10": 52,
+      "50": 52,
+      "100": 52
+     },
+     "lastTradedCandleUsd": 0.03955750247449149
+    },
+    {
+     "mint": "3snLC65HDfjqREgbuZAz8HtJUVCdxKDr4PMaRqqMpump",
+     "launchedAt": 1796534660,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 40,
+      "1": 40,
+      "10": 40,
+      "50": 40,
+      "100": -20
+     },
+     "lastTradedCandleUsd": 76.62353637133968
+    },
+    {
+     "mint": "5gS3crbTN1bPd6eoFpXvpekaDr5Y2hpUDWJwbNFepump",
+     "launchedAt": 1796534390,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 970,
+      "1": 70,
+      "10": 70,
+      "50": 10,
+      "100": 10
+     },
+     "lastTradedCandleUsd": 0.06629978056281927
+    },
+    {
+     "mint": "V4XEpZsR3wxbtaAiYEQPSPxfQ2FpTNS43NXbAA6pump",
+     "launchedAt": 1796534185,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 5375,
+      "1": 35,
+      "10": 35,
+      "50": 35,
+      "100": 35
+     },
+     "lastTradedCandleUsd": 0.0004553204665762097
+    },
+    {
+     "mint": "F67FiehShCfAga1r6Yk7mrxUej9vyY6Yz1mvPq4spump",
+     "launchedAt": 1796534060,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 40,
+      "1": 40,
+      "10": -20,
+      "50": -20,
+      "100": -20
+     },
+     "lastTradedCandleUsd": 3.748008173990587
+    },
+    {
+     "mint": "G4fpHZfaWkumcq5kCcXAu4dUkBGudqxtjE9gMwC5pump",
+     "launchedAt": 1796533688,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 132712,
+      "1": 232,
+      "10": 232,
+      "50": 172,
+      "100": 112
+     },
+     "lastTradedCandleUsd": 0.02640951647532398
+    },
+    {
+     "mint": "8jcgrt5otrBphCqDJ9uusXgMXveTJek94Dc9wHRhpump",
+     "launchedAt": 1796532110,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 970,
+      "1": 130,
+      "10": 130,
+      "50": 70,
+      "100": 10
+     },
+     "lastTradedCandleUsd": 0.1498355169117962
+    },
+    {
+     "mint": "5NPserUT3ZQF7WStTWMZ3jPHjnzf1CjTuCgoXb6Mpump",
+     "launchedAt": 1796532036,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 16704,
+      "1": 204,
+      "10": 204,
+      "50": -36,
+      "100": -36
+     },
+     "lastTradedCandleUsd": 0.22581545321879767
+    },
+    {
+     "mint": "D6oRGnmQpdRoyquj59keQN57mK1cujWK4CXgMiidpump",
+     "launchedAt": 1796531793,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 27,
+      "1": 27,
+      "10": 27,
+      "50": 27,
+      "100": 27
+     },
+     "lastTradedCandleUsd": 359.29443355777994
+    },
+    {
+     "mint": "F4voMvQ3MjrrCbXKby2MbvmojxTdN2EobcSUiVT6pump",
+     "launchedAt": 1796531546,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 55354,
+      "1": 34,
+      "10": 34,
+      "50": 34,
+      "100": 34
+     },
+     "lastTradedCandleUsd": 0.017007505583962024
+    },
+    {
+     "mint": "6kUEiKt2KpN4PRhPEGhEFU4L7TxK1TSi1rzpN3Jpump",
+     "launchedAt": 1796531204,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 1096,
+      "1": 196,
+      "10": 196,
+      "50": 136,
+      "100": 136
+     },
+     "lastTradedCandleUsd": 0.10305328820533394
+    },
+    {
+     "mint": "FUTxQer6ZUniGK34JMDBBCxwaRzh4EKiHaKP5Jsmpump",
+     "launchedAt": 1796530775,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 25,
+      "1": -35,
+      "10": -35,
+      "50": null,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.9022924495847496
+    },
+    {
+     "mint": "EvGRRWtZ5Uj2bYnj2u3VrCbbzN5w9YCWiMZhVg5kpump",
+     "launchedAt": 1796512991,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -11,
+      "1": -11,
+      "10": -11,
+      "50": -11,
+      "100": -11
+     },
+     "lastTradedCandleUsd": 197.23420111256976
+    },
+    {
+     "mint": "DGiytWFGL5wE6vc4d5AXVTJTGbsG3S6dWKAmRzqmpump",
+     "launchedAt": 1796475178,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 2,
+      "1": 2,
+      "10": 2,
+      "50": 2,
+      "100": 2
+     },
+     "lastTradedCandleUsd": 199.7856884833635
+    },
+    {
+     "mint": "2YemzLNPLFxtSf3s9VtW8CgzNX7BYYirCCq2AjCXpump",
+     "launchedAt": 1796474799,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 2901,
+      "1": 81,
+      "10": 21,
+      "50": 21,
+      "100": 21
+     },
+     "lastTradedCandleUsd": 0.03666151192758514
+    },
+    {
+     "mint": "3iYqNcE2QzQwkEj4yvuWRVnYzpRWPFFhiJH4czvzpump",
+     "launchedAt": 1796474652,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 168,
+      "1": 48,
+      "10": -12,
+      "50": -12,
+      "100": null
+     },
+     "lastTradedCandleUsd": 0.1815707684438341
+    },
+    {
+     "mint": "54kdCrLN9CRJDmZRC5cbBuwJGpSrVK7A8grEWjLwpump",
+     "launchedAt": 1796473557,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 38643,
+      "1": 3,
+      "10": 3,
+      "50": 3,
+      "100": 3
+     },
+     "lastTradedCandleUsd": 0.899032187270608
+    },
+    {
+     "mint": "B6ziym4aVa9zeZaSy5RyATJEYEuvJFHADHTKvgzBpump",
+     "launchedAt": 1796473441,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 3059,
+      "1": 59,
+      "10": 59,
+      "50": 59,
+      "100": -1
+     },
+     "lastTradedCandleUsd": 0.147963917626009
+    },
+    {
+     "mint": "9n8S6Qfa8PAuDCQ9rTd7Zu4xwGKRDudWNQYd4Lapump",
+     "launchedAt": 1796473257,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 3,
+      "1": 3,
+      "10": 3,
+      "50": null,
+      "100": null
+     },
+     "lastTradedCandleUsd": 18.240686382746762
+    },
+    {
+     "mint": "BQUw1YxEGnJYGtqCzUmAcgdCmu9FQwvuGJhuHCy7pump",
+     "launchedAt": 1796473215,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -15,
+      "1": -15,
+      "10": -15,
+      "50": -15,
+      "100": -15
+     },
+     "lastTradedCandleUsd": 149.43964697829375
+    }
+   ]
+  },
+  {
+   "token": "CTtVMZQEiH7QtZ7LXF2DdmFVKJusPci2pZSQWUWipump",
+   "deployer": "4W3fiTa3Rai2dh5USiXA71EymrPCeLxVmSeXeU8his5C",
+   "checkedAt": 1796678757,
+   "judged": 60,
+   "summary": [
+    {
+     "atLeastUsd": 0,
+     "stopped": 51,
+     "medianSecondsToStop": 534
+    },
+    {
+     "atLeastUsd": 1,
+     "stopped": 53,
+     "medianSecondsToStop": 358
+    },
+    {
+     "atLeastUsd": 10,
+     "stopped": 53,
+     "medianSecondsToStop": 222
+    },
+    {
+     "atLeastUsd": 50,
+     "stopped": 53,
+     "medianSecondsToStop": 89
+    },
+    {
+     "atLeastUsd": 100,
+     "stopped": 54,
+     "medianSecondsToStop": 79
+    }
+   ],
+   "launches": [
+    {
+     "mint": "CjFPcoCTsfu6A1NSku9eftmAxRes5YKtzYvTS24Upump",
+     "launchedAt": 1796592132,
+     "fate": "still-trading",
+     "secondsToLastCandleAtLeast": {
+      "0": 85068,
+      "1": 168,
+      "10": 168,
+      "50": -12,
+      "100": -12
+     },
+     "lastTradedCandleUsd": 0.0038101805099040207
+    },
+    {
+     "mint": "2N3Rrq25cHMhSQB2vBLJgVywW85aTMJYeHanMyKLyCCE",
+     "launchedAt": 1796590766,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": -26,
+      "1": -26,
+      "10": -26,
+      "50": -26,
+      "100": -26
+     },
+     "lastTradedCandleUsd": 600.7365488823363
+    },
+    {
+     "mint": "H6z585NYCf5HiqmFgka8YmbZjRqbn2eE3mLeTsjcpump",
+     "launchedAt": 1796590185,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 8595,
+      "1": 8595,
+      "10": 8595,
+      "50": 8595,
+      "100": -45
+     },
+     "lastTradedCandleUsd": 50.203147344240506
+    },
+    {
+     "mint": "DY88qyp9ru14HuQWT9f5SFDPQ5socWn14a2hJQJUpump",
+     "launchedAt": 1796589481,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": -1,
+      "1": -1,
+      "10": -1,
+      "50": -1,
+      "100": -1
+     },
+     "lastTradedCandleUsd": 1100.6238233567508
+    },
+    {
+     "mint": "GTt1LJbpPnFhKVVBoTaca67ptsFy4diakxY6b1ZMpump",
+     "launchedAt": 1796587192,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 128,
+      "1": 128,
+      "10": 128,
+      "50": 8,
+      "100": 8
+     },
+     "lastTradedCandleUsd": 27.580177847357728
+    },
+    {
+     "mint": "AgqKHXBMMF9B8PT5XtKuqF7Jk5iC4Sigiq6iz9E8pump",
+     "launchedAt": 1796586368,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 532,
+      "1": 532,
+      "10": 532,
+      "50": 532,
+      "100": 532
+     },
+     "lastTradedCandleUsd": 121.47309687048902
+    },
+    {
+     "mint": "DGT33XLYXGwqTNmxLfoic7wvchxnTbyDytmFwgtVpump",
+     "launchedAt": 1796586348,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 552,
+      "1": 552,
+      "10": 552,
+      "50": 552,
+      "100": 552
+     },
+     "lastTradedCandleUsd": 223.20938320991363
+    },
+    {
+     "mint": "6nuujJyRGQcqBsxuCpv4FG6qXfp8WKgHw2tYsZnkpump",
+     "launchedAt": 1796582621,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 19,
+      "1": 19,
+      "10": 19,
+      "50": 19,
+      "100": 19
+     },
+     "lastTradedCandleUsd": 198.82954847590173
+    },
+    {
+     "mint": "HBE4z3M8vJtWnqqQ8Khs6B1VZ1QaFn1M7TacNTDKpump",
+     "launchedAt": 1796582212,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 8,
+      "1": 8,
+      "10": 8,
+      "50": 8,
+      "100": 8
+     },
+     "lastTradedCandleUsd": 469.04198279430017
+    },
+    {
+     "mint": "AdQ9fVnsWECyjpc3sXru6UuBCYihkeCTtHnxnTTkpump",
+     "launchedAt": 1796580842,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 58,
+      "1": 58,
+      "10": 58,
+      "50": 58,
+      "100": -2
+     },
+     "lastTradedCandleUsd": 68.30704556207412
+    },
+    {
+     "mint": "ANDAdyAu9b4zCcDxGxHVymCsNEs9SFvRcrKbPDcbpump",
+     "launchedAt": 1796580422,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 298,
+      "1": 298,
+      "10": 298,
+      "50": -2,
+      "100": -2
+     },
+     "lastTradedCandleUsd": 35.7054650252794
+    },
+    {
+     "mint": "7gGmyitpp6agrKYePeQZmzPcmeov7wdxcP3sgGJmpump",
+     "launchedAt": 1796579163,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 8037,
+      "1": -3,
+      "10": -3,
+      "50": -3,
+      "100": -3
+     },
+     "lastTradedCandleUsd": 0.24485616995277534
+    },
+    {
+     "mint": "EHVVpvUcLEqXtdMN8HWgQkiowp4bQAPYDhdHDnegpump",
+     "launchedAt": 1796579137,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 9143,
+      "1": 8063,
+      "10": -37,
+      "50": -37,
+      "100": -37
+     },
+     "lastTradedCandleUsd": 0.5517211520414829
+    },
+    {
+     "mint": "HhV7Ue4Qbox55PjUsfKQQJ6RZ2txz3szutGBfRWjpump",
+     "launchedAt": 1796579038,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 2,
+      "1": 2,
+      "10": 2,
+      "50": 2,
+      "100": 2
+     },
+     "lastTradedCandleUsd": 864.1846880499365
+    },
+    {
+     "mint": "Dt7taATnUcFbCTW5r7wnYzN2dMaE3YC9S3hQdDNFpump",
+     "launchedAt": 1796541511,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 29,
+      "1": 29,
+      "10": 29,
+      "50": 29,
+      "100": 29
+     },
+     "lastTradedCandleUsd": 333.32765738311775
+    },
+    {
+     "mint": "6tUXnA6JtjqmjNoQV87jUmGRc21Daueby5Mbw93Gpump",
+     "launchedAt": 1796541497,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 43,
+      "1": 43,
+      "10": 43,
+      "50": -17,
+      "100": -17
+     },
+     "lastTradedCandleUsd": 17.30938304503646
+    },
+    {
+     "mint": "DUuhUxMwgi1nPST13LL2tmq1DrDuMY6JWpbzz9Ccpump",
+     "launchedAt": 1796541082,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 1058,
+      "1": 1058,
+      "10": 1058,
+      "50": 1058,
+      "100": 1058
+     },
+     "lastTradedCandleUsd": 154.99166678775458
+    },
+    {
+     "mint": "8ZbJ4TCVPdtM5bJpuS4B9AztQb6nFSkQx3XTFSbmpump",
+     "launchedAt": 1796540355,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": -15,
+      "1": -15,
+      "10": -15,
+      "50": -15,
+      "100": -15
+     },
+     "lastTradedCandleUsd": 1002.413275445743
+    },
+    {
+     "mint": "AMNwwxquFQ146rXBwaVeEJFcpykMaxXhqiHKMpuWpump",
+     "launchedAt": 1796539631,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 72769,
+      "1": 3949,
+      "10": 2089,
+      "50": 2089,
+      "100": 889
+     },
+     "lastTradedCandleUsd": 0.5393075868728621
+    },
+    {
+     "mint": "GvxqnCgP3CzfThKWtT7xMprdRC6fKDf7Q2hbcn21ts3Z",
+     "launchedAt": 1796536390,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 170,
+      "1": -10,
+      "10": -10,
+      "50": -10,
+      "100": -10
+     },
+     "lastTradedCandleUsd": 0.004207255212631508
+    },
+    {
+     "mint": "9dHLTv2tFUgQ9joqDd13GiMfSukFnMUYc2hu2Rhdpump",
+     "launchedAt": 1796533257,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 9783,
+      "1": 9783,
+      "10": 3,
+      "50": 3,
+      "100": 3
+     },
+     "lastTradedCandleUsd": 3.26003407005854
+    },
+    {
+     "mint": "6GdEhMSXNVvdf5XHot4WEg1gLiD5H3YJTYQpHKcspump",
+     "launchedAt": 1796532786,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 474,
+      "1": 474,
+      "10": 474,
+      "50": 474,
+      "100": 474
+     },
+     "lastTradedCandleUsd": 147.3287020153416
+    },
+    {
+     "mint": "LRPfuEirJ3s7nxhWTTT63qhbgWotzMSo85NKAwnpump",
+     "launchedAt": 1796532758,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 502,
+      "1": 502,
+      "10": 502,
+      "50": 502,
+      "100": 502
+     },
+     "lastTradedCandleUsd": 132.0775222800472
+    },
+    {
+     "mint": "2R5PrDeRvEZ5WRQQtopc484keLoyUJN3vPs7tEA4pump",
+     "launchedAt": 1796532369,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": -9,
+      "1": -9,
+      "10": -9,
+      "50": -9,
+      "100": -9
+     },
+     "lastTradedCandleUsd": 1946.5068341934584
+    },
+    {
+     "mint": "DnmLX5qk8jiMsNjzbp9RNDhAa4Lg1NkjSe6B1WvLpump",
+     "launchedAt": 1796532181,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 83819,
+      "1": 59,
+      "10": -1,
+      "50": -1,
+      "100": -1
+     },
+     "lastTradedCandleUsd": 0.03717939231588477
+    },
+    {
+     "mint": "9QCnFxPpRELPUWbd1Xi4KUmJwDvZmXNoTiK8mvEUpump",
+     "launchedAt": 1796531997,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 3,
+      "1": 3,
+      "10": 3,
+      "50": 3,
+      "100": 3
+     },
+     "lastTradedCandleUsd": 1183.4026321374827
+    },
+    {
+     "mint": "DtZy8vxToYyDGvPYYFy8oYFzVRamgnduKD2UR4cgpump",
+     "launchedAt": 1796531989,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 12131,
+      "1": 12131,
+      "10": 431,
+      "50": 251,
+      "100": 251
+     },
+     "lastTradedCandleUsd": 1.012189599081188
+    },
+    {
+     "mint": "66bJgt1XNZHCXj1AwScsCKhT8s6gydc2dqk9h95xpump",
+     "launchedAt": 1796530658,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 922,
+      "1": 922,
+      "10": 922,
+      "50": 922,
+      "100": 922
+     },
+     "lastTradedCandleUsd": 137.78588124166396
+    },
+    {
+     "mint": "8nc2V49EE7hnaE9VRky2WU974Cx8kzRHUrFhth6jpump",
+     "launchedAt": 1796529907,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -7,
+      "1": -7,
+      "10": -7,
+      "50": -7,
+      "100": -7
+     },
+     "lastTradedCandleUsd": 650.4712822629115
+    },
+    {
+     "mint": "454gXWDrnwVzEVU87KaAPgQnHjUJY3ZPJFw9qAA9pump",
+     "launchedAt": 1796525323,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 557,
+      "1": 557,
+      "10": 557,
+      "50": 557,
+      "100": 557
+     },
+     "lastTradedCandleUsd": 247.21419063700762
+    },
+    {
+     "mint": "4xDKTL8Fy49Engxue25VaJWParTM8gG9t4yby4ELpump",
+     "launchedAt": 1796525295,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 585,
+      "1": 585,
+      "10": 585,
+      "50": 585,
+      "100": 585
+     },
+     "lastTradedCandleUsd": 147.8157227187852
+    },
+    {
+     "mint": "96n4BtXZiEimC4boLEnKfihXv8Fjt9ungkuvseC4pump",
+     "launchedAt": 1796525253,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 29907,
+      "1": 29847,
+      "10": 29847,
+      "50": 29847,
+      "100": 29847
+     },
+     "lastTradedCandleUsd": 0.26941665826839667
+    },
+    {
+     "mint": "23qAtvbbMhXNG4YfebpB1JfDaztfgkC6tkGtRZDqpump",
+     "launchedAt": 1796519726,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 81874,
+      "1": 81874,
+      "10": 81874,
+      "50": 81874,
+      "100": 81874
+     },
+     "lastTradedCandleUsd": 413.82381459717067
+    },
+    {
+     "mint": "5a7Nizg8D9yCKbQvkrjHVHiZ2UpBPfyurtCe4qvXpump",
+     "launchedAt": 1796518504,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -4,
+      "1": -4,
+      "10": -4,
+      "50": -4,
+      "100": -4
+     },
+     "lastTradedCandleUsd": 114.95352395349761
+    },
+    {
+     "mint": "4ZuXqGsv7oKvwSbmBcbmW8Kq1sSeVYM78L5QcKGypump",
+     "launchedAt": 1796506230,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 7770,
+      "1": 7770,
+      "10": 7770,
+      "50": 7770,
+      "100": 7770
+     },
+     "lastTradedCandleUsd": 111.10182841732899
+    },
+    {
+     "mint": "7EB7wvwudgNVMZ5Vft6gkMHRwatgp3iykAgmjVGopump",
+     "launchedAt": 1796506213,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 2747,
+      "1": 2747,
+      "10": 2747,
+      "50": 2747,
+      "100": 2747
+     },
+     "lastTradedCandleUsd": 197.35411473856112
+    },
+    {
+     "mint": "7WaLi7pqfvdxQniEjFJNNyGC5AVhXyenMoJ2E7ptpump",
+     "launchedAt": 1796503872,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -12,
+      "1": -12,
+      "10": -12,
+      "50": -12,
+      "100": -12
+     },
+     "lastTradedCandleUsd": 282.41311451660175
+    },
+    {
+     "mint": "FREec18zitdygEm2wxYAP4TJNTR2zF63NACqHD1Mpump",
+     "launchedAt": 1796501529,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 111,
+      "1": 111,
+      "10": 111,
+      "50": -9,
+      "100": -9
+     },
+     "lastTradedCandleUsd": 20.898321349353136
+    },
+    {
+     "mint": "9N9aRxhWvd2fCNpB8SmTeC155vigSRTmadvbvsRZpump",
+     "launchedAt": 1796499325,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -25,
+      "1": -25,
+      "10": -25,
+      "50": -25,
+      "100": -25
+     },
+     "lastTradedCandleUsd": 559.2241771226586
+    },
+    {
+     "mint": "J2WAesXJouhh5WH7ut8rdHunMG4GbCVrTEkNfeH9pump",
+     "launchedAt": 1796496484,
+     "fate": "still-trading",
+     "secondsToLastCandleAtLeast": {
+      "0": 180716,
+      "1": 180716,
+      "10": 180716,
+      "50": 180716,
+      "100": 180716
+     },
+     "lastTradedCandleUsd": 2232.1359875825906
+    },
+    {
+     "mint": "48BMxSDjWmtT4qBepH8Jtp47mThs3FG7Tys5m7D2pump",
+     "launchedAt": 1796495582,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 36118,
+      "1": 478,
+      "10": 478,
+      "50": 478,
+      "100": 478
+     },
+     "lastTradedCandleUsd": 0.07321407282050635
+    },
+    {
+     "mint": "5yTPJWYdMwWmfckVpB8mx3Rufeiz9pj9Y4rX421Ypump",
+     "launchedAt": 1796495394,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 6,
+      "1": 6,
+      "10": 6,
+      "50": 6,
+      "100": 6
+     },
+     "lastTradedCandleUsd": 279.7504677224907
+    },
+    {
+     "mint": "6sykFnB5UGqumbxdNM4uL1TU8iMg4K8mzj4hvXnGpump",
+     "launchedAt": 1796455515,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": -15,
+      "1": -15,
+      "10": -15,
+      "50": -15,
+      "100": -15
+     },
+     "lastTradedCandleUsd": 633.9473301702528
+    },
+    {
+     "mint": "C9Ms8bkvMJKpuVFQ6jsQpAopdLqSHSYDKESwQBAspump",
+     "launchedAt": 1796455298,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 1462,
+      "1": 1462,
+      "10": 1462,
+      "50": 1462,
+      "100": 1462
+     },
+     "lastTradedCandleUsd": 132.33301414776355
+    },
+    {
+     "mint": "6xqpPyx8NqFLjrK3SpKK3wVYL2pyFC8r1M2vVQbapump",
+     "launchedAt": 1796454609,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 651,
+      "1": 651,
+      "10": 651,
+      "50": 651,
+      "100": 651
+     },
+     "lastTradedCandleUsd": 206.03567212958257
+    },
+    {
+     "mint": "AZ4LYdyHY6kKJ4aFQnVuDypjSYhpkzAZWJLGZYQkpump",
+     "launchedAt": 1796454330,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 270,
+      "1": 270,
+      "10": 270,
+      "50": 270,
+      "100": 270
+     },
+     "lastTradedCandleUsd": 103.16457691288176
+    },
+    {
+     "mint": "BokbeXrEGkcCvr7nZm1Ve2hmH9rMdCt7x5JpkFoTpump",
+     "launchedAt": 1796454004,
+     "fate": "collapsed-within-a-day",
+     "secondsToLastCandleAtLeast": {
+      "0": 219596,
+      "1": 219596,
+      "10": 219596,
+      "50": 219596,
+      "100": 122396
+     },
+     "lastTradedCandleUsd": 56.68820250765033
+    },
+    {
+     "mint": "AyHNZjBavk9qc6THWesD6bH3VNSGqsaMqzKRUMxipump",
+     "launchedAt": 1796453749,
+     "fate": "never-took-off",
+     "secondsToLastCandleAtLeast": {
+      "0": 11,
+      "1": 11,
+      "10": -49,
+      "50": -49,
+      "100": -49
+     },
+     "lastTradedCandleUsd": 8.54947137382744
+    },
+    {
+     "mint": "9CcCvrcVyqbxo7s3RFFWGu8nJZF31bTMGMnts9DNbonk",
+     "launchedAt": 1796453574,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 6,
+      "1": 6,
+      "10": 6,
+      "50": -54,
+      "100": -54
+     },
+     "lastTradedCandleUsd": 11.285319110328176
+    },
+    {
+     "mint": "FTHT2FQrkwi2TG8P7Wbd95jjaLJzpiBr2dCjd97Zpump",
+     "launchedAt": 1796453538,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 162,
+      "1": 162,
+      "10": 162,
+      "50": -18,
+      "100": -18
+     },
+     "lastTradedCandleUsd": 16.845630259640384
+    },
+    {
+     "mint": "5bV7ncjyn1QtPJg3AmnM6SpqSeophtXpiAPcDKdQpump",
+     "launchedAt": 1796453205,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 735,
+      "1": 735,
+      "10": 735,
+      "50": 735,
+      "100": 735
+     },
+     "lastTradedCandleUsd": 166.33946329023803
+    },
+    {
+     "mint": "7DXhtBuWz67AxNJuJVN9bH5odFiy42uUe6vE8VyEpump",
+     "launchedAt": 1796453175,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 765,
+      "1": 765,
+      "10": 765,
+      "50": 765,
+      "100": 765
+     },
+     "lastTradedCandleUsd": 113.88883892796454
+    },
+    {
+     "mint": "4Ee6inh5ruxpsRLwcyA6Sv99EvuZmM5QwPmGjFi1pump",
+     "launchedAt": 1796446493,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 1027,
+      "1": 1027,
+      "10": 1027,
+      "50": 1027,
+      "100": 1027
+     },
+     "lastTradedCandleUsd": 129.97296295017316
+    },
+    {
+     "mint": "7BozWG4EZkJUjFxV4drT6Hf7Hn1T1rM8Q2tk5GVupump",
+     "launchedAt": 1796446350,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 930,
+      "1": 930,
+      "10": 930,
+      "50": 930,
+      "100": 930
+     },
+     "lastTradedCandleUsd": 113.81352423001985
+    },
+    {
+     "mint": "3u1nF8tC6UaxekCLjFF6iQerkqkbbc7ouYhcDwmNpump",
+     "launchedAt": 1796445234,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 84366,
+      "1": 84366,
+      "10": 69966,
+      "50": 1386,
+      "100": 846
+     },
+     "lastTradedCandleUsd": 1.1315928496280294
+    },
+    {
+     "mint": "f1vRyeJiQSeYoA4B8GiawJokcsPo7tFeCsWhjGgpump",
+     "launchedAt": 1796444513,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 92287,
+      "1": 92287,
+      "10": 44647,
+      "50": 44647,
+      "100": 43747
+     },
+     "lastTradedCandleUsd": 1.6761214936064015
+    },
+    {
+     "mint": "7i9QPPfk9H1VwCQDgbw6L3yDPMtF6HbaXnjSaKJJpump",
+     "launchedAt": 1796441569,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 11,
+      "1": 11,
+      "10": 11,
+      "50": 11,
+      "100": 11
+     },
+     "lastTradedCandleUsd": 527.6304541736267
+    },
+    {
+     "mint": "8umPZhYvMkKg5KYyCE5BQqTFFYFwJ7eT6QoXNMqKekP",
+     "launchedAt": 1796441463,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": -3,
+      "1": -3,
+      "10": -3,
+      "50": -3,
+      "100": -3
+     },
+     "lastTradedCandleUsd": 1790.3233825066327
+    },
+    {
+     "mint": "9z8FSxKKmgoqvmGSdVGmTb1U6WjxxcTFtaQ86s4Mpump",
+     "launchedAt": 1796441088,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 792,
+      "1": 792,
+      "10": 792,
+      "50": 792,
+      "100": 792
+     },
+     "lastTradedCandleUsd": 149.38012347941137
+    },
+    {
+     "mint": "6nAH2vhQwEKNt5DVT5xGmDpWvR4LQrDGyeTBJ1Mrpump",
+     "launchedAt": 1796440689,
+     "fate": "faded",
+     "secondsToLastCandleAtLeast": {
+      "0": 9291,
+      "1": 9291,
+      "10": 591,
+      "50": 591,
+      "100": 591
+     },
+     "lastTradedCandleUsd": 4.851413082796973
+    }
+   ]
+  }
+ ]
+}
