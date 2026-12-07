@@ -87,6 +87,47 @@ describe('SolanaRpc', () => {
     await expect(gaveUp.rpc.call('getSlot', [])).rejects.toThrow(/timed out reading the reply/);
   });
 
+  it('never retries a 4xx, even one whose body names a retryable code or times out', async () => {
+    const coded = setup([json({ error: { code: -32603, message: 'internal' } }, 400)]);
+    await expect(coded.rpc.call('getSlot', [])).rejects.toThrow(/HTTP 400, -32603/);
+    expect(coded.calls()).toBe(1);
+    const timeout = Object.assign(new Error('timeout'), { name: 'TimeoutError' });
+    const slow = setup([Object.defineProperty(new Response('{}', { status: 404 }), 'json', { value: () => Promise.reject(timeout) })]);
+    await expect(slow.rpc.call('getSlot', [])).rejects.toThrow(/HTTP 404/);
+    expect(slow.calls()).toBe(1);
+  });
+
+  it('frees exactly one slot per attempt, retries included', async () => {
+    // Every call fails once (503) and then succeeds slowly; a slot freed twice would let a third request in.
+    let open = 0;
+    let most = 0;
+    const tried = new Set<number>();
+    let n = 0;
+    const rpc = new SolanaRpc({
+      url: URL_WITH_KEY,
+      limiter: new RateLimiter({ capacity: 1000, perWindow: 1000, windowMs: 1 }),
+      maxInFlight: 2,
+      sleep: async () => {},
+      fetch: (async (_u: unknown, init?: RequestInit) => {
+        const id = JSON.parse(String(init?.body)).params[0] as number;
+        open++;
+        most = Math.max(most, open);
+        await new Promise((r) => setTimeout(r, 3));
+        open--;
+        n++;
+        if (!tried.has(id)) {
+          tried.add(id);
+          return json({}, 503);
+        }
+        return json({ result: id });
+      }) as typeof fetch,
+    });
+    const out = await Promise.all(Array.from({ length: 10 }, (_, i) => rpc.call('getSlot', [i])));
+    expect(out).toEqual(Array.from({ length: 10 }, (_, i) => i));
+    expect(n).toBe(20);
+    expect(most).toBe(2);
+  });
+
   it('does not retry a bad request', async () => {
     const s = setup([json({ error: { code: -32602, message: 'invalid params' } })]);
     await expect(s.rpc.call('getSlot', [])).rejects.toBeInstanceOf(RpcError);

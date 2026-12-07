@@ -129,15 +129,22 @@ export class SolanaRpc implements Rpc {
       throw new RpcError(method, res.status, `HTTP ${res.status}`, true, Number.isFinite(after) && after > 0 ? after : undefined);
     }
     let body: { result?: T; error?: { code?: number; message?: string } };
+    // Any other non-2xx is an answer about our request: never retried, whatever its body says.
+    if (!res.ok) {
+      const detail = await res
+        .json()
+        .then((b: typeof body) => (b?.error ? `, ${b.error.code}: ${b.error.message ?? 'error'}` : ''))
+        .catch(() => ', body is not JSON');
+      throw new RpcError(method, res.status, `HTTP ${res.status}${detail}`, false);
+    }
     try {
       body = await res.json();
     } catch (e) {
       // The timeout covers the body too: a large reply still downloading when it fires is a timeout, not bad JSON.
       const name = (e as Error)?.name;
       if (name === 'TimeoutError' || name === 'AbortError') throw new RpcError(method, res.status, `timed out reading the reply after ${this.timeoutMs / 1000} s`, true);
-      // A 200 whose body will not parse was cut off or garbled in transit (large pages of full transactions):
-      // worth another try. A 4xx that is not JSON is an answer about our request.
-      throw new RpcError(method, res.status, `HTTP ${res.status}, body is not JSON`, res.ok || res.status >= 500);
+      // A 200 whose body will not parse was cut off or garbled in transit (large pages of full transactions).
+      throw new RpcError(method, res.status, `HTTP ${res.status}, body is not JSON`, true);
     }
     if (body.error) {
       const code = body.error.code;
@@ -145,7 +152,6 @@ export class SolanaRpc implements Rpc {
       const retryable = code === 429 || code === -32429 || code === -32603 || code === -32005 || code === -32014;
       throw new RpcError(method, code, `${code}: ${body.error.message ?? 'error'}`, retryable);
     }
-    if (!res.ok) throw new RpcError(method, res.status, `HTTP ${res.status}`, false);
     if (body.result === undefined) throw new RpcError(method, res.status, 'response has no result', false);
     return body.result as T;
   }
