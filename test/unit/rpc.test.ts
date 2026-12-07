@@ -83,7 +83,7 @@ describe('SolanaRpc', () => {
     const slow = () => Object.defineProperty(new Response('{}'), 'json', { value: () => Promise.reject(timeout) });
     const s = setup([slow(), slow(), json({ result: 3 })]);
     expect(await s.rpc.call('getSlot', [])).toBe(3);
-    const gaveUp = setup(Array.from({ length: 5 }, slow));
+    const gaveUp = setup(Array.from({ length: 6 }, slow));
     await expect(gaveUp.rpc.call('getSlot', [])).rejects.toThrow(/timed out reading the reply/);
   });
 
@@ -96,7 +96,7 @@ describe('SolanaRpc', () => {
   it('gives up after its attempts', async () => {
     const s = setup(Array.from({ length: 10 }, () => json({}, 503)));
     await expect(s.rpc.call('getSlot', [])).rejects.toThrow(/503/);
-    expect(s.calls()).toBe(5);
+    expect(s.calls()).toBe(6);
   });
 
   it('never puts the API key in an error', async () => {

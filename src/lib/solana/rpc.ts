@@ -75,7 +75,7 @@ export class SolanaRpc implements Rpc {
     this.limiter = opts.limiter ?? new RateLimiter({ capacity: 8, perWindow: 8, windowMs: 1_000 });
     this.fetchFn = opts.fetch ?? fetch;
     this.sleep = opts.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
-    this.attempts = opts.attempts ?? 5;
+    this.attempts = opts.attempts ?? 6;
     this.slots = new Slots(opts.maxInFlight ?? 6);
     this.timeoutMs = opts.timeoutMs ?? 60_000;
   }
