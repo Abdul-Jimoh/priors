@@ -10,9 +10,11 @@ import type { WalkResult } from '@/lib/solana/walker';
 const WALLET = 'AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg';
 const OTHER = 'HuAiV7DT7TDWvRekmi8YxMetbeyEpogzBu51SaWr1BjW';
 
-// Real recorded market histories, keyed by mint, with the real launch time and recording time.
+// Real recorded market histories, keyed by mint, with the real launch time and recording time. These tests judge them
+// at the latest of their recording times, so a fixture recorded later (GOAT, 2026-12-07) is left out: it would age them.
+const LATER = new Set(['recovered']);
 const FIX = Object.fromEntries(
-  readdirSync('test/fixtures/fates').map((f) => {
+  readdirSync('test/fixtures/fates').filter((f) => !LATER.has(f.split('-')[0])).map((f) => {
     const j = JSON.parse(readFileSync(`test/fixtures/fates/${f}`, 'utf8'));
     return [f.split('-')[0], j as { mint: string; createdAt: number; recordedAt: number; history: MarketHistory }];
   }),
