@@ -69,7 +69,8 @@ describe('check', () => {
     expect(r.record!.token?.mint).toBe(TOKEN.mint);
     expect(d.historyReads).toEqual([r.wallet]);
     expect(r.record!.created).toBeGreaterThan(100);
-    expect(r.cluster!.links.map((l) => l.wallet)).toContain('ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g');
+    // Its funder is a hub, so the trail stops there; nothing else ties it to anyone (see cluster.test).
+    expect(r.cluster!.stops.map((x) => x.wallet)).toEqual(['FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT']);
     expect(r.rpcHost).toBe('mainnet.helius-rpc.com');
 
     // Every call is listed once, at the top: the record and links do not carry their own copies.

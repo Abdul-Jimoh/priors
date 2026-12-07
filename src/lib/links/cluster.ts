@@ -1,5 +1,5 @@
 import type { Source } from '../coingecko';
-import { roleIn, type Creation } from '../solana/creations';
+import type { Creation } from '../solana/creations';
 import type { Funding } from './funding';
 import { HUB_RULES, type HubProfile } from './hub';
 
@@ -8,7 +8,8 @@ import { HUB_RULES, type HubProfile } from './hub';
  * - funded-this-wallet: it sent the deployer its first SOL.
  * - funded-its-funder: it sent the first SOL to a pass-through wallet that then funded the deployer.
  * - funded-by-same-wallet: the deployer's funder also sent it SOL, within FUNDING_SIBLING_WINDOW of funding the deployer.
- * - launched-together: it and the deployer both signed or were named in the same launch transaction.
+ * - launched-together: the deployer signed or paid for a launch transaction that this wallet signed, paid for or was
+ *   named creator in (see coLaunchers).
  */
 export type Relation = 'funded-this-wallet' | 'funded-its-funder' | 'funded-by-same-wallet' | 'launched-together';
 
@@ -232,14 +233,7 @@ export async function clusterOf(
   // Wallets in the deployer's own launch transactions.
   const coLaunchersSkipped = !!opts.likelyService;
   if (!coLaunchersSkipped) {
-    // Its own launches signed or credited by another wallet, and other wallets' launches inside its transactions.
-    const together = new Map<string, Creation>();
-    for (const c of walk.creations) {
-      if (!roleIn(c, root)) continue;
-      for (const w of [c.creator, c.signer]) if (w !== root && !together.has(w)) together.set(w, c);
-    }
-    for (const c of walk.alongside) for (const w of [c.creator, c.signer]) if (w !== root && !together.has(w)) together.set(w, c);
-    for (const [w, c] of together) {
+    for (const [w, c] of coLaunchers(walk, root)) {
       if (known.has(w)) continue;
       known.add(w);
       links.push({ wallet: w, relation: 'launched-together', via: null, evidence: { tx: c.signature, at: c.blockTime }, launches: null, launchesComplete: false });
@@ -275,4 +269,19 @@ export async function clusterOf(
 
   const base = { root, links, stops, siblingsChecked: checked.length, siblingsUnchecked: ordered.length - checked.length, payoutFunders, coLaunchersSkipped, sources };
   return { ...base, summary: summariseCluster(base) };
+}
+
+/**
+ * The other wallets in launch transactions `wallet` signed or paid for: their creator, signer and fee payer, each with
+ * the first such launch as evidence. A launch it only appears in proves nothing: strangers name famous wallets as
+ * creator and airdrop them new tokens. For one well-known deployer, all 35 wallets linked that way on 2026-12-07 came
+ * from transactions it neither signed nor paid for.
+ */
+export function coLaunchers(walk: { creations: Creation[]; alongside: Creation[] }, wallet: string): Map<string, Creation> {
+  const out = new Map<string, Creation>();
+  for (const c of [...walk.creations, ...walk.alongside]) {
+    if (c.signer !== wallet && c.feePayer !== wallet) continue;
+    for (const w of [c.creator, c.signer, c.feePayer]) if (w !== wallet && !out.has(w)) out.set(w, c);
+  }
+  return out;
 }

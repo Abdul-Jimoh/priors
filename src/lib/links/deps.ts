@@ -2,7 +2,7 @@ import { CoinGecko, NATIVE_SOL } from '../coingecko';
 import { roleIn } from '../solana/creations';
 import type { Rpc } from '../solana/rpc';
 import { walkCreations } from '../solana/walker';
-import type { ClusterDeps } from './cluster';
+import { coLaunchers, type ClusterDeps } from './cluster';
 import { firstFunding, fundingDeps } from './funding';
 import { hubDeps, hubProfile } from './hub';
 
@@ -28,13 +28,7 @@ export function clusterDeps(rpc: Rpc, cg: CoinGecko): ClusterDeps {
     },
     launches: async (w) => {
       const walk = await walkCreations(rpc, w, { maxTransactions: LINKED_WALLET_TXS });
-      const partners = new Set<string>();
-      for (const c of walk.creations) {
-        if (c.creator === w && c.signer !== w) partners.add(c.signer);
-        if (c.signer === w && c.creator !== w) partners.add(c.creator);
-      }
-      for (const c of walk.alongside) partners.add(c.creator);
-      return { created: walk.creations.filter((c) => roleIn(c, w) === 'created').length, complete: walk.complete, partners: partners.size };
+      return { created: walk.creations.filter((c) => roleIn(c, w) === 'created').length, complete: walk.complete, partners: coLaunchers(walk, w).size };
     },
   };
 }

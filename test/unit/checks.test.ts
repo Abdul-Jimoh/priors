@@ -51,7 +51,7 @@ describe('Checks', () => {
     const events = await first;
     expect(events.map((e) => e.type)).toEqual(['progress', 'progress', 'result']);
     expect(events.at(-1)).toMatchObject({ type: 'result', cached: false, result: { input: A } });
-    expect(cache.map.get(`check:v6:${A}`)?.ttl).toBe(30 * 60_000);
+    expect(cache.map.get(`check:v7:${A}`)?.ttl).toBe(30 * 60_000);
 
     const again = await collect(checks.events(A));
     expect(again).toEqual([{ type: 'result', result: { input: A, wallet: A }, cached: true }]);
@@ -168,7 +168,7 @@ describe('ndjson', () => {
     await reader.cancel();
     runs[0].finish();
     await tick();
-    expect(cache.map.has(`check:v6:${A}`)).toBe(true);
+    expect(cache.map.has(`check:v7:${A}`)).toBe(true);
   });
 });
 

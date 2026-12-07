@@ -1,13 +1,14 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
-import { clusterOf, RELAY_MAX_SIGNATURES, SERVICE_PARTNERS, type Cluster, type ClusterDeps, type LaunchCount, type Payment } from '@/lib/links/cluster';
+import { clusterOf, coLaunchers, RELAY_MAX_SIGNATURES, SERVICE_PARTNERS, type Cluster, type ClusterDeps, type LaunchCount, type Payment } from '@/lib/links/cluster';
 import type { Funding } from '@/lib/links/funding';
 import type { HubProfile } from '@/lib/links/hub';
 import type { Creation } from '@/lib/solana/creations';
 
-// Real runs recorded 2026-12-06 by `npx tsx scripts/cluster.ts <wallet> --record <label>`: every answer the
-// cluster was given (Helius + CoinGecko), replayed here.
+// Real runs recorded 2026-12-07 by `npx tsx scripts/cluster.ts <wallet> --record <label>`: every answer the
+// cluster was given (Helius + CoinGecko), replayed here. Their `result` field is what the cluster said when recorded,
+// before launched-together required the deployer's signature (2026-12-07); the tests state today's answer.
 type Recorded = { wallet: string; recordedAt: number; likelyService: boolean; creations: Creation[]; alongside: Creation[]; calls: Record<string, unknown>; result: Cluster };
 const load = (prefix: string): Recorded => {
   const f = readdirSync('test/fixtures/links/cluster').find((x) => x.startsWith(prefix))!;
@@ -28,30 +29,36 @@ function replay(j: Recorded): ClusterDeps {
 }
 
 describe('clusters of real deployers', () => {
-  it('stops at a hub funder, and finds the wallet it launched tokens with', async () => {
+  it('stops at a hub funder, and does not link a wallet whose launches it only appears in', async () => {
     const j = load('hubfunded-');
     const c = await clusterOf(replay(j), j.wallet, j);
-    expect(c).toEqual(j.result);
+    expect(c.stops).toEqual(j.result.stops);
     expect(c.stops).toEqual([expect.objectContaining({ wallet: 'FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT', kind: 'hub' })]);
-    expect(c.links).toEqual([expect.objectContaining({ wallet: 'ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g', relation: 'launched-together' })]);
-    // The tie is a transaction in the deployer's own history in which the other wallet launched a token.
-    expect(j.alongside.some((a) => a.creator === c.links[0].wallet && a.signature === c.links[0].evidence.tx)).toBe(true);
-    expect(c.summary).toMatch(/The trail stops there\. It launched tokens in the same transactions as 1 other wallet\.$/);
+    // ADXVTeBC… launched tokens in transactions that list this deployer, but the deployer neither signed nor paid
+    // for any of them: that is no tie anyone can check, so it is not a link (it was, before 2026-12-07).
+    const adxv = 'ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g';
+    expect(j.alongside.filter((a) => a.creator === adxv).every((a) => a.signer !== j.wallet && a.feePayer !== j.wallet)).toBe(true);
+    expect(j.alongside.some((a) => a.creator === adxv)).toBe(true);
+    expect(c.links).toEqual([]);
+    expect(c.summary).toMatch(/The trail stops there\.$/);
   });
 
   it('follows a real funder, does not tie together the hundreds of wallets it paid, and does not link a launch platform', async () => {
     const j = load('platform-');
     const c = await clusterOf(replay(j), j.wallet, j);
-    expect(c).toEqual(j.result);
     expect(c.links[0]).toMatchObject({ relation: 'funded-this-wallet', wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM' });
     // Dv34… paid 250+ wallets in the two weeks around funding this one: a payout pattern, so none are checked.
     expect(c.payoutFunders).toEqual([{ wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM', recipients: expect.any(Number), payments: expect.any(Number), atLeast: true }]);
     expect(c.payoutFunders[0].recipients).toBeGreaterThanOrEqual(100);
     expect(c.siblingsChecked).toBe(0);
     expect(c.links.some((l) => l.relation === 'funded-by-same-wallet')).toBe(false);
-    const platform = c.stops.find((s) => s.kind === 'launch-service')!;
-    expect(platform.wallet).toBe('BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv');
-    expect(c.links.some((l) => l.wallet === platform.wallet)).toBe(false);
+    // It signed and paid for launches naming EUZ4HKd6… as creator: a tie anyone can open.
+    const together = c.links.find((l) => l.relation === 'launched-together')!;
+    expect(together.wallet).toBe('EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8');
+    const tx = j.creations.find((x) => x.signature === together.evidence.tx)!;
+    expect(tx).toMatchObject({ creator: together.wallet, signer: j.wallet, feePayer: j.wallet });
+    // The BAGS platform only appears in its transactions; it is neither linked nor needed as a stop.
+    expect([...c.links, ...c.stops].some((x) => x.wallet === 'BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv')).toBe(false);
     expect(c.summary).toMatch(/^Its first SOL \(9\.80 SOL\) came from Dv34…QvKM\./);
   });
 });
@@ -89,8 +96,8 @@ function worldDeps(w: World): ClusterDeps & { launchReads: string[] } {
   };
 }
 
-const launch = (creator: string, signer: string, i: number): Creation => ({
-  mint: `M${i}`, creator, signer, feePayer: signer, launchpad: 'pump.fun', instruction: 'create_v2', signature: `launch-${i}`, blockTime: T,
+const launch = (creator: string, signer: string, i: number, feePayer = signer): Creation => ({
+  mint: `M${i}`, creator, signer, feePayer, launchpad: 'pump.fun', instruction: 'create_v2', signature: `launch-${i}`, blockTime: T,
 });
 
 describe('money trails', () => {
@@ -168,7 +175,7 @@ describe('payout funders', () => {
 describe('busy wallets reached other ways', () => {
   it('a hub the funder paid, or one that launched with the deployer, is a stop, not a link', async () => {
     const w: World = { fundedBy: { [ROOT]: W(1) }, sigs: {}, hubs: new Set([W(9), W(8)]), paid: { [W(1)]: [W(9), W(10)] }, launched: { [W(9)]: 3, [W(10)]: 2, [W(8)]: 1 }, partners: {} };
-    const c = await clusterOf(worldDeps(w), ROOT, { creations: [launch(ROOT, W(8), 1)], alongside: [] });
+    const c = await clusterOf(worldDeps(w), ROOT, { creations: [launch(ROOT, W(8), 1, ROOT)], alongside: [] });
     expect(c.links.map((l) => [l.wallet, l.relation])).toEqual([
       [W(1), 'funded-this-wallet'],
       [W(10), 'funded-by-same-wallet'],
@@ -185,9 +192,22 @@ describe('busy wallets reached other ways', () => {
 describe('launched together', () => {
   it('a wallet that launches with many different wallets is a service: a stop, not a link', async () => {
     const w: World = { fundedBy: {}, sigs: {}, hubs: new Set(), paid: {}, launched: { [W(7)]: 2, [W(8)]: 400 }, partners: { [W(7)]: 1, [W(8)]: SERVICE_PARTNERS } };
-    const c = await clusterOf(worldDeps(w), ROOT, { creations: [launch(ROOT, W(7), 1)], alongside: [launch(W(8), W(8), 2)] });
+    const c = await clusterOf(worldDeps(w), ROOT, { creations: [launch(ROOT, W(7), 1, ROOT)], alongside: [launch(W(8), W(8), 2, ROOT)] });
     expect(c.links.map((l) => l.wallet)).toEqual([W(7)]);
     expect(c.stops).toEqual([expect.objectContaining({ wallet: W(8), kind: 'launch-service', evidence: { tx: 'launch-2', at: T } })]);
+  });
+
+  it('only launches the deployer signed or paid for tie it to anyone: appearing in one, or being named in one, does not', async () => {
+    const w: World = { fundedBy: {}, sigs: {}, hubs: new Set(), paid: {}, launched: {}, partners: {} };
+    const walk = {
+      creations: [launch(ROOT, W(5), 1), launch(W(6), ROOT, 2, W(7))],
+      alongside: [launch(W(8), W(8), 3), launch(W(9), W(9), 4, ROOT)],
+    };
+    // Named by W(5) without signing: nothing. Signed W(6)'s launch, paid by W(7): both. Only listed in W(8)'s: nothing.
+    // Paid for W(9)'s: W(9).
+    expect([...coLaunchers(walk, ROOT).keys()].sort()).toEqual([W(6), W(7), W(9)]);
+    const c = await clusterOf(worldDeps(w), ROOT, walk);
+    expect(c.links.map((l) => l.wallet).sort()).toEqual([W(6), W(7), W(9)]);
   });
 
   it('a deployer that signs launches for many wallets is not tied to them', async () => {
