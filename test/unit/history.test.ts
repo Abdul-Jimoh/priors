@@ -40,7 +40,8 @@ describe('creationHistory', () => {
       }),
       { numRuns: 120 },
     );
-  });
+    // Over a hundred walks with real fixture pages: about a second alone, several when the whole suite runs at once.
+  }, 30_000);
 
   it("a top-up keeps other wallets' launches the wallet took part in, like a fresh walk", async () => {
     const OTHER = 'SomeoneElse1111111111111111111111111111111';
@@ -106,5 +107,5 @@ describe('creationHistory', () => {
       }),
       { numRuns: 100 },
     );
-  });
+  }, 30_000);
 });
