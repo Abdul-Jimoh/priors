@@ -138,7 +138,7 @@ describe('deployerRecord on real tokens', () => {
     expect(r.launches.filter((l) => l.fate === null)).toHaveLength(2);
     const newest3 = [...list].sort((a, b) => b.blockTime! - a.blockTime!).slice(0, 3).map((c) => c.mint);
     expect(r.launches.filter((l) => l.fate).map((l) => l.mint)).toEqual(newest3);
-    expect(r.summary).toMatch(/Of the 3 most recent from before that,/);
+    expect(r.summary).toMatch(/Of the 3 most recent,/);
   });
 
   it('does not spend the judging budget on launches from the last day', async () => {
@@ -261,6 +261,14 @@ describe('the checked token', () => {
     const r = await deployerRecord(d, WALLET, { token: real('flat') });
     expect(r.token).toEqual(r.launches.find((l) => l.mint === FIX.flat.mint));
     expect(d.marketCalls.filter((m) => m === FIX.flat.mint)).toHaveLength(1);
+  });
+
+  it('says "from before that" only after a sentence about the last day', async () => {
+    const older = ['collapse', 'old', 'flat', 'old2', 'flat2'];
+    const r = await deployerRecord(deps(older.map(real)), WALLET, { maxJudged: 2 });
+    expect(r.summary).toMatch(/^This wallet launched 5 tokens\. Of the 2 most recent, /);
+    const withNew = await deployerRecord(deps([...older, 'new'].map(real)), WALLET, { maxJudged: 2 });
+    expect(withNew.summary).toMatch(/too soon to judge\. Of the 2 most recent from before that, /);
   });
 
   it('a record from a history that was not read to its start says how much was read', async () => {

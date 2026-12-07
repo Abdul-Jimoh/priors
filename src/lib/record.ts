@@ -142,7 +142,7 @@ function summariseOwn(r: Omit<DeployerRecord, 'summary'>): string {
   // CoinGecko not listing a token suggests it never traded; it does not prove it.
   if (f['not-tracked']) parts.push(`${f['not-tracked']} ${f['not-tracked'] === 1 ? 'has' : 'have'} no trading data on CoinGecko`);
   const of =
-    judgedPast < past ? ` Of the ${judgedPast} most recent from before that,` : tooNew ? ' Of the older ones,' : ' Of those,';
+    judgedPast < past ? ` Of the ${judgedPast} most recent${tooNew ? ' from before that' : ''},` : tooNew ? ' Of the older ones,' : ' Of those,';
   const life =
     r.medianActiveSeconds === null
       ? ''
