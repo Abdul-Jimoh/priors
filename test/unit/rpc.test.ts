@@ -43,6 +43,50 @@ describe('SolanaRpc', () => {
     expect(html.calls()).toBe(1);
   });
 
+  it('keeps at most maxInFlight requests open at once', async () => {
+    let open = 0;
+    let most = 0;
+    const rpc = new SolanaRpc({
+      url: URL_WITH_KEY,
+      limiter: new RateLimiter({ capacity: 1000, perWindow: 1000, windowMs: 1 }),
+      maxInFlight: 3,
+      fetch: (async () => {
+        open++;
+        most = Math.max(most, open);
+        await new Promise((r) => setTimeout(r, 5));
+        open--;
+        return json({ result: 1 });
+      }) as typeof fetch,
+    });
+    await Promise.all(Array.from({ length: 12 }, () => rpc.call('getSlot', [])));
+    expect(most).toBe(3);
+  });
+
+  it('waits as long as a rate-limited reply asks, and releases its slot while waiting', async () => {
+    const waits: number[] = [];
+    const rpc = new SolanaRpc({
+      url: URL_WITH_KEY,
+      limiter: new RateLimiter({ capacity: 1000, perWindow: 1000, windowMs: 1 }),
+      maxInFlight: 1,
+      sleep: async (ms) => { waits.push(ms); },
+      fetch: (async () => (waits.length ? json({ result: 'ok' }) : new Response('{}', { status: 429, headers: { 'retry-after': '7' } }))) as typeof fetch,
+    });
+    expect(await rpc.call('getSlot', [])).toBe('ok');
+    expect(waits).toEqual([7000]);
+    // One slot, so a second call could only finish if the first released it.
+    expect(await rpc.call('getSlot', [])).toBe('ok');
+  });
+
+  it('calls a reply still downloading at the timeout a timeout, and retries it', async () => {
+    const timeout = Object.assign(new Error('The operation was aborted due to timeout'), { name: 'TimeoutError' });
+    // A 200 whose body is still arriving when the timeout fires: reading it rejects with the timeout.
+    const slow = () => Object.defineProperty(new Response('{}'), 'json', { value: () => Promise.reject(timeout) });
+    const s = setup([slow(), slow(), json({ result: 3 })]);
+    expect(await s.rpc.call('getSlot', [])).toBe(3);
+    const gaveUp = setup(Array.from({ length: 5 }, slow));
+    await expect(gaveUp.rpc.call('getSlot', [])).rejects.toThrow(/timed out reading the reply/);
+  });
+
   it('does not retry a bad request', async () => {
     const s = setup([json({ error: { code: -32602, message: 'invalid params' } })]);
     await expect(s.rpc.call('getSlot', [])).rejects.toBeInstanceOf(RpcError);
