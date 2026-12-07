@@ -36,6 +36,22 @@ describe('who launched a token', () => {
     expect(JSON.stringify(j.firstTxs)).not.toContain(j.cgDeveloper);
   });
 
+  it('follows the wallet that signed the launch when the named creator did not sign it, and says so', async () => {
+    // A real pump.fun create_v2 (test/fixtures/tx) that names a creator who neither signed nor paid for it.
+    const dir = 'test/fixtures/tx';
+    const tx = JSON.parse(readFileSync(`${dir}/${readdirSync(dir).find((f) => f.startsWith('create-pump-fun-create-v2-other-creator-'))}`, 'utf8')).tx as ParsedTx;
+    const mint = '6dbNUBfQMx4Wcb6iioUa2Kr7avUf8HDRpE6w8kpFBpfx';
+    const d = await resolveDeployer({ firstTxs: async () => [tx], cgDeveloper: async () => ({ developer: null, source: null }) }, mint);
+    expect(d.launch?.creator).toBe('HuAiV7DT7TDWvRekmi8YxMetbeyEpogzBu51SaWr1BjW');
+    expect(d.wallet).toBe('ydmVZVRtJMEgM7toC41DzgpvVdeM7tejHhGqoPPD1g5');
+    expect(d.note).toBe('The launch named HuAi…1BjW as its creator, but that wallet did not sign it; ydmV…D1g5 did, so this record follows ydmV…D1g5.');
+
+    // CoinGecko naming the named creator is a disagreement with the wallet followed.
+    const cg = await resolveDeployer({ firstTxs: async () => [tx], cgDeveloper: async () => ({ developer: 'HuAiV7DT7TDWvRekmi8YxMetbeyEpogzBu51SaWr1BjW', source: null }) }, mint);
+    expect(cg.agrees).toBe(false);
+    expect(cg.note).toMatch(/^CoinGecko lists HuAi…1BjW as the developer, but the token was launched by ydmV…D1g5 on chain\. This record follows the wallet that launched it\. The launch named/);
+  });
+
   it("falls back to CoinGecko's developer when the creation is not found, and says so", async () => {
     const j = load('agrees-');
     const d = await resolveDeployer(deps(j, { firstTxs: [] }), j.mint);

@@ -1,6 +1,6 @@
 import { APIError } from '@coingecko/coingecko-typescript';
 import type { CoinGecko, Source } from './coingecko';
-import { parseCreations, type Creation, type ParsedTx } from './solana/creations';
+import { parseCreations, roleIn, type Creation, type ParsedTx } from './solana/creations';
 import type { Rpc } from './solana/rpc';
 import { FULL, type Page } from './solana/walker';
 
@@ -16,7 +16,10 @@ export interface DeployerDeps {
 
 export interface Deployer {
   mint: string;
-  /** The wallet whose record is read: the on-chain creator when the creation was found, else CoinGecko's developer. */
+  /**
+   * The wallet whose record is read: the on-chain creator when the creation was found (or the wallet that signed it,
+   * when the named creator did not), else CoinGecko's developer.
+   */
   wallet: string | null;
   /** The token's creation, read from the chain (null when not found, e.g. an unknown launchpad). */
   launch: Creation | null;
@@ -41,12 +44,20 @@ export async function resolveDeployer(deps: DeployerDeps, mint: string): Promise
   const [txs, cg] = await Promise.all([deps.firstTxs(mint), deps.cgDeveloper(mint)]);
   const launch = txs.flatMap((t) => parseCreations(t)).find((c) => c.mint === mint) ?? null;
   const cgDeveloper = cg.developer;
-  const wallet = launch?.creator ?? cgDeveloper;
-  const agrees = launch && cgDeveloper ? launch.creator === cgDeveloper : null;
+  // Anyone can name any wallet as a launch's creator; a named creator that did not sign is not followed.
+  const onlyNamed = launch !== null && roleIn(launch, launch.creator) === 'named-by-another-wallet';
+  const launcher = launch ? (onlyNamed ? launch.signer : launch.creator) : null;
+  const wallet = launcher ?? cgDeveloper;
+  const agrees = launcher && cgDeveloper ? launcher === cgDeveloper : null;
+  const namedNote = onlyNamed
+    ? `The launch named ${short(launch!.creator)} as its creator, but that wallet did not sign it; ${short(launch!.signer)} did, so this record follows ${short(launch!.signer)}.`
+    : null;
   const note =
     agrees === false
-      ? `CoinGecko lists ${short(cgDeveloper!)} as the developer, but the token was created by ${short(launch!.creator)} on chain. This record follows the wallet that created it.`
-      : !launch && cgDeveloper
+      ? `CoinGecko lists ${short(cgDeveloper!)} as the developer, but the token was ${onlyNamed ? 'launched' : 'created'} by ${short(launcher!)} on chain. This record follows the wallet that ${onlyNamed ? 'launched' : 'created'} it.${namedNote ? ` ${namedNote}` : ''}`
+      : namedNote
+        ? namedNote
+        : !launch && cgDeveloper
         ? `The token's creation was not found on chain (it may use a launchpad Priors does not read yet), so this record follows the developer CoinGecko lists.`
         : null;
   return { mint, wallet, launch, cgDeveloper, agrees, note, sources: cg.source ? [cg.source] : [] };
