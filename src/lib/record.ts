@@ -48,6 +48,8 @@ export interface DeployerRecord {
   wallet: string;
   scan: { transactions: number; complete: boolean; readSince: number | null; oldest: number | null; newest: number | null };
   launches: Launch[];
+  /** Launches by other wallets that named this one as creator without its signature: not counted as its own. */
+  namedByOthers: number;
   /** The checked token's own launch and fate (RecordOptions.token), or null. */
   token: Launch | null;
   created: number;
@@ -105,6 +107,14 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 /** One plain sentence or two, built only from the counts. States facts about the wallet, never about a person. */
 export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
+  const n = r.namedByOthers;
+  const named = n
+    ? ` ${n === 1 ? 'One more launch' : `${n} more launches`} by other wallets named this one as creator without its signature; ${n === 1 ? 'it is' : 'they are'} not counted, since anyone can name any wallet.`
+    : '';
+  return summariseOwn(r) + named;
+}
+
+function summariseOwn(r: Omit<DeployerRecord, 'summary'>): string {
   const total = r.created + r.signedForOthers;
   if (total === 0) {
     const scope = r.scan.complete ? '' : ' in the history we read';
@@ -152,9 +162,10 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   if (!Number.isInteger(concurrency) || concurrency < 1) throw new RangeError('concurrency must be a whole number, 1 or more');
   const walk = await deps.walk(wallet);
 
-  const all = walk.creations
-    .map((c) => ({ c, role: roleIn(c, wallet) }))
-    .filter((x): x is { c: Creation; role: Role } => x.role !== null)
+  const roles = walk.creations.map((c) => ({ c, role: roleIn(c, wallet) }));
+  const namedByOthers = roles.filter((x) => x.role === 'named-by-another-wallet').length;
+  const all = roles
+    .filter((x): x is { c: Creation; role: Role } => x.role === 'created' || x.role === 'signed-for-another-wallet')
     .sort((a, b) => (b.c.blockTime ?? 0) - (a.c.blockTime ?? 0));
 
   // Launches from the last day are too new to judge whatever their market says: mark them without a market call,
@@ -205,7 +216,7 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
 
   const launchOf = (c: Creation, fate: FateResult | null): Launch => ({
     mint: c.mint, launchpad: c.launchpad, instruction: c.instruction, signature: c.signature, blockTime: c.blockTime,
-    role: roleIn(c, wallet) ?? 'created', creator: c.creator, fate,
+    role: roleIn(c, wallet) === 'signed-for-another-wallet' ? 'signed-for-another-wallet' : 'created', creator: c.creator, fate,
   });
   const token = tokenInWalk ? launchOf(tokenInWalk, fateOf.get(tokenInWalk) ?? null) : extra ? launchOf(extra, extraFate) : null;
 
@@ -226,6 +237,7 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     wallet,
     scan: { transactions: walk.transactions, complete: walk.complete, readSince: walk.readSince, oldest: walk.oldest, newest: walk.newest },
     launches,
+    namedByOthers,
     token,
     created,
     signedForOthers,

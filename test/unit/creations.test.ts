@@ -72,11 +72,12 @@ describe('parseCreations on real transactions', () => {
     expect(roleIn(c, c.signer)).toBe('signed-for-another-wallet');
   });
 
-  it('pump.fun create_v2 naming another wallet: credited to both, with the right roles', () => {
+  it('pump.fun create_v2 naming another wallet that did not sign: the signer launched it; the named wallet is only named', () => {
     const tx = load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo'));
     const [c] = parseCreations(tx);
     expect(c).toMatchObject({ creator: OTHER_CREATOR, signer: OTHER_SIGNER, mint: OTHER_MINT });
-    expect(roleIn(c, OTHER_CREATOR)).toBe('created');
+    expect(c.feePayer).not.toBe(OTHER_CREATOR);
+    expect(roleIn(c, OTHER_CREATOR)).toBe('named-by-another-wallet');
     expect(roleIn(c, OTHER_SIGNER)).toBe('signed-for-another-wallet');
     expect(creationsBy(tx, OTHER_SIGNER)).toHaveLength(1);
     expect(roleIn(c, 'Someone')).toBeNull();

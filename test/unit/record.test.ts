@@ -194,9 +194,19 @@ describe('roles', () => {
   });
 
   it('ignores creations the wallet had no part in', async () => {
-    const stranger = { ...real('old'), creator: OTHER, signer: OTHER };
+    const stranger = { ...real('old'), creator: OTHER, signer: OTHER, feePayer: OTHER };
     const r = await deployerRecord(deps([real('collapse'), stranger]), WALLET);
     expect(r.launches.map((l) => l.mint)).toEqual([FIX.collapse.mint]);
+  });
+
+  it('does not count launches that only name it as creator: anyone can, and they are mentioned instead', async () => {
+    const named = { ...real('old'), creator: WALLET, signer: OTHER, feePayer: OTHER };
+    const paid = { ...real('flat'), creator: WALLET, signer: OTHER, feePayer: WALLET };
+    const r = await deployerRecord(deps([real('collapse'), named, paid]), WALLET);
+    expect(r.launches.map((l) => l.mint).sort()).toEqual([FIX.collapse.mint, FIX.flat.mint].sort());
+    expect(r.created).toBe(2);
+    expect(r.namedByOthers).toBe(1);
+    expect(r.summary).toMatch(/One more launch by other wallets named this one as creator without its signature; it is not counted, since anyone can name any wallet\.$/);
   });
 });
 

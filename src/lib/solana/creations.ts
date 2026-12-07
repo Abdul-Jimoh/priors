@@ -167,9 +167,15 @@ export function creationsBy(tx: ParsedTx, wallet: string): Creation[] {
   );
 }
 
-/** How `wallet` took part in a launch it is credited with. */
-export function roleIn(c: Creation, wallet: string): 'created' | 'signed-for-another-wallet' | null {
-  if (c.creator === wallet) return 'created';
-  if (c.signer === wallet) return 'signed-for-another-wallet';
+/**
+ * How `wallet` took part in a launch it is credited with. A wallet created a launch only if it signed or paid for it:
+ * a launchpad lets anyone name any wallet as creator, so being named alone ('named-by-another-wallet') proves nothing,
+ * and counting it would let anyone fill a stranger's record with dead tokens. Of about 1,900 launches by six deployers
+ * checked on 2026-12-07, the only such launches were 2 strangers' tokens naming a well-known deployer.
+ */
+export function roleIn(c: Creation, wallet: string): 'created' | 'signed-for-another-wallet' | 'named-by-another-wallet' | null {
+  const signed = c.signer === wallet || c.feePayer === wallet;
+  if (c.creator === wallet) return signed ? 'created' : 'named-by-another-wallet';
+  if (signed) return 'signed-for-another-wallet';
   return null;
 }
