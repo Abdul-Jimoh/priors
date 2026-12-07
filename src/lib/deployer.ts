@@ -33,8 +33,9 @@ const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
 
 /**
  * Who launched a token. The chain is the source of truth: the wallet named as creator in the token's creation
- * transaction. CoinGecko's developer_address is checked against it; measured on new tokens it matched 50 of 58,
- * and where it differs the address it gives does not appear in the creation transaction at all.
+ * transaction. CoinGecko's developer_address is checked against it. On fresh tokens it matched 30 of 35 and 35 of 39
+ * (test/fixtures/funders/cluster-sample-2026-12-06.json and -07.json, field cgAgrees); where it differs, the address it
+ * gives does not appear in the creation transaction at all (test/fixtures/deployer/differs-*.json).
  */
 export async function resolveDeployer(deps: DeployerDeps, mint: string): Promise<Deployer> {
   const [txs, cg] = await Promise.all([deps.firstTxs(mint), deps.cgDeveloper(mint)]);

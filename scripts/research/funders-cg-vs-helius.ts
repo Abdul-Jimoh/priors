@@ -1,6 +1,8 @@
 // Does CoinGecko's wallet transfers endpoint name the same first funder as the chain itself (Helius)?
 // For each deployer: Helius reads its oldest transactions (top-level and inner instructions) for the first SOL
 // that reached it; CoinGecko is asked for incoming native SOL in a window around the deployer's first transaction.
+// Compares the very first SOL in, whatever the amount: it was recorded before the product ignored dust under
+// 0.01 SOL (src/lib/links/funding.ts MIN_FUNDING_SOL), and 4 of the 40 rows in the 2026-12-06 file are dust.
 // Usage: npx tsx scripts/research/funders-cg-vs-helius.ts [deployers=30]
 import { writeFileSync } from 'node:fs';
 import { cg } from '../verify/cg.ts';

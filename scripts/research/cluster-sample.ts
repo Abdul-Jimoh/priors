@@ -114,6 +114,8 @@ writeFileSync(
       source: 'scripts/research/cluster-sample.ts',
       requestedDeployers: N,
       deployers: rows.length,
+      // Rows whose check failed (an RPC error); they are kept, with the error, and count towards `deployers`.
+      errors: rows.filter((r) => 'error' in r).length,
       hubProfiles: profiles,
       rows,
     },
