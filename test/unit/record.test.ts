@@ -220,4 +220,12 @@ describe('the checked token', () => {
     expect(r.token).toEqual(r.launches.find((l) => l.mint === FIX.flat.mint));
     expect(d.marketCalls.filter((m) => m === FIX.flat.mint)).toHaveLength(1);
   });
+
+  it('a record from a history that was not read to its start says how much was read', async () => {
+    const d = deps(['collapse', 'flat'].map(real));
+    const walk = await d.walk(WALLET);
+    d.walk = async () => ({ ...walk, complete: false, transactions: 10_300 });
+    const r = await deployerRecord(d, WALLET);
+    expect(r.summary).toMatch(/^In the latest 10,300 transactions we read, this wallet launched 2 tokens\./);
+  });
 });

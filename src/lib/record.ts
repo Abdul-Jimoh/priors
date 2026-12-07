@@ -114,7 +114,8 @@ export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
     return `This wallet signed ${plural(r.signedForOthers, 'launch', 'launches')} for other wallets and created ${r.created} itself, so it looks like a launch service rather than a single launcher.`;
 
   const f = r.fates;
-  const lead = `This wallet launched ${plural(r.created, 'token')}${r.signedForOthers ? ` and signed ${plural(r.signedForOthers, 'launch', 'launches')} for other wallets` : ''}.`;
+  const scope = r.scan.complete ? '' : `In the latest ${r.scan.transactions.toLocaleString('en-US')} transactions we read, t`;
+  const lead = `${scope || 'T'}his wallet launched ${plural(r.created, 'token')}${r.signedForOthers ? ` and signed ${plural(r.signedForOthers, 'launch', 'launches')} for other wallets` : ''}.`;
   const tooNew = f['too-new'];
   const past = r.launches.length - tooNew; // every launch from the last day is marked too new
   const judgedPast = r.judged - tooNew;
