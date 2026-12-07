@@ -7,6 +7,7 @@ import type { MarketHistory } from '@/lib/fates/market';
 import type { Creation, ParsedTx } from '@/lib/solana/creations';
 import type { History } from '@/lib/solana/history';
 import { InvalidAddressError } from '@/lib/solana/address';
+import type { Source } from '@/lib/coingecko';
 
 // All real recordings: the token 9vxvQnC4… and its deployer AqqyVx… (scripts/record-deployer.ts), that deployer's
 // cluster run (scripts/cluster.ts --record) and market histories of its tokens (scripts/record-fates.ts).
@@ -70,6 +71,13 @@ describe('check', () => {
     expect(r.cluster!.links.map((l) => l.wallet)).toContain('ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g');
     expect(r.rpcHost).toBe('mainnet.helius-rpc.com');
 
+    // Every call is listed once, at the top: the record and links do not carry their own copies.
+    expect(r.record).not.toHaveProperty('sources');
+    expect(r.cluster).not.toHaveProperty('sources');
+    const endpoints = r.sources.map((s) => s.endpoint);
+    expect(endpoints.length).toBeGreaterThan(0);
+    expect(new Set(endpoints).size).toBe(endpoints.length);
+
     // Progress runs through the stages in order and ends with done; fates count up to their total.
     const stages = events.map((e) => e.stage).filter((s, i, a) => s !== a[i - 1]);
     expect(stages).toEqual(['deployer', 'history', 'fates', 'links', 'done']);
@@ -86,6 +94,16 @@ describe('check', () => {
     expect(r.wallet).toBe(RUN.wallet);
     expect(d.historyReads).toEqual([RUN.wallet]);
     expect(r.cluster).not.toBeNull();
+  });
+
+  it('lists an endpoint called at two stages once, at its first call', async () => {
+    const d = deps();
+    const first: Source = { provider: 'coingecko', endpoint: '/onchain/networks/solana/tokens/multi/x', fetchedAt: 'first', cached: false };
+    const again: Source = { ...first, fetchedAt: 'again', cached: true };
+    d.deployer.cgDeveloper = async (a) => ({ developer: a === TOKEN.mint ? TOKEN.cgDeveloper : null, source: first });
+    d.listed = async (mints) => ({ listed: new Set(mints.filter((m) => MARKETS.has(m))), sources: [again] });
+    const r = await check(d, TOKEN.mint);
+    expect(r.sources.filter((s) => s.endpoint === first.endpoint)).toEqual([first]);
   });
 
   it('refuses something that is not a Solana address before doing any work', async () => {

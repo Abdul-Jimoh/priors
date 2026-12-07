@@ -25,9 +25,10 @@ export interface CheckResult {
   deployer: Deployer | null;
   /** The wallet whose record this is (the token's deployer, or the wallet itself). Null when none was found. */
   wallet: string | null;
-  record: DeployerRecord | null;
-  cluster: Cluster | null;
-  /** Every CoinGecko call behind the answer, for "how we worked this out". */
+  /** The record and links without their own source lists: every call is in `sources` once. */
+  record: Omit<DeployerRecord, 'sources'> | null;
+  cluster: Omit<Cluster, 'sources'> | null;
+  /** Every CoinGecko call behind the answer, each endpoint once, for "how we worked this out". */
   sources: Source[];
   /** The Solana RPC host that history came from. */
   rpcHost: string | null;
@@ -86,18 +87,26 @@ export async function check(deps: CheckDeps, input: string, onProgress: (p: Prog
 
   const seconds = (now() - t0) / 1000;
   onProgress({ stage: 'done', seconds });
+  const { sources: _r, ...recordOnly } = record;
+  const { sources: _c, ...clusterOnly } = cluster;
   return {
     input,
     kind: isToken ? 'token' : 'wallet',
     deployer: isToken ? who : null,
     wallet,
-    record,
-    cluster,
-    sources,
+    record: recordOnly,
+    cluster: clusterOnly,
+    sources: uniqueSources(sources),
     rpcHost: deps.rpcHost ?? null,
     checkedAt: Math.floor(t0 / 1000),
     seconds,
   };
+}
+
+/** One entry per endpoint, keeping the first time it was called. */
+function uniqueSources(sources: Source[]): Source[] {
+  const seen = new Set<string>();
+  return sources.filter((s) => !seen.has(s.endpoint) && (seen.add(s.endpoint), true));
 }
 
 /** CheckDeps over Helius, CoinGecko and the cache. */
