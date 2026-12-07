@@ -18,6 +18,13 @@ export const RULES = {
   neverTookOffMaxVolumeUsd: 1_000,
   /** "Still trading": at least this much traded in the last 24 hours, and not 90% below its peak. */
   stillTradingMinVolume24hUsd: 1_000,
+  /**
+   * "Actively traded": a minute or hour candle with at least this much volume. Dead tokens keep drawing stray trades
+   * worth cents for months; counting those, half of one deployer's tokens "stopped" 639 days after launch rather than
+   * 18.5 hours, while fresh deployers barely moved (9 → 2 minutes, 9 → 4 minutes). Evidence:
+   * test/fixtures/research/stray-trades-2026-12-07.json, from scripts/research/stray-trades.ts.
+   */
+  activeMinCandleUsd: 10,
 } as const;
 
 export type Fate =
@@ -42,6 +49,8 @@ export interface FateFacts {
   /** End of the first later candle that closed above the peak it had fallen from: the fall did not last. */
   recoveredAt: number | null;
   lastTradeAt: number | null;
+  /** Start of the last candle with at least RULES.activeMinCandleUsd traded: when it was last actively traded. */
+  lastActiveAt: number | null;
   lifetimeVolumeUsd: number;
   /** True when hourly data reaches the token's first hour, so lifetime volume is complete. */
   volumeComplete: boolean;
@@ -118,6 +127,8 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
 
   const traded = all.filter((c) => c.volumeUsd > 0);
   const lastTradeAt = traded.length ? Math.max(...traded.map((c) => c.t)) : null;
+  const active = all.filter((c) => c.volumeUsd >= RULES.activeMinCandleUsd);
+  const lastActiveAt = active.length ? Math.max(...active.map((c) => c.t)) : null;
   const lifetimeVolumeUsd = hour.reduce((s, c) => s + c.volumeUsd, 0);
   // Hour data is the latest 1,000 trading hours; if a pool has fewer, they reach back to its launch.
   const volumeComplete = h.pools.every((p) => p.hour.length < 1000);
@@ -150,6 +161,7 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
     fellBelowFractionAt: fellAt,
     recoveredAt,
     lastTradeAt,
+    lastActiveAt,
     lifetimeVolumeUsd,
     volumeComplete,
     firstDataAt,

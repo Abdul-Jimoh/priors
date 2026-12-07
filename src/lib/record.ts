@@ -54,9 +54,9 @@ export interface DeployerRecord {
   signedForOthers: number;
   judged: number;
   fates: Record<Fate, number>;
-  /** Judged launches with no trade in the last STOPPED_QUIET_SECONDS: they have stopped trading. */
+  /** Judged launches not actively traded (RULES.activeMinCandleUsd) in the last STOPPED_QUIET_SECONDS. */
   stopped: number;
-  /** Median time from launch to last trade, over the launches that stopped trading. */
+  /** Median time from launch to the last actively traded candle, over the launches that stopped. */
   medianActiveSeconds: number | null;
   /** Most launches were signed for other wallets: this looks like a launch service, not one launcher. */
   likelyService: boolean;
@@ -136,9 +136,11 @@ export function summarise(r: Omit<DeployerRecord, 'summary'>): string {
   const life =
     r.medianActiveSeconds === null
       ? ''
-      : r.stopped < judgedPast - f['not-tracked']
-        ? ` Of those no longer trading, half stopped within ${fmtDuration(r.medianActiveSeconds)} of launch.`
-        : ` Half stopped trading within ${fmtDuration(r.medianActiveSeconds)} of launch.`;
+      : r.stopped === 1
+        ? ` The one no longer actively traded stopped ${fmtDuration(r.medianActiveSeconds)} after launch.`
+        : r.stopped < judgedPast - f['not-tracked']
+          ? ` Of those no longer actively traded, half stopped within ${fmtDuration(r.medianActiveSeconds)} of launch.`
+          : ` Half stopped being actively traded within ${fmtDuration(r.medianActiveSeconds)} of launch.`;
   return `${lead}${recent}${of} ${parts.join(', ')}.${life}`;
 }
 
@@ -211,14 +213,14 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   for (const l of launches) if (l.fate) fates[l.fate.fate]++;
   const created = launches.filter((l) => l.role === 'created').length;
   const signedForOthers = launches.length - created;
-  // Stopped: judged, traded at some point, and nothing since. lastTradeAt is a candle's start; allow the full hour.
+  // Stopped: judged, actively traded at some point, and not since. lastActiveAt is a candle's start; allow the full hour.
   const stoppedLaunches = launches.filter((l) => {
-    const t = l.fate && l.fate.fate !== 'too-new' && l.fate.fate !== 'not-tracked' ? l.fate.facts.lastTradeAt : null;
+    const t = l.fate && l.fate.fate !== 'too-new' && l.fate.fate !== 'not-tracked' ? l.fate.facts.lastActiveAt : null;
     return t !== null && t !== undefined && now - (t + 3600) >= STOPPED_QUIET_SECONDS;
   });
   const active = stoppedLaunches
     .filter((l) => l.blockTime !== null)
-    .map((l) => Math.max(0, l.fate!.facts.lastTradeAt! + 60 - l.blockTime!));
+    .map((l) => Math.max(0, l.fate!.facts.lastActiveAt! + 60 - l.blockTime!));
 
   const base = {
     wallet,

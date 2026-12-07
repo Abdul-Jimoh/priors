@@ -50,7 +50,7 @@ describe('deployerRecord on real tokens', () => {
     expect(r.judged).toBe(6);
     expect(r.fates).toMatchObject({ 'collapsed-within-a-day': 2, 'never-took-off': 2, faded: 1, 'too-new': 1 });
     expect(r.summary).toMatch(/^This wallet launched 6 tokens\. 1 was launched in the last day, too soon to judge\. Of the older ones, 2 fell 90% within 24 hours, 2 never took off, 1 faded\./);
-    expect(r.summary).toMatch(/Half stopped trading within/);
+    expect(r.summary).toMatch(/Half stopped being actively traded within/);
     expect(r.likelyService).toBe(false);
   });
 
@@ -60,7 +60,39 @@ describe('deployerRecord on real tokens', () => {
     expect(r.medianActiveSeconds).toBeNull();
     expect(r.summary).not.toMatch(/stopped/);
     const mixed = await deployerRecord(deps(['trading', 'collapse', 'old'].map(real)), WALLET);
-    expect(mixed.summary).toMatch(/Of those no longer trading, half stopped within .+ of launch\./);
+    expect(mixed.summary).toMatch(/Of those no longer actively traded, half stopped within .+ of launch\./);
+  });
+
+  // One token launched 30 days ago: $5,000 traded in the hour after its launch hour, then only stray trades of $0.50.
+  const strays = (strayAt: number[]) => {
+    const mint = 'Stray111111111111111111111111111111111111111'.slice(0, 44);
+    const T = NOW - 30 * 86_400;
+    const start = T - (T % 3600);
+    const candle = (t: number, v: number) => ({ t, open: 1, high: 1, low: 0.01, close: 0.01, volumeUsd: v });
+    const history: MarketHistory = {
+      mint, tracked: true, sources: [], fetchedAt: NOW,
+      pools: [{ address: 'P', dex: 'pumpswap', side: 'base', launchCurve: false, createdAt: T, reserveUsd: 0, volume24hUsd: 0,
+        minute: [], hour: [candle(start + 3600, 5_000), ...strayAt.map((t) => candle(t - (t % 3600), 0.5))], liquidityEvents: [] }],
+    };
+    const d: RecordDeps = { ...deps([]), walk: async () => ({ wallet: WALLET, creations: [creation(mint, T)], alongside: [], transactions: 1, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] }),
+      listed: async (m) => ({ listed: new Set(m), sources: [] }), market: async () => history };
+    return { d, T, start };
+  };
+
+  it('stray trades worth cents after a token died do not count as trading: it stopped when real trading did', async () => {
+    const { d, T, start } = strays([NOW - 20 * 86_400, NOW - 3 * 86_400]);
+    const r = await deployerRecord(d, WALLET);
+    expect(r.launches[0].fate!.facts.lastTradeAt).toBe(NOW - 3 * 86_400 - ((NOW - 3 * 86_400) % 3600));
+    expect(r.stopped).toBe(1);
+    expect(r.medianActiveSeconds).toBe(start + 3600 + 60 - T);
+    expect(r.medianActiveSeconds).toBeGreaterThan(0);
+    expect(r.summary).toMatch(/The one no longer actively traded stopped .+ after launch\./);
+    expect(r.summary).not.toMatch(/[Hh]alf/);
+  });
+
+  it('a stray trade today still leaves the token stopped, and $10 in a candle counts as active', async () => {
+    expect((await deployerRecord(strays([NOW - 3_600]).d, WALLET)).stopped).toBe(1);
+    expect(RULES.activeMinCandleUsd).toBe(10);
   });
 
   it('a faded token that still traded recently has not stopped trading', async () => {
