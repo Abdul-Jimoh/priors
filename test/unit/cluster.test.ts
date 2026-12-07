@@ -45,7 +45,7 @@ describe('clusters of real deployers', () => {
     expect(c).toEqual(j.result);
     expect(c.links[0]).toMatchObject({ relation: 'funded-this-wallet', wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM' });
     // Dv34… paid 250+ wallets in the two weeks around funding this one: a payout pattern, so none are checked.
-    expect(c.payoutFunders).toEqual([{ wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM', recipients: expect.any(Number), atLeast: true }]);
+    expect(c.payoutFunders).toEqual([{ wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM', recipients: expect.any(Number), payments: expect.any(Number), atLeast: true }]);
     expect(c.payoutFunders[0].recipients).toBeGreaterThanOrEqual(100);
     expect(c.siblingsChecked).toBe(0);
     expect(c.links.some((l) => l.relation === 'funded-by-same-wallet')).toBe(false);
@@ -142,9 +142,18 @@ describe('payout funders', () => {
     const d = worldDeps(w);
     const c = await clusterOf(d, ROOT, { creations: [], alongside: [] });
     expect(c.links.map((l) => l.wallet)).toEqual([W(1)]);
-    expect(c.payoutFunders).toEqual([{ wallet: W(1), recipients: 100, atLeast: false }]);
+    expect(c.payoutFunders).toEqual([{ wallet: W(1), recipients: 100, payments: 100, atLeast: false }]);
     expect(d.launchReads).toEqual([W(1)]);
     expect(c.summary).toMatch(/paid SOL to 100 wallets in the two weeks around then, like a payout service/);
+  });
+
+  it('a funder with more payments than one page holds is not checked either, even to few wallets', async () => {
+    const w: World = { fundedBy: { [ROOT]: W(1) }, sigs: {}, hubs: new Set(), paid: { [W(1)]: [W(100), W(101)] }, launched: { [W(100)]: 5 }, partners: {} };
+    const d = worldDeps(w);
+    const c = await clusterOf({ ...d, paid: async (x, f, t) => ({ ...(await d.paid(x, f, t)), more: true }) }, ROOT, { creations: [], alongside: [] });
+    expect(c.payoutFunders).toEqual([{ wallet: W(1), recipients: 2, payments: 2, atLeast: true }]);
+    expect(c.links.map((l) => l.wallet)).toEqual([W(1)]);
+    expect(c.summary).toMatch(/made more than 2 SOL payments in the two weeks around then/);
   });
 
   it('99 wallets is still a group worth checking', async () => {
@@ -153,6 +162,23 @@ describe('payout funders', () => {
     const c = await clusterOf(worldDeps(w), ROOT, { creations: [], alongside: [] });
     expect(c.payoutFunders).toEqual([]);
     expect(c.links.map((l) => l.wallet)).toContain(W(100));
+  });
+});
+
+describe('busy wallets reached other ways', () => {
+  it('a hub the funder paid, or one that launched with the deployer, is a stop, not a link', async () => {
+    const w: World = { fundedBy: { [ROOT]: W(1) }, sigs: {}, hubs: new Set([W(9), W(8)]), paid: { [W(1)]: [W(9), W(10)] }, launched: { [W(9)]: 3, [W(10)]: 2, [W(8)]: 1 }, partners: {} };
+    const c = await clusterOf(worldDeps(w), ROOT, { creations: [launch(ROOT, W(8), 1)], alongside: [] });
+    expect(c.links.map((l) => [l.wallet, l.relation])).toEqual([
+      [W(1), 'funded-this-wallet'],
+      [W(10), 'funded-by-same-wallet'],
+    ]);
+    expect(c.stops.map((s) => [s.wallet, s.kind, s.onTrail])).toEqual([
+      [W(9), 'hub', false],
+      [W(8), 'hub', false],
+    ]);
+    expect(c.summary).toMatch(/2 wallets it was tied to are too busy to link people by/);
+    expect(c.summary).not.toMatch(/The trail stops there/);
   });
 });
 
@@ -202,6 +228,8 @@ describe('any cluster', () => {
         for (const s of c.stops) expect(wallets).not.toContain(s.wallet);
         // Nothing is linked through a hub.
         for (const l of c.links) if (l.via) expect(w.hubs.has(l.via)).toBe(false);
+        // Nor is any hub itself linked, however it was reached.
+        for (const l of c.links) expect(w.hubs.has(l.wallet)).toBe(false);
         expect(c.siblingsChecked).toBeLessThanOrEqual(5);
         if (likelyService) expect(c.links.some((l) => l.relation === 'launched-together')).toBe(false);
         expect(c.summary).not.toMatch(/scam|rug|fraud|thief|criminal|steal|insider|sybil/i);

@@ -35,6 +35,8 @@ export interface ClusterStop {
   wallet: string;
   /** hub: too busy to link anyone by money. launch-service: launches with too many wallets to link anyone by launches. */
   kind: 'hub' | 'launch-service';
+  /** True for the stop on the deployer's funding trail; false for a wallet that would otherwise have been linked. */
+  onTrail: boolean;
   reason: string;
   evidence: Evidence;
 }
@@ -50,7 +52,7 @@ export interface Cluster {
    * Funders that paid so many wallets around the time they funded the trail that those wallets are strangers to
    * each other (a payout service, an airdrop): their other recipients are not checked.
    */
-  payoutFunders: { wallet: string; recipients: number; atLeast: boolean }[];
+  payoutFunders: { wallet: string; recipients: number; payments: number; atLeast: boolean }[];
   /** True when launch-together ties were left out because the deployer signs launches for many wallets. */
   coLaunchersSkipped: boolean;
   summary: string;
@@ -121,7 +123,7 @@ export function summariseCluster(c: Omit<Cluster, 'summary'>): string {
   const out: string[] = [];
   const funder = c.links.find((l) => l.relation === 'funded-this-wallet');
   const upstream = c.links.find((l) => l.relation === 'funded-its-funder');
-  const stop = c.stops.find((s) => s.kind === 'hub');
+  const stop = c.stops.find((s) => s.kind === 'hub' && s.onTrail);
   if (funder) {
     const launched = funder.launches ? ` That wallet created ${funder.launchesComplete ? '' : 'at least '}${plural(funder.launches, 'token')} itself.` : '';
     out.push(`Its first SOL (${sol(funder.evidence.sol ?? 0)}) came from ${short(funder.wallet)}.${launched}`);
@@ -139,10 +141,17 @@ export function summariseCluster(c: Omit<Cluster, 'summary'>): string {
   else if (c.siblingsChecked) out.push(`None of the ${c.siblingsChecked} other wallets the same funder paid around then launched tokens.`);
 
   for (const p of c.payoutFunders)
-    out.push(`${short(p.wallet)} paid SOL to ${p.recipients}${p.atLeast ? ' or more' : ''} wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked.`);
+    out.push(
+      p.recipients >= 100
+        ? `${short(p.wallet)} paid SOL to ${p.recipients}${p.atLeast ? ' or more' : ''} wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked.`
+        : `${short(p.wallet)} made more than ${p.payments} SOL payments in the two weeks around then, too many to tell its own wallets from customers, so the other wallets it paid are not treated as linked.`,
+    );
 
   const together = c.links.filter((l) => l.relation === 'launched-together');
   if (together.length) out.push(`It launched tokens in the same transactions as ${plural(together.length, 'other wallet')}.`);
+  const busy = c.stops.filter((s) => s.kind === 'hub' && !s.onTrail);
+  if (busy.length)
+    out.push(`${plural(busy.length, 'wallet')} it was tied to ${busy.length === 1 ? 'is' : 'are'} too busy to link people by (exchange, bot or service activity), so ${busy.length === 1 ? 'it is' : 'they are'} not treated as linked.`);
   const services = c.stops.filter((s) => s.kind === 'launch-service');
   if (services.length)
     out.push(`It also launched with ${plural(services.length, 'wallet')} that ${services.length === 1 ? 'launches' : 'launch'} with many others, like a launch service; ${services.length === 1 ? 'that is' : 'those are'} not treated as linked.`);
@@ -179,7 +188,7 @@ export async function clusterOf(
     const profile = await deps.hub(fu.from);
     const evidence = { tx: fu.tx, at: fu.at, sol: fu.sol };
     if (profile.hub) {
-      stops.push({ wallet: fu.from, kind: 'hub', reason: profile.reason ?? 'It is a busy wallet.', evidence });
+      stops.push({ wallet: fu.from, kind: 'hub', onTrail: true, reason: profile.reason ?? 'It is a busy wallet.', evidence });
       known.add(fu.from); // too busy to link anyone by, in any way
       break;
     }
@@ -197,8 +206,10 @@ export async function clusterOf(
     const r = await deps.paid(fu.from, fu.at - FUNDING_SIBLING_WINDOW, Math.min(fu.at + FUNDING_SIBLING_WINDOW, now - 60));
     sources.push(...r.sources);
     const recipients = new Set(r.payments.map((p) => p.to)).size;
-    if (recipients >= HUB_RULES.payoutRecipients) {
-      payoutFunders.push({ wallet: fu.from, recipients, atLeast: !!r.more });
+    // More payments than one page holds: the page (newest first) may not even reach the deployer's funding, and a
+    // wallet that busy is not a small group's funder either way.
+    if (recipients >= HUB_RULES.payoutRecipients || r.more) {
+      payoutFunders.push({ wallet: fu.from, recipients, payments: r.payments.length, atLeast: !!r.more });
       continue;
     }
     for (const p of r.payments) {
@@ -246,9 +257,20 @@ export async function clusterOf(
     stops.push({
       wallet: l.wallet,
       kind: 'launch-service',
+      onTrail: false,
       reason: `It launched tokens together with ${unreadCounts[i].partners}${unreadCounts[i].complete ? '' : ' or more'} different wallets, as a launch service or platform does.`,
       evidence: l.evidence,
     });
+  });
+
+  // Every wallet about to be linked gets the same hub check as the funders: a busy bot or service that a funder
+  // happened to pay, or that appeared in a launch, would otherwise tie strangers together.
+  const unchecked = links.filter((l) => l.relation === 'funded-by-same-wallet' || l.relation === 'launched-together');
+  const profiles = await mapLimit(unchecked, concurrency, (l) => deps.hub(l.wallet));
+  unchecked.forEach((l, i) => {
+    if (!profiles[i].hub) return;
+    links.splice(links.indexOf(l), 1);
+    stops.push({ wallet: l.wallet, kind: 'hub', onTrail: false, reason: profiles[i].reason ?? 'It is a busy wallet.', evidence: l.evidence });
   });
 
   const base = { root, links, stops, siblingsChecked: checked.length, siblingsUnchecked: ordered.length - checked.length, payoutFunders, coLaunchersSkipped, sources };

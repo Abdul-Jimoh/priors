@@ -1,8 +1,108 @@
 {
  "wallet": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
- "recordedAt": 1796591022,
+ "recordedAt": 1796638568,
  "likelyService": false,
  "creations": [
+  {
+   "mint": "4MZveFYr5sWmFmWbGNvarDpuLHkornco4QtbEbRxpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "5paJLTBMTKTAhUHTvCmZorxXjbmpHZ7D5xLzVqX7EJtCRGbG28KrQfAeBtcGU8r1wpasEjQeivCb9eDfcjVstF7T",
+   "blockTime": 1796619045,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "EcNPduMRgUjhbNG36Fv2v5eeTVQxcjvyJSMnADZppump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "2TBFKQSrj26QLWM58Ah64QCiNcgCN7NMiqLiUZR2CysRv7BZAZaQjYc9CGFa5y1AndXEsHLa6bQYdk4sbFJLWeXt",
+   "blockTime": 1796614453,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "3Mnz7PLdsy7xqVvFmcTsQwtDRqFhxY8m2qr3e31ypump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3S8i6nLaikstbSNgPW2zi5gqtdCXBFBGdCUZHE5TwdYSPro8fjWbbXz9q26LzZGeHhkreSwTNU1zo5Zo7uwnqS7J",
+   "blockTime": 1796611982,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "3BEbrqTncEPa2fu8TByXSjRpbaWK65vguiZND8YoC3Cx",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "raydium-launchlab",
+   "instruction": "initialize_v2",
+   "signature": "UMRw71MMsxePr76DsU5cD4jKqd6ccR9gG7WbEVeYxxJ4QyZvzWteUGMo5DEbQgCK64q1KYDkhwQ8NBLyoeVXEEx",
+   "blockTime": 1796607136,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "3NezUPgDcQcpzwyzmXfL4RWsoitzqRPzs6qJjk2Dpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "66V5CHiKPMxAWb1KXfgzdJn33Y2C4HJRQFzjuS3Ty29dBqrPCTF7YHishtJwSTq9yom2XNaDkXdBTEBVb6LcWGvS",
+   "blockTime": 1796607054,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "CKN5QtUSiHm6Rp3DCGmNJSZgd4mexBuKQQUFojzVpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "4mDtUzx4GGS8Th1NUxwUTny5vYAoDLF16rFqDk5vEK1tRHV9PWXByPecGbGgixxwM4Uje53K5WLG92xFYLe6ixhe",
+   "blockTime": 1796596324,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "7BU2Z3538CHsoFHQf9kbsFG3Dsc4curmRYTVGJcT1sJF",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "raydium-launchlab",
+   "instruction": "initialize_with_token_2022",
+   "signature": "3NnSPaoadcMnf99xcrAQYSiAG7JwUUKZySfuEySLtnoZetyi8dxqRXevi3J4bqoiJCZrBUiuPFKoYPkjbtkCHVnP",
+   "blockTime": 1796592823,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "5TxfgHm34hUipHVmfSk1oMkiWbkTFfQSz9HdZCoJpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "jMnCaCzsueFJEbbUqq8giqpMNq9BKr1knX8vwBgs3cnpQMU6SY4hM7Udm1ftbPhMNxByWJoUXYYfKKidKLn9Mft",
+   "blockTime": 1796592472,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "4ycb91XJnNHeQp94yuEYCjkmWeqt5CAjRyAKtJeSpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "5Tdd1YEqHkkAYPPGoXpbRnP2vgKVtES6x7ShMrP6GERRtManB9tBRhgG2EVQUADrWj2rKVMFRWYpzLeuC8YN16VG",
+   "blockTime": 1796592345,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "G1jXAfMH78wHKmyTvMzCmZYxuv9TKganrfnE41pfpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "hADsBawwVhNo2GdZHoEwHLpS2yjKcYURSmHo4CsJeyw9yyLDv5xf6JetPHn7EyXsvcvcq56baReDiBkbU6Y1gWk",
+   "blockTime": 1796592232,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
   {
    "mint": "ECbWdJfqDjHjQze23TDGG16Q1CP4fKAE6r7vcUDJpump",
    "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
@@ -5184,8 +5284,8 @@
     {
      "provider": "coingecko",
      "endpoint": "/onchain/networks/solana/wallets/CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc/transfers?direction=in&from=1788129991&per_page=300&to=1788133651&token=11111111111111111111111111111111",
-     "fetchedAt": "2026-12-06T20:55:49.567Z",
-     "cached": true
+     "fetchedAt": "2026-12-07T10:16:20.039Z",
+     "cached": false
     }
    ]
   },
@@ -7005,8 +7105,8 @@
     {
      "provider": "coingecko",
      "endpoint": "/onchain/networks/solana/wallets/Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM/transfers?direction=out&from=1787525350&per_page=300&to=1788734950&token=11111111111111111111111111111111",
-     "fetchedAt": "2026-12-06T20:58:18.371Z",
-     "cached": true
+     "fetchedAt": "2026-12-07T10:16:22.708Z",
+     "cached": false
     }
    ]
   },
@@ -7016,14 +7116,22 @@
    "partners": 0
   },
   "launches:BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv": {
-   "created": 215,
+   "created": 189,
    "complete": false,
-   "partners": 400
+   "partners": 438
   },
   "launches:EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8": {
    "created": 83,
    "complete": false,
    "partners": 1
+  },
+  "hub:EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8": {
+   "wallet": "EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8",
+   "signatures": 1000,
+   "spanSeconds": 5882060,
+   "recipients": 91,
+   "hub": false,
+   "reason": null
   }
  },
  "result": {
@@ -7057,7 +7165,8 @@
    {
     "wallet": "BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv",
     "kind": "launch-service",
-    "reason": "It launched tokens together with 400 or more different wallets, as a launch service or platform does.",
+    "onTrail": false,
+    "reason": "It launched tokens together with 438 or more different wallets, as a launch service or platform does.",
     "evidence": {
      "tx": "hzuC2w9y8UuoGm53MJSAFYVE5e5CEKc4pZVd67jRtsqVDtgGD7kRyFy2daR9AN8KaN2m8SMZHBQBxx4p2GoFEY2",
      "at": 1794538322
@@ -7070,6 +7179,7 @@
    {
     "wallet": "Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM",
     "recipients": 250,
+    "payments": 300,
     "atLeast": true
    }
   ],
@@ -7078,14 +7188,14 @@
    {
     "provider": "coingecko",
     "endpoint": "/onchain/networks/solana/wallets/CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc/transfers?direction=in&from=1788129991&per_page=300&to=1788133651&token=11111111111111111111111111111111",
-    "fetchedAt": "2026-12-06T20:55:49.567Z",
-    "cached": true
+    "fetchedAt": "2026-12-07T10:16:20.039Z",
+    "cached": false
    },
    {
     "provider": "coingecko",
     "endpoint": "/onchain/networks/solana/wallets/Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM/transfers?direction=out&from=1787525350&per_page=300&to=1788734950&token=11111111111111111111111111111111",
-    "fetchedAt": "2026-12-06T20:58:18.371Z",
-    "cached": true
+    "fetchedAt": "2026-12-07T10:16:22.708Z",
+    "cached": false
    }
   ],
   "summary": "Its first SOL (9.80 SOL) came from Dv34…QvKM. Dv34…QvKM paid SOL to 250 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked. It launched tokens in the same transactions as 1 other wallet. It also launched with 1 wallet that launches with many others, like a launch service; that is not treated as linked."
