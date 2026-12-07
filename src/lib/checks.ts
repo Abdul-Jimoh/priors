@@ -1,5 +1,6 @@
 import type { Cache } from './cache';
 import type { CheckResult, Progress } from './check';
+import { isSolanaAddress } from './solana/address';
 import { RpcError, redact } from './solana/rpc';
 
 /** What a visitor's page receives while a check runs, one per line of the stream. */
@@ -164,6 +165,21 @@ export function ndjson(events: AsyncIterable<CheckEvent>): ReadableStream<Uint8A
     },
     async cancel() {
       await it.return?.(undefined);
+    },
+  });
+}
+
+/** The HTTP answer for a check: 400 for something that is not a Solana address, otherwise the event stream. */
+export function checkResponse(checks: Pick<Checks, 'events'>, address: string): Response {
+  if (!isSolanaAddress(address)) {
+    return Response.json({ error: 'That is not a Solana token or wallet address.' }, { status: 400, headers: { 'cache-control': 'no-store' } });
+  }
+  return new Response(ndjson(checks.events(address)), {
+    headers: {
+      'content-type': 'application/x-ndjson; charset=utf-8',
+      'cache-control': 'no-store',
+      // Ask proxies not to hold lines back, so progress shows as it happens.
+      'x-accel-buffering': 'no',
     },
   });
 }

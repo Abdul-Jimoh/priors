@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Cache, CacheEntry } from '@/lib/cache';
 import type { CheckResult, Progress } from '@/lib/check';
-import { Checks, ndjson, type CheckEvent } from '@/lib/checks';
+import { Checks, checkResponse, ndjson, type CheckEvent } from '@/lib/checks';
 import { RpcError } from '@/lib/solana/rpc';
 
 const A = 'AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg';
@@ -169,5 +169,23 @@ describe('ndjson', () => {
     runs[0].finish();
     await tick();
     expect(cache.map.has(`check:v1:${A}`)).toBe(true);
+  });
+});
+
+describe('checkResponse', () => {
+  it('refuses a non-Solana address with a 400 and never starts a check', async () => {
+    let asked = 0;
+    const res = checkResponse({ events: () => (asked++, (async function* () {})()) }, '0x52908400098527886E0F7030069857D2E4169EE7');
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'That is not a Solana token or wallet address.' });
+    expect(asked).toBe(0);
+  });
+
+  it('streams a valid address as uncached newline-delimited JSON', async () => {
+    const res = checkResponse({ events: async function* () { yield { type: 'error', message: 'x' } as CheckEvent; } }, A);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toContain('application/x-ndjson');
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.text()).toBe('{"type":"error","message":"x"}\n');
   });
 });
