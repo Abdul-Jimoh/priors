@@ -66,6 +66,7 @@ describe('check', () => {
     expect(r.kind).toBe('token');
     expect(r.wallet).toBe('AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg');
     expect(r.deployer?.agrees).toBe(true);
+    expect(r.record!.token?.mint).toBe(TOKEN.mint);
     expect(d.historyReads).toEqual([r.wallet]);
     expect(r.record!.created).toBeGreaterThan(100);
     expect(r.cluster!.links.map((l) => l.wallet)).toContain('ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g');
@@ -91,6 +92,7 @@ describe('check', () => {
     const r = await check(d, RUN.wallet);
     expect(r.kind).toBe('wallet');
     expect(r.deployer).toBeNull();
+    expect(r.record!.token).toBeNull();
     expect(r.wallet).toBe(RUN.wallet);
     expect(d.historyReads).toEqual([RUN.wallet]);
     expect(r.cluster).not.toBeNull();

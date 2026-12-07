@@ -20,6 +20,11 @@ export interface RecordOptions {
    * Launches from the last day are always marked too new, without a market call, and do not use this budget.
    */
   maxJudged?: number;
+  /**
+   * The token being checked, when there is one. It is always judged and returned as `token`, even when the walk did not
+   * reach it or it is older than the judging budget; it is not added to the counts, which stay those of the walk.
+   */
+  token?: Creation | null;
   concurrency?: number;
   /** Called as market histories arrive: `of` is how many will be read in all. */
   onProgress?: (p: { judged: number; of: number }) => void;
@@ -43,6 +48,8 @@ export interface DeployerRecord {
   wallet: string;
   scan: { transactions: number; complete: boolean; readSince: number | null; oldest: number | null; newest: number | null };
   launches: Launch[];
+  /** The checked token's own launch and fate (RecordOptions.token), or null. */
+  token: Launch | null;
   created: number;
   signedForOthers: number;
   judged: number;
@@ -153,7 +160,11 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   const isRecent = (c: Creation) => c.blockTime !== null && now - c.blockTime < RULES.tooNewSeconds;
   const recent = all.filter((x) => isRecent(x.c));
   const toJudge = all.filter((x) => !isRecent(x.c)).slice(0, maxJudged);
-  const asked = [...recent, ...toJudge].map((x) => x.c.mint);
+  // The checked token, when the walk did not reach it or the budget did not: judged on its own.
+  const tokenC = opts.token ?? null;
+  const tokenInWalk = tokenC ? [...recent, ...toJudge].find((x) => x.c.mint === tokenC.mint)?.c ?? null : null;
+  const extra = tokenC && !tokenInWalk ? tokenC : null;
+  const asked = [...recent, ...toJudge].map((x) => x.c.mint).concat(extra ? [extra.mint] : []);
   const { listed, sources } = asked.length ? await deps.listed(asked) : { listed: new Set<string>(), sources: [] };
   const allSources: Source[] = [...sources];
 
@@ -162,10 +173,12 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     const h: MarketHistory = { mint: c.mint, tracked: true, pools: [], sources: [], fetchedAt: now };
     fateOf.set(c, classifyFate(h, c.blockTime!, now));
   }
-  const of = toJudge.filter(({ c }) => listed.has(c.mint)).length;
+  const extraNeedsMarket = extra !== null && !isRecent(extra) && listed.has(extra.mint);
+  const of = toJudge.filter(({ c }) => listed.has(c.mint)).length + (extraNeedsMarket ? 1 : 0);
   let done = 0;
   opts.onProgress?.({ judged: 0, of });
-  const judged = await mapLimit(toJudge, concurrency, async ({ c }) => {
+  const judge = async (c: Creation): Promise<FateResult> => {
+    if (isRecent(c)) return classifyFate({ mint: c.mint, tracked: true, pools: [], sources: [], fetchedAt: now }, c.blockTime!, now);
     if (!listed.has(c.mint)) {
       const h: MarketHistory = { mint: c.mint, tracked: false, pools: [], sources: [], fetchedAt: now };
       return classifyFate(h, c.blockTime ?? now, now);
@@ -175,7 +188,8 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     allSources.push(...h.sources);
     const firstPool = Math.min(...h.pools.map((p) => p.createdAt ?? Infinity));
     return classifyFate(h, c.blockTime ?? (Number.isFinite(firstPool) ? firstPool : now), now);
-  });
+  };
+  const [judged, extraFate] = await Promise.all([mapLimit(toJudge, concurrency, ({ c }) => judge(c)), extra ? judge(extra) : null]);
   toJudge.forEach(({ c }, i) => fateOf.set(c, judged[i]));
 
   // A plain mint CoinGecko never listed is most likely a test or scratch token, not a launch: leave it out.
@@ -185,6 +199,12 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     if (c.launchpad === 'spl-token' && fate && !listed.has(c.mint)) continue;
     launches.push({ mint: c.mint, launchpad: c.launchpad, instruction: c.instruction, signature: c.signature, blockTime: c.blockTime, role, creator: c.creator, fate });
   }
+
+  const launchOf = (c: Creation, fate: FateResult | null): Launch => ({
+    mint: c.mint, launchpad: c.launchpad, instruction: c.instruction, signature: c.signature, blockTime: c.blockTime,
+    role: roleIn(c, wallet) ?? 'created', creator: c.creator, fate,
+  });
+  const token = tokenInWalk ? launchOf(tokenInWalk, fateOf.get(tokenInWalk) ?? null) : extra ? launchOf(extra, extraFate) : null;
 
   const fates = { ...EMPTY_FATES };
   for (const l of launches) if (l.fate) fates[l.fate.fate]++;
@@ -203,6 +223,7 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
     wallet,
     scan: { transactions: walk.transactions, complete: walk.complete, readSince: walk.readSince, oldest: walk.oldest, newest: walk.newest },
     launches,
+    token,
     created,
     signedForOthers,
     judged: launches.filter((l) => l.fate).length,

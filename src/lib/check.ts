@@ -73,7 +73,7 @@ export async function check(deps: CheckDeps, input: string, onProgress: (p: Prog
   const record = await deployerRecord(
     { walk: async () => history, listed: deps.listed, market: deps.market, now: () => Math.floor(now() / 1000) },
     wallet,
-    { onProgress: (p) => onProgress({ stage: 'fates', ...p }) },
+    { token: isToken ? who.launch : null, onProgress: (p) => onProgress({ stage: 'fates', ...p }) },
   );
   sources.push(...record.sources);
 

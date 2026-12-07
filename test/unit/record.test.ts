@@ -192,3 +192,32 @@ describe('summary for any record', () => {
     );
   });
 });
+
+describe('the checked token', () => {
+  it('is judged even when the walk did not reach it, without changing the counts, which stay those of the walk', async () => {
+    const d = deps(['collapse', 'flat'].map(real));
+    const events: { judged: number; of: number }[] = [];
+    const r = await deployerRecord(d, WALLET, { token: real('old'), onProgress: (p) => events.push(p) });
+    expect(r.token).toMatchObject({ mint: FIX.old.mint, role: 'created', fate: { fate: 'collapsed-within-a-day' } });
+    expect(r.created).toBe(2);
+    expect(r.judged).toBe(2);
+    expect(r.launches.map((l) => l.mint)).not.toContain(FIX.old.mint);
+    expect(events.at(-1)).toEqual({ judged: 3, of: 3 });
+  });
+
+  it('is judged when it is older than the judging budget, while its place in the launch list stays unjudged', async () => {
+    const d = deps(['collapse', 'flat', 'old'].map(real));
+    const oldest = [...['collapse', 'flat', 'old']].sort((a, b) => FIX[a].createdAt - FIX[b].createdAt)[0];
+    const r = await deployerRecord(d, WALLET, { token: real(oldest), maxJudged: 2 });
+    expect(r.judged).toBe(2);
+    expect(r.launches.find((l) => l.mint === FIX[oldest].mint)?.fate).toBeNull();
+    expect(r.token?.fate).not.toBeNull();
+  });
+
+  it('inside the budget, is the same judgement as its place in the list, with no second market call', async () => {
+    const d = deps(['collapse', 'flat'].map(real));
+    const r = await deployerRecord(d, WALLET, { token: real('flat') });
+    expect(r.token).toEqual(r.launches.find((l) => l.mint === FIX.flat.mint));
+    expect(d.marketCalls.filter((m) => m === FIX.flat.mint)).toHaveLength(1);
+  });
+});
