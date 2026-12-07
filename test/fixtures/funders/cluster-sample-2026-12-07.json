@@ -1,0 +1,1239 @@
+{
+ "measured": "2026-12-07T07:48:48.773Z",
+ "source": "scripts/research/cluster-sample.ts",
+ "requestedDeployers": 40,
+ "deployers": 40,
+ "hubProfiles": [
+  {
+   "wallet": "DXw8aPftpz12JvEysgbQXG6sjM6tdKqP25uaF8AvpJpG",
+   "signatures": 721,
+   "spanSeconds": 32473706,
+   "recipients": 38,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "F7p3dFrjRTbtRp8FRF6qHLomXbKRBzpvBLjtQcfcgmNe",
+   "signatures": 1000,
+   "spanSeconds": 2057,
+   "recipients": 34,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 34 minutes, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "45eTZDNPEdsPgRzvuLtNbPLr4vjueL5jYpx1rzUfGZP5",
+   "signatures": 526,
+   "spanSeconds": 5137698,
+   "recipients": 24,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "4BpazfvhaVJTu3gXuHCH9PzTNxiChiwXPK25cnHD3XiL",
+   "signatures": 2,
+   "spanSeconds": 0,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "CSEncqtqbmNRjve42sNnbs5cCSmrjUNsAEwc17XY2RCs",
+   "signatures": 1000,
+   "spanSeconds": 22718,
+   "recipients": 60,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 6 hours, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "6xhjmWJSmKjLGYgGv7n2DouhDuYgsHhiMin6VGtj3UXj",
+   "signatures": 1,
+   "spanSeconds": 0,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "G4EBnfmPF138mFW6ZyC1C4RsQ8PE84WBt2VfPSTMVXFV",
+   "signatures": 1,
+   "spanSeconds": 0,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "HFWv1riXSRJ3nVnnLZ9xi1K4r3zppRvcfVuiAGqAA8Y6",
+   "signatures": 1000,
+   "spanSeconds": 408340,
+   "recipients": 51,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "7YuhMyHAxwaKQAEmU6je8UTtHqMaR72CajKWjDCHzXtc",
+   "signatures": 1,
+   "spanSeconds": 0,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "8kURvhSeY6N2rM4yonfWb5ER2pNwg3faTz16aftFdcD1",
+   "signatures": 538,
+   "spanSeconds": 7655,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "DTuvycY7m6AtJFd5YnsL2TWCrrT5dMbsouS7QxFigof6",
+   "signatures": 38,
+   "spanSeconds": 879552,
+   "recipients": 61,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "FuhkGUqSvdYBDMyRj4qJWTZGiQr932Wvg8aPgFjotQ3t",
+   "signatures": 1000,
+   "spanSeconds": 207125,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "7q8Xd8k4hNyrujpjbCMrcjtXhGhfnb92CPp8csi6C7N9",
+   "signatures": 364,
+   "spanSeconds": 61471490,
+   "recipients": 43,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "CLNEMHrCeZbMfQQ953aq3o4MZFLizf2wk1cdSVknsUUw",
+   "signatures": 6,
+   "spanSeconds": 482,
+   "recipients": 13,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "FrVkrXQJZ8t1FxKLR2SKGQ4fmcY9FcSX4ufRozDFcmei",
+   "signatures": 1,
+   "spanSeconds": 0,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "zDLZpefGWbFH9UaH4xv3KXbTpXWGnfhTWzquGbAQUHR",
+   "signatures": 82,
+   "spanSeconds": 13,
+   "recipients": 241,
+   "hub": true,
+   "reason": "It paid SOL to 241 different wallets in its latest 100 transactions, which is how payout services behave."
+  },
+  {
+   "wallet": "6aQtW5iAbWYnymVJHPSUPM44dC1XDE7B4TjHrFGoTZm6",
+   "signatures": 1000,
+   "spanSeconds": 1083,
+   "recipients": 11,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 18 minutes, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "95FQYYA9iT3dyeRgB6tCin3kP3PngWMD6t3u3e5dfmUE",
+   "signatures": 1000,
+   "spanSeconds": 3753169,
+   "recipients": 35,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "DkJrvnWbbC5p7vSPpB2MmbrVSUmq4XL6naJSzCvM1hhq",
+   "signatures": 129,
+   "spanSeconds": 18922,
+   "recipients": 74,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "5nzxVqrdMfTNMUerJ2AZLrPJ6TXGSFGcQ5UhswcujYSm",
+   "signatures": 318,
+   "spanSeconds": 2266,
+   "recipients": 2,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "ASwjNADBeGrsEkeybnaANHpg26z2mf8vwGpp8v54dwou",
+   "signatures": 770,
+   "spanSeconds": 28693346,
+   "recipients": 50,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "J69XgzMHsZMjaoDA9DHrVA6zzBdzoc8tCQk6LQfZWBsc",
+   "signatures": 1000,
+   "spanSeconds": 4673301,
+   "recipients": 54,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "Biw4eeaiYYYq6xSqEd7GzdwsrrndxA8mqdxfAtG3PTUU",
+   "signatures": 1000,
+   "spanSeconds": 16599,
+   "recipients": 91,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 5 hours, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "7vFPifypH3d2durgJsbFtmmoRRCut8NAMWUM4nJuiCmg",
+   "signatures": 211,
+   "spanSeconds": 337141,
+   "recipients": 29,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "34ZE8GTfBR2d2sBmXajZfHYVMV1qShmecr6ZbVj3hqS8",
+   "signatures": 399,
+   "spanSeconds": 22733068,
+   "recipients": 20,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "GoV9SDSULYwZ9EyevE5dRPALMohdntHqQFuGtervM9K6",
+   "signatures": 7,
+   "spanSeconds": 690,
+   "recipients": 10,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "97K6nsFhBWDKwQf6heDDhDtsCRC4779LPHSFZkc2zqK4",
+   "signatures": 1000,
+   "spanSeconds": 182657,
+   "recipients": 117,
+   "hub": true,
+   "reason": "It paid SOL to 117 different wallets in its latest 100 transactions, which is how payout services behave."
+  },
+  {
+   "wallet": "5s8Y7DzTd6hCoUr7sVt2MzMBUcrQzVyeVya7AtowzHD6",
+   "signatures": 234,
+   "spanSeconds": 61595920,
+   "recipients": 27,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "2AcDS53ayBRXLnziiQuvr8YNnVWr7dRq3v3dE9hYLQhL",
+   "signatures": 1000,
+   "spanSeconds": 45456255,
+   "recipients": 27,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "57bLoghjgoLtiUQpLiL78fP4VeVUqFc3sYzKoUhvvZZ2",
+   "signatures": 1000,
+   "spanSeconds": 568066,
+   "recipients": 61,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "2da5v7WCxYxWdsotenWdN9zhJd9zdzVtc4fRnPwr4ifQ",
+   "signatures": 1000,
+   "spanSeconds": 1385698,
+   "recipients": 64,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "BMdyT8sJF7weAmEGZQvx6ErsfQnnk9nuhG7uZ8LnvXuV",
+   "signatures": 4,
+   "spanSeconds": 144,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "8TPACXaKotSZ7WXktfmKDRhgoypyGXNzo1ctr2YBzxLc",
+   "signatures": 1000,
+   "spanSeconds": 2706,
+   "recipients": 123,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 45 minutes, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "GQz1RMDzrr1cDSQXiJ8Gnvmfef99dGx2bViYgPW5SHAB",
+   "signatures": 7,
+   "spanSeconds": 549,
+   "recipients": 12,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "5ndLnEYqSFiA5yUFHo6LVZ1eWc6Rhh11K5CfJNkoHEPs",
+   "signatures": 1000,
+   "spanSeconds": 46178,
+   "recipients": 31,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 13 hours, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6",
+   "signatures": 1000,
+   "spanSeconds": 17390,
+   "recipients": 67,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 5 hours, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "A17hFDiZprCcyWNw2nUPYeLmoQjbPCBRRsjgZ8kNWo4y",
+   "signatures": 1,
+   "spanSeconds": 0,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "4ruCmyMy6XySYmQmVLRRgK8WXRXQa3VVhsWaAMz9BFRN",
+   "signatures": 10,
+   "spanSeconds": 886,
+   "recipients": 12,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "HA6hrtVVmV4yqSSQxrC5pWELCqCW952ppKXxDxMk8D53",
+   "signatures": 1,
+   "spanSeconds": 0,
+   "recipients": 1,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "HAJ3XwUt7sqkaUHCcW4T5guYC7P518pDFRUox476LAL1",
+   "signatures": 116,
+   "spanSeconds": 2646,
+   "recipients": 105,
+   "hub": true,
+   "reason": "It paid SOL to 105 different wallets in its latest 100 transactions, which is how payout services behave."
+  },
+  {
+   "wallet": "5wy4xDgmkwXYXsWvRaZLEVdh9T45jSRWxDyi2657xxbY",
+   "signatures": 347,
+   "spanSeconds": 928904,
+   "recipients": 15,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "J45pev29PWconn1NQoZ33W6W2UwKp2UvgGUZR7RcAHru",
+   "signatures": 1000,
+   "spanSeconds": 13201738,
+   "recipients": 32,
+   "hub": false,
+   "reason": null
+  },
+  {
+   "wallet": "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu",
+   "signatures": 1000,
+   "spanSeconds": 26010,
+   "recipients": 44,
+   "hub": true,
+   "reason": "It made 1,000 transactions in 7 hours, which is how exchanges and services behave."
+  },
+  {
+   "wallet": "F3qRahnv34sW7uwDuz2XPAmD7W4wg8AXaAaJLUHjEDBm",
+   "signatures": 1000,
+   "spanSeconds": 21919952,
+   "recipients": 33,
+   "hub": false,
+   "reason": null
+  }
+ ],
+ "rows": [
+  {
+   "mint": "55CTPkNRCQx2L7ukMyyBYWePgFtdRtTtu3SyLUoJpump",
+   "deployer": "EgFYLqyAHFfpbDNd3HtnytnJ2xV2yyduChNWHBih9fvv",
+   "cgAgrees": true,
+   "launches": 30,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "DXw8aPftpz12JvEysgbQXG6sjM6tdKqP25uaF8AvpJpG",
+     "launches": 2,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 11,
+   "seconds": 30.441,
+   "summary": "Its first SOL (0.15 SOL) came from DXw8…pJpG. That wallet created 2 tokens itself. None of the 11 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "9BeZe917egvHdZqX1ML62FZLXTyEbiW3DHNDsJM9pump",
+   "deployer": "7ETWxhrz4cKDHDHzPK3fSisVRWCrnbBWgJtnQ8wVbyvi",
+   "cgAgrees": true,
+   "launches": 176,
+   "walkComplete": false,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "F7p3dFrjRTbtRp8FRF6qHLomXbKRBzpvBLjtQcfcgmNe"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 9.399,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 34 minutes, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "7yzLdHDu7LP3z1d7XxSgJb8c8pLBS4bM2HcMX32jpump",
+   "deployer": "4CmmdvY8vaW6u5EBkM3KEsqBQLJcN1qJYCiWLSepQbbq",
+   "cgAgrees": true,
+   "launches": 343,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "45eTZDNPEdsPgRzvuLtNbPLr4vjueL5jYpx1rzUfGZP5",
+     "launches": 0,
+     "complete": true
+    },
+    {
+     "relation": "funded-by-same-wallet",
+     "wallet": "5CcBw8VxmUzAedzgym6K9EenH8izMdHSZ1VWfGKCQA2V",
+     "launches": 70,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 15,
+   "seconds": 47.091,
+   "summary": "Its first SOL (2.40 SOL) came from 45eT…GZP5. The same funder also sent SOL to 1 other wallet that launched at least 70 tokens between them."
+  },
+  {
+   "mint": "BwNHaRayn2cQ5L3bb8okcjkFUoNnuKdbSdS4noox1CsR",
+   "deployer": "C16ypQPkQcqzPVKTVqWM2vKgR8sjcApgXpUNE4NTiDEd",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "4BpazfvhaVJTu3gXuHCH9PzTNxiChiwXPK25cnHD3XiL",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 3.852,
+   "summary": "Its first SOL (1277.72 SOL) came from 4Bpa…3XiL."
+  },
+  {
+   "mint": "B3h71r7M6ku3BMePpoR6STsvafr7LnUKfzGvcAerpump",
+   "deployer": "GEMoR32f2cVPVLQXA1KpBH3xJneJJ38HjC5QDXsjCwQo",
+   "cgAgrees": true,
+   "launches": 108,
+   "walkComplete": true,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "CSEncqtqbmNRjve42sNnbs5cCSmrjUNsAEwc17XY2RCs"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 7.725,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 6 hours, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "AY6ZpUBUw8d6Q1u8V3zZmEvUgTULU1qvgkQzsUiKZw1m",
+   "deployer": "2jhA5RcwtN27WimaXvDAjm7cbbKWSMLBS7WJJydMQJAn",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "6xhjmWJSmKjLGYgGv7n2DouhDuYgsHhiMin6VGtj3UXj",
+     "launches": 0,
+     "complete": true
+    },
+    {
+     "relation": "funded-its-funder",
+     "wallet": "G4EBnfmPF138mFW6ZyC1C4RsQ8PE84WBt2VfPSTMVXFV",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 6.706,
+   "summary": "Its first SOL (5.08 SOL) came from 6xhj…3UXj. That wallet only passed money on; its own SOL came from G4EB…VXFV."
+  },
+  {
+   "mint": "EwE5UtQ22KaXHjKww7t2fs6tCxkz157c9nK4saB5pump",
+   "deployer": "3ekX3FqtR6yhohn3MGhnMQFX4R9mpeVAjNonbnzhgUNn",
+   "cgAgrees": true,
+   "launches": 452,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "HFWv1riXSRJ3nVnnLZ9xi1K4r3zppRvcfVuiAGqAA8Y6",
+     "launches": 0,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [
+    {
+     "wallet": "HFWv1riXSRJ3nVnnLZ9xi1K4r3zppRvcfVuiAGqAA8Y6",
+     "recipients": 208,
+     "atLeast": true
+    }
+   ],
+   "siblingsChecked": 0,
+   "seconds": 12.402,
+   "summary": "Its first SOL (5.40 SOL) came from HFWv…A8Y6. HFWv…A8Y6 paid SOL to 208 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked."
+  },
+  {
+   "mint": "5CBDv3B6P4VSZtNsi7PUcPsYHWW62HjVRjQZo85nLaBN",
+   "deployer": "5ycZjrroGBX8rAnDKu83wRdfHFNoYcBwwzKicSCu4hpL",
+   "cgAgrees": true,
+   "launches": 20,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "7YuhMyHAxwaKQAEmU6je8UTtHqMaR72CajKWjDCHzXtc",
+     "launches": 0,
+     "complete": true
+    },
+    {
+     "relation": "funded-its-funder",
+     "wallet": "8kURvhSeY6N2rM4yonfWb5ER2pNwg3faTz16aftFdcD1",
+     "launches": 21,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [
+    {
+     "wallet": "8kURvhSeY6N2rM4yonfWb5ER2pNwg3faTz16aftFdcD1",
+     "recipients": 231,
+     "atLeast": false
+    }
+   ],
+   "siblingsChecked": 0,
+   "seconds": 6.133,
+   "summary": "Its first SOL (361.56 SOL) came from 7Yuh…zXtc. That wallet only passed money on; its own SOL came from 8kUR…dcD1. 8kUR…dcD1 paid SOL to 231 wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked."
+  },
+  {
+   "mint": "Bk7sKaAJVHRozayJLX6YxXkmdNHezUoTCH4kTgA7pump",
+   "deployer": "Emh458EuYgDBxPbRMmuni6eLJtKNRyXm6tnKwSZ7AJHC",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 2.153,
+   "summary": "Where its first SOL came from could not be found."
+  },
+  {
+   "mint": "F9QLMhNM6xeBvsrj4mPLHte1Kn4H8jjBD3rzEtsKpump",
+   "deployer": "387FRwow6MKDhSwuMULhKjqeXuxoBY4BbbaSntdk9LaH",
+   "cgAgrees": true,
+   "launches": 14,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "DTuvycY7m6AtJFd5YnsL2TWCrrT5dMbsouS7QxFigof6",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 20,
+   "seconds": 147.091,
+   "summary": "Its first SOL (2.07 SOL) came from DTuv…gof6. None of the 20 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "CTtVMZQEiH7QtZ7LXF2DdmFVKJusPci2pZSQWUWipump",
+   "deployer": "4W3fiTa3Rai2dh5USiXA71EymrPCeLxVmSeXeU8his5C",
+   "cgAgrees": false,
+   "launches": 242,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "FuhkGUqSvdYBDMyRj4qJWTZGiQr932Wvg8aPgFjotQ3t",
+     "launches": 0,
+     "complete": false
+    },
+    {
+     "relation": "launched-together",
+     "wallet": "EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8",
+     "launches": 83,
+     "complete": false
+    }
+   ],
+   "stops": [
+    {
+     "kind": "launch-service",
+     "wallet": "BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 23.338,
+   "summary": "Its first SOL (0.047 SOL) came from Fuhk…tQ3t. It launched tokens in the same transactions as 1 other wallet. It also launched with 1 wallet that launches with many others, like a launch service; that is not treated as linked."
+  },
+  {
+   "mint": "8wQGJ7ahhfnbWP5ihKUsQRgsQB63m53JJEwG2fWdpump",
+   "deployer": "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy",
+   "cgAgrees": true,
+   "launches": 187,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "7q8Xd8k4hNyrujpjbCMrcjtXhGhfnb92CPp8csi6C7N9",
+     "launches": 1,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 20,
+   "seconds": 71.455,
+   "summary": "Its first SOL (0.050 SOL) came from 7q8X…C7N9. That wallet created 1 token itself. None of the 20 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "9qPVBaGJ4HnQ2Dh1xL7pHTNx51yto3K95MQeMbLLpump",
+   "deployer": "4jKhBps6ijykqBP3vYjn8ARxWhrhk8qJQMNbzZhSHnnA",
+   "cgAgrees": false,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "CLNEMHrCeZbMfQQ953aq3o4MZFLizf2wk1cdSVknsUUw",
+     "launches": 1,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 9,
+   "seconds": 35.56,
+   "summary": "Its first SOL (1.66 SOL) came from CLNE…sUUw. That wallet created 1 token itself. None of the 9 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "GpRRgnf5dDQDEpQh1mRfHqBQCS1HDN4cqvdSPv8vNvv2",
+   "deployer": "2YNPYyH3UvPucDASPTddzXLTsQPhcGujicaTo32AYBW1",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "FrVkrXQJZ8t1FxKLR2SKGQ4fmcY9FcSX4ufRozDFcmei",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "zDLZpefGWbFH9UaH4xv3KXbTpXWGnfhTWzquGbAQUHR"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 6.542,
+   "summary": "Its first SOL (46.46 SOL) came from FrVk…cmei. The next wallet up is too busy to link people by: it paid SOL to 241 different wallets in its latest 100 transactions, which is how payout services behave. The trail stops there."
+  },
+  {
+   "mint": "C2aWesjRfcRytUmiNpDzYrcdq7viyPrjLba4y9fspump",
+   "deployer": "nSw5AhF33CmR47nkokK85sXDkskZoqHEnVQsVueofAP",
+   "cgAgrees": true,
+   "launches": 167,
+   "walkComplete": true,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "6aQtW5iAbWYnymVJHPSUPM44dC1XDE7B4TjHrFGoTZm6"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 10.432,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 18 minutes, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "FGLu6M7PNcwznpYujBHa2LaJjxAZD9k761Uc5kEupump",
+   "deployer": "9k7n6mMY7rrabkqS8uk9mRLCyM2MMtRXu6BkyxEaGBMs",
+   "cgAgrees": true,
+   "launches": 420,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "95FQYYA9iT3dyeRgB6tCin3kP3PngWMD6t3u3e5dfmUE",
+     "launches": 14,
+     "complete": false
+    },
+    {
+     "relation": "funded-by-same-wallet",
+     "wallet": "HWHTJ4pRgMaCsB3xZU4ox7e24WJtGg3htmfTGXytTqhQ",
+     "launches": 3,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 2,
+   "seconds": 24.17,
+   "summary": "Its first SOL (0.20 SOL) came from 95FQ…fmUE. That wallet created at least 14 tokens itself. The same funder also sent SOL to 1 other wallet that launched at least 3 tokens between them."
+  },
+  {
+   "mint": "2xuggnWs8UuhbNCvM7SmqDX6Fi3z8zAzY6iB3pUvpump",
+   "deployer": "4FXjhrKUPBqiNdXKsE9CyzUjFVZMW9CQypsz1pe8zjyo",
+   "cgAgrees": true,
+   "launches": 57,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "DkJrvnWbbC5p7vSPpB2MmbrVSUmq4XL6naJSzCvM1hhq",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 20,
+   "seconds": 77.678,
+   "summary": "Its first SOL (0.12 SOL) came from DkJr…1hhq. None of the 20 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "HauzGGzx1o6Kwaa2YF6rZUkc3qhmGjFyC9osnGS2pump",
+   "deployer": "2UqQK1xHG6nvc7aLk8L5bcLTeAT9LAZeVLigP8FCM6Zu",
+   "error": "getTransactionsForAddress: HTTP 429"
+  },
+  {
+   "mint": "4928J2sPpT1ioTkNdKVJXgDWBfC28gxAMpQqgukspump",
+   "deployer": "8hxVkhM7862CSpVxB2F3MCT8kFGRHpRVsmF5GQAFoyj7",
+   "cgAgrees": true,
+   "launches": 225,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "ASwjNADBeGrsEkeybnaANHpg26z2mf8vwGpp8v54dwou",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 25.795,
+   "summary": "Its first SOL (0.78 SOL) came from ASwj…dwou."
+  },
+  {
+   "mint": "5v4vBSYymguHfzjEV4t6CWGSrU5dXDPH9CS491hapump",
+   "deployer": "2F6p8TXy3DXDx8zygmMJXXvpCJVBPznq9jaqbNVQpT18",
+   "cgAgrees": false,
+   "launches": 175,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "J69XgzMHsZMjaoDA9DHrVA6zzBdzoc8tCQk6LQfZWBsc",
+     "launches": 84,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [
+    {
+     "wallet": "J69XgzMHsZMjaoDA9DHrVA6zzBdzoc8tCQk6LQfZWBsc",
+     "recipients": 115,
+     "atLeast": true
+    }
+   ],
+   "siblingsChecked": 0,
+   "seconds": 14.133,
+   "summary": "Its first SOL (19.73 SOL) came from J69X…WBsc. That wallet created at least 84 tokens itself. J69X…WBsc paid SOL to 115 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked."
+  },
+  {
+   "mint": "EzgbZjpaVKVymiwNt7CWpk6Usyi8edboC4EKrqRip69x",
+   "deployer": "BpaAw2jWQY5QJxg4cLYiJ99mch9gMcAw1xnsytPDoH7R",
+   "cgAgrees": true,
+   "launches": 77,
+   "walkComplete": false,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "Biw4eeaiYYYq6xSqEd7GzdwsrrndxA8mqdxfAtG3PTUU"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 6.273,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 5 hours, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "DjGSK6dNgz6C79aJkWBmifGtHiGzVLt9czgCT8n2pump",
+   "deployer": "F8MkVwnnMnbNvbNrTEriACQ3jR4duV2KKsYBfEGMfRDm",
+   "cgAgrees": true,
+   "launches": 36,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "7vFPifypH3d2durgJsbFtmmoRRCut8NAMWUM4nJuiCmg",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 19,
+   "seconds": 47.992,
+   "summary": "Its first SOL (0.23 SOL) came from 7vFP…iCmg. None of the 19 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "DVVq2x6U61ey3vqpLxCQbHsQ9tYJBvgobXQMaf47pump",
+   "deployer": "BCABP5iwiitLwuZE7BFurptLPVoG3P4BsGb4hv77NyVN",
+   "cgAgrees": true,
+   "launches": 6,
+   "walkComplete": true,
+   "links": [],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 5.234,
+   "summary": "Where its first SOL came from could not be found."
+  },
+  {
+   "mint": "Hq15jByQdcFuwEa5H6RAFvv9AFHQvZRr1cEa61DJpump",
+   "deployer": "3QHW1vGgHT7YEhk1onW5Cr4p77FQHUcqf3S3qquLxT5H",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "34ZE8GTfBR2d2sBmXajZfHYVMV1qShmecr6ZbVj3hqS8",
+     "launches": 21,
+     "complete": true
+    },
+    {
+     "relation": "funded-by-same-wallet",
+     "wallet": "5DsNusNEfHLwT7RVBVFe1zK8WV7f225f8yaJ15qHHe6t",
+     "launches": 1,
+     "complete": true
+    },
+    {
+     "relation": "funded-by-same-wallet",
+     "wallet": "HupcpMoqK1UkTXWBFgWvZB6jyMBdKh769Pk6UsjGe67r",
+     "launches": 1,
+     "complete": true
+    },
+    {
+     "relation": "funded-by-same-wallet",
+     "wallet": "2YDYVBJ75cBXTTXyHcZoBWAJTbgb44jptxBi2ru6CsYf",
+     "launches": 1,
+     "complete": true
+    },
+    {
+     "relation": "launched-together",
+     "wallet": "5y3z5frLer85dqg3LRpyayVUwMzVKUcXV2pvUftJiwCe",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 20,
+   "seconds": 44.864,
+   "summary": "Its first SOL (0.059 SOL) came from 34ZE…hqS8. That wallet created 21 tokens itself. The same funder also sent SOL to 3 other wallets that launched 3 tokens between them. It launched tokens in the same transactions as 1 other wallet."
+  },
+  {
+   "mint": "AJwan2NtMAHqzJJxEeMPvSjLc6HBYZ6Gjo4scZJQpump",
+   "deployer": "3KVVYSpJzGLRAkV7kMWkCxDn8ZuXwvsowLFNjgMB4kBb",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "GoV9SDSULYwZ9EyevE5dRPALMohdntHqQFuGtervM9K6",
+     "launches": 1,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 6,
+   "seconds": 19.162,
+   "summary": "Its first SOL (0.39 SOL) came from GoV9…M9K6. That wallet created 1 token itself. None of the 6 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "D8r8NepW1LMuYCs8i2nRty3xxrtd73mYVHgUQdSnpump",
+   "deployer": "BCyNgSB1njYWrjHubBc56UXqDqzc4ixk8UHPhGbTQ5aQ",
+   "cgAgrees": true,
+   "launches": 182,
+   "walkComplete": false,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "97K6nsFhBWDKwQf6heDDhDtsCRC4779LPHSFZkc2zqK4"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 7.342,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it paid SOL to 117 different wallets in its latest 100 transactions, which is how payout services behave. The trail stops there."
+  },
+  {
+   "mint": "8RHkM1TfwrNZFhLSbSkoBGncZ9ahN4ypRD6zFcqdpump",
+   "deployer": "6szFyeWa7qfKHjUHZN5ZSrVLG7LVbUy7TWJBAsbnTsg4",
+   "cgAgrees": true,
+   "launches": 43,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "5s8Y7DzTd6hCoUr7sVt2MzMBUcrQzVyeVya7AtowzHD6",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 6,
+   "seconds": 26.124,
+   "summary": "Its first SOL (6.83 SOL) came from 5s8Y…zHD6. None of the 6 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "35xvcBsN1wyNBxT7t7zCmh17mEfwZoRYd3x3Vsdspump",
+   "deployer": "EBK6YLEn7b5bawq4ikKWLQBd2Z4uHcz4XFZBP6ao9ZUW",
+   "cgAgrees": true,
+   "launches": 67,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "2AcDS53ayBRXLnziiQuvr8YNnVWr7dRq3v3dE9hYLQhL",
+     "launches": 0,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 20,
+   "seconds": 115.12,
+   "summary": "Its first SOL (0.50 SOL) came from 2AcD…LQhL. None of the 20 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "DiPifJK2p996LbMW4KvojD1MhQ3GafsPTBYrJX6Xpump",
+   "deployer": "B4tWmhfCBLvRYugPcu6bgP36DVweLc457pywc1a3QJju",
+   "cgAgrees": true,
+   "launches": 233,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "57bLoghjgoLtiUQpLiL78fP4VeVUqFc3sYzKoUhvvZZ2",
+     "launches": 0,
+     "complete": false
+    },
+    {
+     "relation": "launched-together",
+     "wallet": "6D5PcAucBzfpDJtFVHrx6pKY9nYt7SbcwxFZtfBHHU6p",
+     "launches": 0,
+     "complete": false
+    },
+    {
+     "relation": "launched-together",
+     "wallet": "EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8",
+     "launches": 83,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [
+    {
+     "wallet": "57bLoghjgoLtiUQpLiL78fP4VeVUqFc3sYzKoUhvvZZ2",
+     "recipients": 165,
+     "atLeast": true
+    }
+   ],
+   "siblingsChecked": 0,
+   "seconds": 39.549,
+   "summary": "Its first SOL (3.00 SOL) came from 57bL…vZZ2. 57bL…vZZ2 paid SOL to 165 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked. It launched tokens in the same transactions as 2 other wallets."
+  },
+  {
+   "mint": "HyJvfYZZ9f83ovJT3AK87cGbCxfC1GsxtqEeTsEpump",
+   "deployer": "CkJinxGjfDm2pDqugwpoawt5AFMixatWKy8YRprKaUfj",
+   "cgAgrees": false,
+   "launches": 10,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "2da5v7WCxYxWdsotenWdN9zhJd9zdzVtc4fRnPwr4ifQ",
+     "launches": 8,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 20,
+   "seconds": 80.357,
+   "summary": "Its first SOL (1.35 SOL) came from 2da5…4ifQ. That wallet created at least 8 tokens itself. None of the 20 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "BxqrXdLZ2DSZN5wxLPdJt9XM5p3btBM5wFfueMrRjuYg",
+   "deployer": "CGmW6aJ1D6D94BXaN8WvdjduDVD9kpiHqBwXNNdj8z3H",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "BMdyT8sJF7weAmEGZQvx6ErsfQnnk9nuhG7uZ8LnvXuV",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "8TPACXaKotSZ7WXktfmKDRhgoypyGXNzo1ctr2YBzxLc"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 4.917,
+   "summary": "Its first SOL (3.31 SOL) came from BMdy…vXuV. The next wallet up is too busy to link people by: it made 1,000 transactions in 45 minutes, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "Bb6cL6Cnwh6XtYNyxTNdkNJ5aM8gxcYmRcq271P7pump",
+   "deployer": "98ZA2sUCSs2Kwdp84R2CC1PxbLH6FLgxFZnvgmxVcwbJ",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "GQz1RMDzrr1cDSQXiJ8Gnvmfef99dGx2bViYgPW5SHAB",
+     "launches": 1,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 6,
+   "seconds": 17.971,
+   "summary": "Its first SOL (1.73 SOL) came from GQz1…SHAB. That wallet created 1 token itself. None of the 6 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "BhAekDiDWkoVWv1gThraZhCQr6Udzgo5dtw9S93Qpump",
+   "deployer": "3tyLyij7ijTshnFYg4HbcgoYQfFMzh59CJSG511yexHj",
+   "cgAgrees": true,
+   "launches": 369,
+   "walkComplete": false,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "5ndLnEYqSFiA5yUFHo6LVZ1eWc6Rhh11K5CfJNkoHEPs"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 13.066,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 13 hours, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "FY2HDJRbhtKdgMkMUAh9VFx5tpVhxhq39sHr4djHpump",
+   "deployer": "8XWf1H34vVKmyTR391xfgRpiCXgCUQEfVhYMiPEQuC9z",
+   "cgAgrees": true,
+   "launches": 10,
+   "walkComplete": true,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "Cc3bpPzUvgAzdW9Nv7dUQ8cpap8Xa7ujJgLdpqGrTCu6"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 9.858,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 5 hours, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "85sTbUuSMPT8erxVfZ3ZKwen7kGikupEbSGbThKbbifm",
+   "deployer": "HfFeNDXKg6csTYZWSBEuQQw6q5A3p6novCv9sQV6eqvL",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "A17hFDiZprCcyWNw2nUPYeLmoQjbPCBRRsjgZ8kNWo4y",
+     "launches": 0,
+     "complete": true
+    },
+    {
+     "relation": "funded-its-funder",
+     "wallet": "4ruCmyMy6XySYmQmVLRRgK8WXRXQa3VVhsWaAMz9BFRN",
+     "launches": 1,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 4,
+   "seconds": 12.723,
+   "summary": "Its first SOL (445.59 SOL) came from A17h…Wo4y. That wallet only passed money on; its own SOL came from 4ruC…BFRN. None of the 4 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "6QBcPFohbq7aqDoHshWgn3Q2U45K5V3CGgDuniu9BpTv",
+   "deployer": "BN19otpkkLwPfZmewJiSPvnBUnM9nsfgc51iNewtqYzt",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "HA6hrtVVmV4yqSSQxrC5pWELCqCW952ppKXxDxMk8D53",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "HAJ3XwUt7sqkaUHCcW4T5guYC7P518pDFRUox476LAL1"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 6.018,
+   "summary": "Its first SOL (402.00 SOL) came from HA6h…8D53. The next wallet up is too busy to link people by: it paid SOL to 105 different wallets in its latest 100 transactions, which is how payout services behave. The trail stops there."
+  },
+  {
+   "mint": "CoGCduPNx8dtEoJ4zGaBJsCvn7Up2YTwMcWup32Vpump",
+   "deployer": "G9KsE4ARZRNM25vbzegiEsXyf75EYyt5fvnggaSHqVJr",
+   "cgAgrees": true,
+   "launches": 8,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "5wy4xDgmkwXYXsWvRaZLEVdh9T45jSRWxDyi2657xxbY",
+     "launches": 0,
+     "complete": true
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 6,
+   "seconds": 20.817,
+   "summary": "Its first SOL (0.11 SOL) came from 5wy4…xxbY. None of the 6 other wallets the same funder paid around then launched tokens."
+  },
+  {
+   "mint": "GXQRKb8kEHpJWUgvhRP9iwBeZPPNDXAhBbUJo5djpump",
+   "deployer": "2HULxj9zGPhjdgytNeB74NKdYzT622FNdTLBWTfLPck5",
+   "cgAgrees": true,
+   "launches": 1,
+   "walkComplete": true,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "J45pev29PWconn1NQoZ33W6W2UwKp2UvgGUZR7RcAHru",
+     "launches": 0,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [
+    {
+     "wallet": "J45pev29PWconn1NQoZ33W6W2UwKp2UvgGUZR7RcAHru",
+     "recipients": 223,
+     "atLeast": true
+    }
+   ],
+   "siblingsChecked": 0,
+   "seconds": 5.878,
+   "summary": "Its first SOL (0.088 SOL) came from J45p…AHru. J45p…AHru paid SOL to 223 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked."
+  },
+  {
+   "mint": "2KAn2mSR1gN63YF6ccFeRFUPL4CZunemrtsf8ULdpump",
+   "deployer": "8oJuL9Tx3usRJFg2osmz2eSDELMGji7x2KNASQ2ggP7T",
+   "cgAgrees": true,
+   "launches": 2,
+   "walkComplete": true,
+   "links": [],
+   "stops": [
+    {
+     "kind": "hub",
+     "wallet": "iGdFcQoyR2MwbXMHQskhmNsqddZ6rinsipHc4TNSdwu"
+    }
+   ],
+   "payoutFunders": [],
+   "siblingsChecked": 0,
+   "seconds": 1.897,
+   "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 7 hours, which is how exchanges and services behave. The trail stops there."
+  },
+  {
+   "mint": "CpV3jUKep7MGxd8v4HU3cfeESUtvXhVxvEq723W6pump",
+   "deployer": "D16qYKZ7m22aW3gzdmyftC1f99ZUoEFPDjMTUK6GeqeS",
+   "cgAgrees": true,
+   "launches": 19,
+   "walkComplete": false,
+   "links": [
+    {
+     "relation": "funded-this-wallet",
+     "wallet": "F3qRahnv34sW7uwDuz2XPAmD7W4wg8AXaAaJLUHjEDBm",
+     "launches": 0,
+     "complete": false
+    }
+   ],
+   "stops": [],
+   "payoutFunders": [],
+   "siblingsChecked": 20,
+   "seconds": 59.625,
+   "summary": "Its first SOL (0.040 SOL) came from F3qR…EDBm. None of the 20 other wallets the same funder paid around then launched tokens."
+  }
+ ]
+}
