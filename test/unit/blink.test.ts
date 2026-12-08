@@ -101,6 +101,7 @@ describe('checking through the Blink', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('access-control-allow-origin')).toBe('*');
     expect(res.headers.get('x-action-version')).toBe('2.4');
+    expect(res.headers.get('x-blockchain-ids')).toBe(SOLANA_MAINNET);
     const body = (await res.clone().json()) as PostResponse;
     expect(body.type).toBe('post');
     expect(body).not.toHaveProperty('transaction');
@@ -189,6 +190,7 @@ describe('the public origin', () => {
     const req = new Request('http://10.0.0.5:3000/api/actions/check');
     expect(originOf(req, {})).toBe('http://10.0.0.5:3000');
     expect(originOf(req, { SITE_URL: 'https://priors.example/' })).toBe('https://priors.example');
+    for (const bad of ['priors.example', 'ftp://priors.example', ' ']) expect(originOf(req, { SITE_URL: bad })).toBe('http://10.0.0.5:3000');
   });
 });
 

@@ -152,10 +152,14 @@ export async function latestWithin(events: AsyncGenerator<CheckEvent>, ms: numbe
 
 /**
  * The site's public origin, for the icon and links: SITE_URL when set (a proxy may hand the server another host),
- * otherwise the request's own.
+ * otherwise the request's own. A SITE_URL that is not a URL is ignored rather than breaking every Action route.
  */
 export function originOf(req: Request, env: Record<string, string | undefined> = process.env): string {
-  return env.SITE_URL ? new URL(env.SITE_URL).origin : new URL(req.url).origin;
+  if (env.SITE_URL && URL.canParse(env.SITE_URL)) {
+    const site = new URL(env.SITE_URL);
+    if (site.protocol === 'https:' || site.protocol === 'http:') return site.origin;
+  }
+  return new URL(req.url).origin;
 }
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: ACTION_HEADERS });
