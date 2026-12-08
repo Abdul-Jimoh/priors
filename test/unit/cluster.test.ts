@@ -210,6 +210,13 @@ describe('launched together', () => {
     expect(c.links.map((l) => l.wallet).sort()).toEqual([W(6), W(7), W(9)]);
   });
 
+  it('a wallet that co-signed a launch with the deployer is tied to it, even if it is neither its signer nor its payer', () => {
+    const c: Creation = { ...launch(W(3), W(3), 5), signers: [W(3), ROOT, W(4)] };
+    expect([...coLaunchers({ creations: [], alongside: [c] }, ROOT).keys()].sort()).toEqual([W(3), W(4)]);
+    // Without the deployer among the signers, nothing.
+    expect(coLaunchers({ creations: [], alongside: [{ ...c, signers: [W(3), W(4)] }] }, ROOT).size).toBe(0);
+  });
+
   it('a deployer that signs launches for many wallets is not tied to them', async () => {
     const w: World = { fundedBy: {}, sigs: {}, hubs: new Set(), paid: {}, launched: {}, partners: {} };
     const c = await clusterOf(worldDeps(w), ROOT, { creations: [launch(W(7), ROOT, 1)], alongside: [] }, { likelyService: true });

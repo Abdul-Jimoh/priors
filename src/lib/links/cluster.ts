@@ -1,5 +1,5 @@
 import type { Source } from '../coingecko';
-import type { Creation } from '../solana/creations';
+import { signedBy, type Creation } from '../solana/creations';
 import type { Funding } from './funding';
 import { HUB_RULES, type HubProfile } from './hub';
 
@@ -272,7 +272,7 @@ export async function clusterOf(
 }
 
 /**
- * The other wallets in launch transactions `wallet` signed or paid for: their creator, signer and fee payer, each with
+ * The other wallets in launch transactions `wallet` signed or paid for: their creator and signers, each with
  * the first such launch as evidence. A launch it only appears in proves nothing: strangers name famous wallets as
  * creator and airdrop them new tokens. GOAT's deployer (EZX7c1hA…, test/fixtures/deployer/goat-CzLSujWB.json) appeared in
  * 40 other wallets' launches and signed or paid for
@@ -281,8 +281,8 @@ export async function clusterOf(
 export function coLaunchers(walk: { creations: Creation[]; alongside: Creation[] }, wallet: string): Map<string, Creation> {
   const out = new Map<string, Creation>();
   for (const c of [...walk.creations, ...walk.alongside]) {
-    if (c.signer !== wallet && c.feePayer !== wallet) continue;
-    for (const w of [c.creator, c.signer, c.feePayer]) if (w !== wallet && !out.has(w)) out.set(w, c);
+    if (!signedBy(c, wallet)) continue;
+    for (const w of [c.creator, c.signer, c.feePayer, ...(c.signers ?? [])]) if (w !== wallet && !out.has(w)) out.set(w, c);
   }
   return out;
 }

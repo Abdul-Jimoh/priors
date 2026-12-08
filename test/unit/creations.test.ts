@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { base58Decode, base58Encode } from '@/lib/solana/base58';
-import { LAYOUTS, creationsBy, parseCreations, roleIn, type ParsedTx } from '@/lib/solana/creations';
+import { LAYOUTS, creationsBy, parseCreations, roleIn, signedBy, type Creation, type ParsedTx } from '@/lib/solana/creations';
 
 const dir = 'test/fixtures/tx';
 const load = (f: string): ParsedTx => JSON.parse(readFileSync(`${dir}/${f}`, 'utf8')).tx;
@@ -197,5 +197,34 @@ describe('base58Decode', () => {
   });
   it('rejects characters outside the alphabet', () => {
     expect(() => base58Decode('0OIl')).toThrow();
+  });
+});
+
+describe('who signed a launch', () => {
+  it("records the transaction's own signers from a real parsed transaction", () => {
+    const [c] = parseCreations(load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo')));
+    expect(c.signers).toContain(OTHER_SIGNER);
+    expect(c.signers).not.toContain(OTHER_CREATOR);
+    // The new mint's keypair signs its own creation; it is not a wallet, so it is left out.
+    const keys = load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo')).transaction.message.accountKeys;
+    expect(keys.some((k) => typeof k === 'object' && k.pubkey === OTHER_MINT && k.signer)).toBe(true);
+    expect(c.signers).not.toContain(OTHER_MINT);
+    expect(c.signers).toEqual([OTHER_SIGNER]);
+    expect(signedBy(c, OTHER_CREATOR)).toBe(false);
+  });
+
+  const base: Creation = { mint: 'M', creator: 'C', signer: 'S', feePayer: 'P', launchpad: 'raydium-launchlab', instruction: 'initialize', signature: 'T', blockTime: 1 };
+
+  it('a creator that co-signed, without being the instruction signer or fee payer, created it', () => {
+    const c = { ...base, signers: ['P', 'S', 'C'] };
+    expect(signedBy(c, 'C')).toBe(true);
+    expect(roleIn(c, 'C')).toBe('created');
+    expect(roleIn({ ...base, signers: ['P', 'S'] }, 'C')).toBe('named-by-another-wallet');
+  });
+
+  it('a stored launch without the signer list falls back to the instruction signer and fee payer, which always sign', () => {
+    expect(signedBy(base, 'S')).toBe(true);
+    expect(signedBy(base, 'P')).toBe(true);
+    expect(signedBy(base, 'C')).toBe(false);
   });
 });

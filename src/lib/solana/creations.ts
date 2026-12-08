@@ -55,6 +55,11 @@ export interface Creation {
   feePayer: string;
   /** The wallet that signed the launch instruction (can differ from the creator). */
   signer: string;
+  /**
+   * Every wallet that signed the transaction, when the transaction says (parsed account keys); else undefined. Mints
+   * created in it are left out: a new mint's own keypair signs its creation, and it is not a wallet.
+   */
+  signers?: string[];
   /** Plain SPL mints only: the mint authority and decimals set at creation. */
   mintAuthority?: string | null;
   decimals?: number;
@@ -66,7 +71,7 @@ export interface ParsedTx {
   meta: { err: unknown; innerInstructions?: { instructions: ParsedIx[] }[] | null } | null;
   transaction: {
     signatures: string[];
-    message: { accountKeys: ({ pubkey: string } | string)[]; instructions: ParsedIx[] };
+    message: { accountKeys: ({ pubkey: string; signer?: boolean } | string)[]; instructions: ParsedIx[] };
   };
 }
 
@@ -121,8 +126,13 @@ function matchLaunchpad(ix: ParsedIx) {
 export function parseCreations(tx: ParsedTx): Creation[] {
   if (!tx.meta || tx.meta.err) return [];
   const signature = tx.transaction.signatures[0];
-  const feePayer = key(tx.transaction.message.accountKeys[0]);
+  const keys = tx.transaction.message.accountKeys;
+  const feePayer = key(keys[0]);
   const blockTime = tx.blockTime ?? null;
+  // Parsed account keys say which accounts signed; plain string keys do not.
+  const signed = keys.every((k) => typeof k === 'object' && typeof k.signer === 'boolean')
+    ? keys.filter((k) => (k as { signer: boolean }).signer).map(key)
+    : undefined;
   const all = [
     ...tx.transaction.message.instructions,
     ...(tx.meta.innerInstructions ?? []).flatMap((g) => g.instructions),
@@ -147,7 +157,10 @@ export function parseCreations(tx: ParsedTx): Creation[] {
     const decimals = Number(p.info?.decimals ?? NaN);
     out.push({ mint, creator: feePayer, signer: feePayer, launchpad: 'spl-token', instruction: p.type, signature, blockTime, feePayer, mintAuthority, decimals });
   }
-  return out;
+  if (!signed) return out;
+  const mints = new Set(out.map((c) => c.mint));
+  const signers = signed.filter((w) => !mints.has(w));
+  return out.map((c) => ({ ...c, signers }));
 }
 
 /**
@@ -176,8 +189,16 @@ export function creationsBy(tx: ParsedTx, wallet: string): Creation[] {
  * (test/fixtures/research/signed-launches-2026-12-08.json, from scripts/research/signed-launches.ts).
  */
 export function roleIn(c: Creation, wallet: string): 'created' | 'signed-for-another-wallet' | 'named-by-another-wallet' | null {
-  const signed = c.signer === wallet || c.feePayer === wallet;
+  const signed = signedBy(c, wallet);
   if (c.creator === wallet) return signed ? 'created' : 'named-by-another-wallet';
   if (signed) return 'signed-for-another-wallet';
   return null;
+}
+
+/**
+ * Whether `wallet` signed the transaction behind a launch: by the transaction's own list of signers when it was read,
+ * else (older stored walks) by the launch instruction's signer or the fee payer, both of which always sign.
+ */
+export function signedBy(c: Creation, wallet: string): boolean {
+  return c.signers ? c.signers.includes(wallet) : c.signer === wallet || c.feePayer === wallet;
 }
