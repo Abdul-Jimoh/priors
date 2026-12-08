@@ -213,6 +213,19 @@ describe('who signed a launch', () => {
     expect(signedBy(c, OTHER_CREATOR)).toBe(false);
   });
 
+  it('leaves out any fresh keypair the transaction creates an account for, not only the mint', () => {
+    const tx = structuredClone(load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo')));
+    const temp = 'Temp1111111111111111111111111111111111111111'.slice(0, 44);
+    tx.transaction.message.accountKeys.push({ pubkey: temp, signer: true });
+    tx.transaction.message.instructions.push({ program: 'system', programId: '11111111111111111111111111111111', parsed: { type: 'createAccount', info: { newAccount: temp, source: OTHER_SIGNER } } } as never);
+    const [c] = parseCreations(tx);
+    expect(c.signers).toEqual([OTHER_SIGNER]);
+    // A real extra signer that the transaction does not create stays.
+    const tx2 = structuredClone(load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo')));
+    tx2.transaction.message.accountKeys.push({ pubkey: temp, signer: true });
+    expect(parseCreations(tx2)[0].signers).toEqual([OTHER_SIGNER, temp]);
+  });
+
   const base: Creation = { mint: 'M', creator: 'C', signer: 'S', feePayer: 'P', launchpad: 'raydium-launchlab', instruction: 'initialize', signature: 'T', blockTime: 1 };
 
   it('a creator that co-signed, without being the instruction signer or fee payer, created it', () => {

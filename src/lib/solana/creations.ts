@@ -56,8 +56,9 @@ export interface Creation {
   /** The wallet that signed the launch instruction (can differ from the creator). */
   signer: string;
   /**
-   * Every wallet that signed the transaction, when the transaction says (parsed account keys); else undefined. Mints
-   * created in it are left out: a new mint's own keypair signs its creation, and it is not a wallet.
+   * Every wallet that signed the transaction, when the transaction says (parsed account keys); else undefined. Accounts
+   * the transaction itself creates are left out (the new mint, or any other fresh keypair): such a keypair signs only
+   * so its account can be made, and it is not a wallet.
    */
   signers?: string[];
   /** Plain SPL mints only: the mint authority and decimals set at creation. */
@@ -158,8 +159,12 @@ export function parseCreations(tx: ParsedTx): Creation[] {
     out.push({ mint, creator: feePayer, signer: feePayer, launchpad: 'spl-token', instruction: p.type, signature, blockTime, feePayer, mintAuthority, decimals });
   }
   if (!signed) return out;
-  const mints = new Set(out.map((c) => c.mint));
-  const signers = signed.filter((w) => !mints.has(w));
+  const created = new Set(out.map((c) => c.mint));
+  for (const ix of all) {
+    const p = typeof ix.parsed === 'object' ? ix.parsed : undefined;
+    if (ix.program === 'system' && (p?.type === 'createAccount' || p?.type === 'createAccountWithSeed') && p.info?.newAccount) created.add(String(p.info.newAccount));
+  }
+  const signers = signed.filter((w) => !created.has(w));
   return out.map((c) => ({ ...c, signers }));
 }
 

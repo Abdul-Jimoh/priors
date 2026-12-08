@@ -8,8 +8,8 @@ import { HUB_RULES, type HubProfile } from './hub';
  * - funded-this-wallet: it sent the deployer its first SOL.
  * - funded-its-funder: it sent the first SOL to a pass-through wallet that then funded the deployer.
  * - funded-by-same-wallet: the deployer's funder also sent it SOL, within FUNDING_SIBLING_WINDOW of funding the deployer.
- * - launched-together: the deployer signed or paid for a launch transaction that this wallet signed, paid for or was
- *   named creator in (see coLaunchers).
+ * - launched-together: the deployer signed a launch transaction that this wallet also signed (as co-creator, payer
+ *   or a buyer bundled into the launch) or was named creator in (see coLaunchers).
  */
 export type Relation = 'funded-this-wallet' | 'funded-its-funder' | 'funded-by-same-wallet' | 'launched-together';
 
