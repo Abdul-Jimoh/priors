@@ -1,6 +1,6 @@
 import type { CoinGecko, Source } from './coingecko';
-import { assertSolanaAddress } from './solana/address';
-import type { Rpc } from './solana/rpc';
+import { assertSolanaAddress, isSolanaAddress } from './solana/address';
+import { redact, type Rpc } from './solana/rpc';
 
 /** Token programs whose accounts hold fungible tokens: the original SPL Token program and Token-2022. */
 export const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'] as const;
@@ -152,4 +152,19 @@ export function holdingsDeps(rpc: Rpc, cg: CoinGecko): HoldingsDeps {
       return { byMint, sources: pages.map((p) => p.source) };
     },
   };
+}
+
+/**
+ * The HTTP answer for a holdings lookup: 400 for something that is not a Solana address (before any client is built),
+ * the holdings as JSON, or 502 in plain words when a data source fails (the full error goes to the log, keys blanked).
+ */
+export async function holdingsResponse(deps: () => HoldingsDeps, wallet: string, log: (m: string) => void = (m) => console.error(m)): Promise<Response> {
+  const headers = { 'cache-control': 'no-store' };
+  if (!isSolanaAddress(wallet)) return Response.json({ error: 'That is not a Solana wallet address.' }, { status: 400, headers });
+  try {
+    return Response.json(await holdings(deps(), wallet), { headers });
+  } catch (e) {
+    log(`holdings ${wallet} failed: ${redact(String((e as Error)?.stack ?? e))}`);
+    return Response.json({ error: "The wallet's tokens could not be read right now. Please try again in a minute." }, { status: 502, headers });
+  }
 }

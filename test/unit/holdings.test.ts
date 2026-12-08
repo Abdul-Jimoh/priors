@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { holdings, MAJOR_TOKENS, MAX_PRICED, type HoldingsDeps, type Market, type TokenBalance } from '@/lib/holdings';
+import { holdings, holdingsResponse, MAJOR_TOKENS, MAX_PRICED, type HoldingsDeps, type Market, type TokenBalance } from '@/lib/holdings';
 import { InvalidAddressError } from '@/lib/solana/address';
 
 // Real wallets recorded 2026-12-08 by scripts/record-holdings.ts: their token balances (Helius) and CoinGecko's
@@ -93,5 +93,41 @@ describe('holdings rules', () => {
     await expect(holdings(d, '0xabc')).rejects.toBeInstanceOf(InvalidAddressError);
     await expect(holdings(d, W, { max: 0 })).rejects.toBeInstanceOf(RangeError);
     expect(d.asked).toEqual([]);
+  });
+});
+
+describe('holdingsResponse', () => {
+  const W = 'AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg';
+
+  it('answers 400 for something that is not a Solana address, without building any client', async () => {
+    let built = 0;
+    const res = await holdingsResponse(() => { built++; return replay(load('launcher-')); }, '0xabc');
+    expect(res.status).toBe(400);
+    expect((await res.json()).error).toMatch(/not a Solana wallet/);
+    expect(built).toBe(0);
+  });
+
+  it("answers with the wallet's holdings as JSON, never cached", async () => {
+    const j = load('launcher-');
+    const res = await holdingsResponse(() => replay(j), j.wallet);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+    expect(await res.json()).toEqual(JSON.parse(JSON.stringify(await holdings(replay(j), j.wallet))));
+  });
+
+  it('answers 502 in plain words when a source fails, and logs the error with the key blanked', async () => {
+    const logs: string[] = [];
+    const failing: HoldingsDeps = {
+      balances: async () => { throw new Error('fetch failed: https://rpc.example.com/?api-key=secret0123456789'); },
+      markets: async () => ({ byMint: new Map(), sources: [] }),
+    };
+    const res = await holdingsResponse(() => failing, W, (m) => logs.push(m));
+    expect(res.status).toBe(502);
+    const body = JSON.stringify(await res.json());
+    expect(body).toMatch(/could not be read right now/);
+    expect(body).not.toContain('secret0123456789');
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toContain('fetch failed');
+    expect(logs[0]).not.toContain('secret0123456789');
   });
 });
