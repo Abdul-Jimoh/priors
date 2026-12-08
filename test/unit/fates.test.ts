@@ -174,6 +174,26 @@ describe('when a fall happened', () => {
     expect(near.fate).toBe('collapsed-within-a-day');
   });
 
+  it('a stray trade above the old high is not a recovery: the candle must be actively traded', async () => {
+    const fell = T - 40 + 60 * 60;
+    const back = T - 40 + 5 * 86_400;
+    const stray: Candle = { t: back, open: 2, high: 2.5, low: 2, close: 2, volumeUsd: RULES.activeMinCandleUsd - 0.01 };
+    const r = classifyFate(h([c(T - 40, 1, 1), c(fell, 1, 0.05)], [stray]), T, T + 7 * 86_400);
+    expect(r.facts.recoveredAt).toBeNull();
+    expect(r.fate).toBe('collapsed-within-a-day');
+    const real = classifyFate(h([c(T - 40, 1, 1), c(fell, 1, 0.05)], [{ ...stray, volumeUsd: RULES.activeMinCandleUsd }]), T, T + 7 * 86_400);
+    expect(real.facts.recoveredAt).toBe(back + 3600);
+  });
+
+  it('a small token that fell and recovered but never took off still has its fall told', () => {
+    const k = (t: number, high: number, close: number, v: number): Candle => ({ t, open: high, high, low: close, close, volumeUsd: v });
+    const minute = [k(T - 40, 1, 1, 50), k(T - 40 + 3600, 1, 0.05, 50), k(T - 40 + 7200, 2, 2, 50)];
+    const hour = [k(T - 40, 1, 0.05, 100), k(T - 40 + 7200, 2, 2, 100)];
+    const r = classifyFate(h(minute, hour), T, T + 7 * 86_400);
+    expect(r.fate).toBe('never-took-off');
+    expect(r.because).toMatch(/It fell 90% within 1 hour of launch, then traded above its earlier high 2 hours after launch\.$/);
+  });
+
   it('an hour candle that ends after the first 24 hours is not counted as a fall within a day', () => {
     const hourStart = T - 40 + 24 * 3600 - 1800; // starts inside the first day, ends after it
     const r = classifyFate(h([], [c(T - 40, 1, 1), c(hourStart, 1, 0.05)]), T, T + 3 * 86_400);

@@ -119,7 +119,8 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
     if (fellAt === null) {
       running = Math.max(running, c.high);
       if (running > 0 && c.close <= running * RULES.collapseFraction) fellAt = c.t + len;
-    } else if (c.close > running) {
+    } else if (c.close > running && c.volumeUsd >= RULES.activeMinCandleUsd) {
+      // A stray trade can print any price; a recovery needs a candle that was actively traded.
       recoveredAt = c.t + len;
       break;
     }
@@ -201,6 +202,11 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     };
 
   const fellEarly = f.fellBelowFractionAt !== null && f.fellBelowFractionAt - createdAt <= RULES.collapseWithinSeconds;
+  // A token that fell hard early and then climbed past its old high is not called collapsed, but the fall is still told.
+  const recovered =
+    fellEarly && f.recoveredAt !== null
+      ? ` It fell ${drop}% within ${fmtDuration(Math.max(60, f.fellBelowFractionAt! - createdAt))} of launch, then traded above its earlier high ${fmtDuration(f.recoveredAt - createdAt)} after launch.`
+      : '';
   if (fellEarly && f.recoveredAt === null) {
     const took = fmtDuration(Math.max(60, f.fellBelowFractionAt! - createdAt));
     return {
@@ -215,7 +221,7 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     return {
       fate: 'never-took-off',
       headline: 'Never took off',
-      because: `It never left its launch curve, and only ${fmtUsd(f.lifetimeVolumeUsd)} traded in its life (rule: under ${fmtUsd(RULES.neverTookOffMaxVolumeUsd)}).`,
+      because: `It never left its launch curve, and only ${fmtUsd(f.lifetimeVolumeUsd)} traded in its life (rule: under ${fmtUsd(RULES.neverTookOffMaxVolumeUsd)}).${recovered}`,
       facts: f,
     };
 
@@ -225,11 +231,6 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     : f.firstDataAt !== null
       ? ` CoinGecko's data for it starts ${fmtDuration(f.firstDataAt - createdAt)} after launch, so its first day can't be checked.`
       : " CoinGecko doesn't say when its markets opened, so its first day can't be checked.";
-  // A token that fell hard early and then climbed past its old high is not called collapsed, but the fall is still told.
-  const recovered =
-    fellEarly && f.recoveredAt !== null
-      ? ` It fell ${drop}% within ${fmtDuration(Math.max(60, f.fellBelowFractionAt! - createdAt))} of launch, then traded above its earlier high ${fmtDuration(f.recoveredAt - createdAt)} after launch.`
-      : '';
 
   if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction)
     return {
