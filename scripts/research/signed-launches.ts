@@ -10,7 +10,7 @@ import { openCache } from '../../src/lib/cache';
 import { CoinGecko } from '../../src/lib/coingecko';
 import { deployerDeps } from '../../src/lib/deployer';
 import { coLaunchers } from '../../src/lib/links/cluster';
-import { parseCreations, roleIn, type Creation } from '../../src/lib/solana/creations';
+import { parseCreations, roleIn, signedBy, type Creation } from '../../src/lib/solana/creations';
 import { creationHistory } from '../../src/lib/solana/history';
 import { SolanaRpc } from '../../src/lib/solana/rpc';
 
@@ -42,7 +42,7 @@ for (const w of wallets) {
     created,
     namedWithoutSigning: named.map((c) => ({ mint: c.mint, signer: c.signer, launchpad: c.launchpad, tx: c.signature })),
     alongside: h.alongside.length,
-    alongsideSignedOrPaid: h.alongside.filter((c) => c.signer === w || c.feePayer === w).length,
+    alongsideSignedOrPaid: h.alongside.filter((c) => signedBy(c, w)).length,
     coLaunchersBefore: before.size,
     coLaunchersNow: now.size,
   };
@@ -54,7 +54,7 @@ const sample = JSON.parse(readFileSync('test/fixtures/funders/cluster-sample-202
 const tokens = [];
 for (const { mint } of sample.rows) {
   const launch = (await dd.firstTxs(mint)).flatMap((t) => parseCreations(t)).find((c) => c.mint === mint) ?? null;
-  const creatorSigned = launch ? launch.signer === launch.creator || launch.feePayer === launch.creator : null;
+  const creatorSigned = launch ? signedBy(launch, launch.creator) : null;
   tokens.push({ mint, found: !!launch, launchpad: launch?.launchpad ?? null, creatorSigned, creator: launch?.creator ?? null, signer: launch?.signer ?? null });
 }
 const unsigned = tokens.filter((t) => t.creatorSigned === false).length;
