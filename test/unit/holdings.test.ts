@@ -4,20 +4,29 @@ import { holdings, holdingsResponse, MAJOR_TOKENS, MAX_PRICED, type HoldingsDeps
 import { InvalidAddressError } from '@/lib/solana/address';
 
 // Real wallets recorded 2026-12-08 by scripts/record-holdings.ts: their token balances (Helius) and CoinGecko's
-// markets for them. GOAT's deployer receives many airdropped tokens; AqqyVx… is a serial launcher.
-type Recorded = { wallet: string; balances: TokenBalance[]; asked: string[]; markets: Record<string, Market> };
+// markets for the tokens it asked about (`asked`). GOAT's deployer receives many airdropped tokens; AqqyVx… is a serial
+// launcher. The airdropped wallet was recorded when the cap was 300, so only 300 of its 463 tokens were asked about.
+type Recorded = { wallet: string; maxPriced: number; balances: TokenBalance[]; asked: string[]; markets: Record<string, Market> };
 const load = (prefix: string): Recorded => {
   const f = readdirSync('test/fixtures/holdings').find((x) => x.startsWith(prefix))!;
   return JSON.parse(readFileSync(`test/fixtures/holdings/${f}`, 'utf8'));
 };
+/** Replays a recording; asking CoinGecko about a token the recording never asked about is an error, not "unlisted". */
 const replay = (j: Recorded): HoldingsDeps => ({
   balances: async () => j.balances,
-  markets: async (mints) => ({ byMint: new Map(mints.filter((m) => m in j.markets).map((m) => [m, j.markets[m]])), sources: [] }),
+  markets: async (mints) => {
+    const unknown = mints.filter((m) => !j.asked.includes(m));
+    if (unknown.length) throw new Error(`not recorded: ${unknown.length} tokens never asked about`);
+    return { byMint: new Map(mints.filter((m) => m in j.markets).map((m) => [m, j.markets[m]])), sources: [] };
+  },
 });
+/** The part of a recording whose markets are known: the tokens it asked CoinGecko about. */
+const askedOnly = (j: Recorded): Recorded => ({ ...j, balances: j.balances.filter((b) => j.asked.includes(b.mint)) });
 
 describe('holdings of real wallets', () => {
   it('orders by what its markets could pay, so an airdropped token priced in the millions on an empty market sinks', async () => {
-    const j = load('airdropped-');
+    // Its 300 tokens with recorded markets (see the note at the top).
+    const j = askedOnly(load('airdropped-'));
     const r = await holdings(replay(j), j.wallet);
     const all = await holdings(replay(j), j.wallet, { max: 1000 });
     const inflated = all.tokens.filter((t) => (t.valueUsd ?? 0) > 1_000_000 && (t.reserveUsd ?? 0) < 1);
@@ -84,19 +93,23 @@ describe('holdings rules', () => {
   });
 
   it('past the cap, still prices wrapped SOL and the stablecoins however small the amount', async () => {
-    const wsol = Object.keys(MAJOR_TOKENS).find((k) => MAJOR_TOKENS[k] === 'Wrapped SOL')!;
-    const balances = [...Array.from({ length: MAX_PRICED }, (_, i) => ({ mint: mint(i), amount: 1e9 + i })), { mint: wsol, amount: 0.5 }];
-    const d = deps(balances, { [wsol]: market(200, 1e9) });
-    const r = await holdings(d, W, { max: 1 });
-    expect(d.asked[0]).toContain(wsol);
-    expect(r.tokens[0]).toMatchObject({ mint: wsol, valueUsd: 100 });
-    expect(r.unpriced).toBe(1);
+    const majors = Object.keys(MAJOR_TOKENS);
+    const balances = [...Array.from({ length: MAX_PRICED }, (_, i) => ({ mint: mint(i), amount: 1e9 + i })), ...majors.map((m) => ({ mint: m, amount: 0.5 }))];
+    const d = deps(balances, Object.fromEntries(majors.map((m) => [m, market(200, 1e9)])));
+    const r = await holdings(d, W, { max: majors.length });
+    for (const m of majors) expect(d.asked[0]).toContain(m);
+    expect(r.tokens.map((t) => t.mint).sort()).toEqual([...majors].sort());
+    expect(r.unpriced).toBe(majors.length);
   });
 
-  it('prices every token of a wallet holding hundreds of airdrops', () => {
+  it('asks CoinGecko about every token of a real wallet holding hundreds of airdrops', async () => {
     // GOAT's deployer held 463 distinct tokens on 2026-12-08 (test/fixtures/holdings/airdropped-…).
     const j = load('airdropped-');
-    expect(new Set(j.balances.filter((b) => b.amount > 0).map((b) => b.mint)).size).toBeLessThanOrEqual(MAX_PRICED);
+    const held = new Set(j.balances.filter((b) => b.amount > 0).map((b) => b.mint));
+    const d = deps(j.balances);
+    const r = await holdings(d, j.wallet);
+    expect(new Set(d.asked.flat())).toEqual(held);
+    expect(r.unpriced).toBe(0);
   });
 
   it('puts priced tokens before unpriced ones', async () => {
