@@ -2,12 +2,16 @@ import { RateLimiter } from '../limiter';
 
 /**
  * Blanks secrets in text bound for a log or a visitor: any `api-key=` value (the RPC URL carries its key in the query
- * string), and the configured keys themselves wherever they appear (CoinGecko's travels in a header).
+ * string), the configured RPC URL and its long pieces (a key in the path), and the configured keys themselves wherever
+ * they appear (CoinGecko's travels in a header).
  */
 export function redact(s: string, env: Record<string, string | undefined> = process.env): string {
   let out = s.replace(/api-key=[^"&\s]+/g, 'api-key=REDACTED');
-  const rpcKey = env.SOLANA_RPC_URL?.match(/api-key=([^"&\s]+)/)?.[1];
-  for (const secret of [env.COINGECKO_API_KEY, rpcKey, env.CACHE_DB_TOKEN]) {
+  const rpc = env.SOLANA_RPC_URL;
+  // Some providers put the key in the path (/v2/<key>): blank the whole URL, then any long piece of it.
+  const rpcPieces = rpc ? [rpc, ...rpc.split(/[/?&=#:]+/).filter((p) => p.length >= 16 && !p.includes('.'))] : [];
+  const rpcKey = rpc?.match(/api-key=([^"&\s]+)/)?.[1];
+  for (const secret of [env.COINGECKO_API_KEY, rpcKey, ...rpcPieces, env.CACHE_DB_TOKEN]) {
     if (secret && secret.length >= 8) out = out.split(secret).join('REDACTED');
   }
   return out;

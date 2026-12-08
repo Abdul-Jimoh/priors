@@ -179,5 +179,10 @@ describe('redact', () => {
     const out = redact(text, env);
     for (const secret of ['CG-abcdefgh12345', 'other', 'rpc-secret-999', 'tok-zzzzzzzz']) expect(out).not.toContain(secret);
     expect(redact('nothing secret here', env)).toBe('nothing secret here');
+    // A provider that puts the key in the path.
+    const pathEnv = { SOLANA_RPC_URL: 'https://solana-mainnet.example.com/v2/pathKey0123456789abcdef' };
+    const logged = redact('fetch failed: https://solana-mainnet.example.com/v2/pathKey0123456789abcdef and pathKey0123456789abcdef', pathEnv);
+    expect(logged).not.toContain('pathKey0123456789abcdef');
+    expect(redact('solana-mainnet.example.com is the host', pathEnv)).toBe('solana-mainnet.example.com is the host');
   });
 });
