@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RateLimiter } from '@/lib/limiter';
-import { RpcError, SolanaRpc } from '@/lib/solana/rpc';
+import { RpcError, SolanaRpc, redact } from '@/lib/solana/rpc';
 
 const URL_WITH_KEY = 'https://mainnet.helius-rpc.com/?api-key=00000000-secret-key';
 
@@ -169,5 +169,15 @@ describe('SolanaRpc', () => {
     expect(err.retryable).toBe(false);
     expect(t.calls()).toBe(0);
     expect(t.acquired()).toBe(1);
+  });
+});
+
+describe('redact', () => {
+  it('blanks any api-key value and the configured keys wherever they appear', () => {
+    const env = { COINGECKO_API_KEY: 'CG-abcdefgh12345', SOLANA_RPC_URL: 'https://x.example/?api-key=rpc-secret-999', CACHE_DB_TOKEN: 'tok-zzzzzzzz' };
+    const text = 'header x-cg-pro-api-key: CG-abcdefgh12345; url https://y/?api-key=other; key rpc-secret-999 and tok-zzzzzzzz';
+    const out = redact(text, env);
+    for (const secret of ['CG-abcdefgh12345', 'other', 'rpc-secret-999', 'tok-zzzzzzzz']) expect(out).not.toContain(secret);
+    expect(redact('nothing secret here', env)).toBe('nothing secret here');
   });
 });
