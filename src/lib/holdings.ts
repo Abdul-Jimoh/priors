@@ -15,8 +15,11 @@ export const MAJOR_TOKENS: Record<string, string> = {
   Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB: 'USDT',
 };
 
-/** Most distinct tokens priced per wallet. Wallets collect hundreds of airdropped spam tokens; the rest are counted. */
-export const MAX_PRICED = 300;
+/**
+ * Most distinct tokens priced per wallet (20 CoinGecko calls of 30). Wallets collect hundreds of airdropped spam tokens
+ * (GOAT's deployer holds 463); past this the rest are counted in `unpriced`, not guessed at.
+ */
+export const MAX_PRICED = 600;
 
 export interface Holding {
   mint: string;
@@ -49,6 +52,8 @@ export interface Holdings {
   held: number;
   /** Tokens held but not returned: past `max`, or past MAX_PRICED and so never priced. */
   more: number;
+  /** Tokens past MAX_PRICED, never looked up: their value is unknown, so they are left out rather than guessed at. */
+  unpriced: number;
   sources: Source[];
 }
 
@@ -82,8 +87,10 @@ export async function holdings(deps: HoldingsDeps, wallet: string, opts: { max?:
     if (!(Number.isFinite(b.amount) && b.amount > 0)) continue;
     totals.set(b.mint, (totals.get(b.mint) ?? 0) + b.amount);
   }
-  // Price the largest balances first: a spam airdrop is usually a big round number, so this is only a tie-breaker.
-  const mints = [...totals.keys()].sort((a, b) => totals.get(b)! - totals.get(a)! || a.localeCompare(b));
+  // An amount says nothing about value (spam airdrops are often huge amounts), so the cap is set to price whole
+  // wallets; past it, wrapped SOL and the main stablecoins come first, then the rest in a fixed order.
+  const major = (m: string) => (m in MAJOR_TOKENS ? 0 : 1);
+  const mints = [...totals.keys()].sort((a, b) => major(a) - major(b) || totals.get(b)! - totals.get(a)! || a.localeCompare(b));
   const priced = mints.slice(0, MAX_PRICED);
   const { byMint, sources } = priced.length ? await deps.markets(priced) : { byMint: new Map<string, Market>(), sources: [] };
 
@@ -113,7 +120,7 @@ export async function holdings(deps: HoldingsDeps, wallet: string, opts: { max?:
     return b.amount - a.amount || a.mint.localeCompare(b.mint);
   });
   const tokens = all.slice(0, max);
-  return { wallet, tokens, held: mints.length, more: mints.length - tokens.length, sources };
+  return { wallet, tokens, held: mints.length, more: mints.length - tokens.length, unpriced: mints.length - priced.length, sources };
 }
 
 interface ParsedTokenAccount {

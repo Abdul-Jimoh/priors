@@ -78,8 +78,25 @@ describe('holdings rules', () => {
     expect(d.asked[0][0]).toBe(mint(MAX_PRICED + 49));
     expect(r.held).toBe(MAX_PRICED + 50);
     expect(r.more).toBe(MAX_PRICED + 40);
+    expect(r.unpriced).toBe(50);
     // Nothing priced: ordered by amount.
     expect(r.tokens[0].mint).toBe(mint(MAX_PRICED + 49));
+  });
+
+  it('past the cap, still prices wrapped SOL and the stablecoins however small the amount', async () => {
+    const wsol = Object.keys(MAJOR_TOKENS).find((k) => MAJOR_TOKENS[k] === 'Wrapped SOL')!;
+    const balances = [...Array.from({ length: MAX_PRICED }, (_, i) => ({ mint: mint(i), amount: 1e9 + i })), { mint: wsol, amount: 0.5 }];
+    const d = deps(balances, { [wsol]: market(200, 1e9) });
+    const r = await holdings(d, W, { max: 1 });
+    expect(d.asked[0]).toContain(wsol);
+    expect(r.tokens[0]).toMatchObject({ mint: wsol, valueUsd: 100 });
+    expect(r.unpriced).toBe(1);
+  });
+
+  it('prices every token of a wallet holding hundreds of airdrops', () => {
+    // GOAT's deployer held 463 distinct tokens on 2026-12-08 (test/fixtures/holdings/airdropped-…).
+    const j = load('airdropped-');
+    expect(new Set(j.balances.filter((b) => b.amount > 0).map((b) => b.mint)).size).toBeLessThanOrEqual(MAX_PRICED);
   });
 
   it('puts priced tokens before unpriced ones', async () => {
