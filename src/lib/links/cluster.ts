@@ -274,8 +274,8 @@ export async function clusterOf(
 /**
  * The other wallets in launch transactions `wallet` signed or paid for: their creator, signer and fee payer, each with
  * the first such launch as evidence. A launch it only appears in proves nothing: strangers name famous wallets as
- * creator and airdrop them new tokens. For one well-known deployer, all 35 wallets linked that way on 2026-12-07 came
- * from transactions it neither signed nor paid for.
+ * creator and airdrop them new tokens. GOAT's deployer appeared in 40 other wallets' launches and signed or paid for
+ * none: 40 co-launchers under the old rule, 0 now (test/fixtures/research/signed-launches-2026-12-08.json).
  */
 export function coLaunchers(walk: { creations: Creation[]; alongside: Creation[] }, wallet: string): Map<string, Creation> {
   const out = new Map<string, Creation>();

@@ -44,7 +44,9 @@ export async function resolveDeployer(deps: DeployerDeps, mint: string): Promise
   const [txs, cg] = await Promise.all([deps.firstTxs(mint), deps.cgDeveloper(mint)]);
   const launch = txs.flatMap((t) => parseCreations(t)).find((c) => c.mint === mint) ?? null;
   const cgDeveloper = cg.developer;
-  // Anyone can name any wallet as a launch's creator; a named creator that did not sign is not followed.
+  // Anyone can name any wallet as a launch's creator; a named creator that did not sign is not followed. This could
+  // show a bot's or service's record for a user it launched for; in 40 sampled tokens it never happened
+  // (test/fixtures/research/signed-launches-2026-12-08.json, field tokens[].creatorSigned).
   const onlyNamed = launch !== null && roleIn(launch, launch.creator) === 'named-by-another-wallet';
   const launcher = launch ? (onlyNamed ? launch.signer : launch.creator) : null;
   const wallet = launcher ?? cgDeveloper;
