@@ -25,6 +25,14 @@ describe('who launched a token', () => {
     expect(d.note).toBeNull();
   });
 
+  it("GOAT (Goatseus Maximus, recorded 2026-12-08): created by EZX7c1hA…, as CoinGecko also lists", async () => {
+    const j = load('goat-') as Fixture & { cgName: string; cgSymbol: string };
+    expect([j.cgName, j.cgSymbol]).toEqual(['Goatseus Maximus', 'GOAT']);
+    const d = await resolveDeployer(deps(j), j.mint);
+    expect(d.wallet).toBe('EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY');
+    expect(d.agrees).toBe(true);
+  });
+
   it('follows the chain when CoinGecko names a different developer, and says so', async () => {
     const j = load('differs-');
     const d = await resolveDeployer(deps(j), j.mint);
