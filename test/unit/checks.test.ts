@@ -215,6 +215,32 @@ describe('checkResponse', () => {
   });
 });
 
+describe('storing the result', () => {
+  it('a run counts as finished only once its result is in the store, so a server kept alive for it can stop safely', async () => {
+    const { runs, run } = controlled();
+    let release!: () => void;
+    const cache = new MemCache();
+    const slowSet = cache.set.bind(cache);
+    cache.set = async (k, v, ttl) => {
+      await new Promise<void>((r) => (release = r));
+      return slowSet(k, v, ttl);
+    };
+    const checks = new Checks(run, cache);
+    const { events, done } = checks.watch(A);
+    const seen = collect(events);
+    let finished = false;
+    void done.then(() => (finished = true));
+    await tick();
+    runs[0].finish();
+    await tick();
+    expect(finished).toBe(false);
+    release();
+    await done;
+    expect(cache.map.has(`check:v10:${A}`)).toBe(true);
+    expect((await seen).at(-1)?.type).toBe('result');
+  });
+});
+
 describe('Checks under load', () => {
   const addr = (i: number) => `${'1'.repeat(43)}${'ABCDEFGH'[i]}`;
 
