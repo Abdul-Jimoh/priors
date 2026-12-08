@@ -1,8 +1,78 @@
 {
  "wallet": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
- "recordedAt": 1796638568,
+ "recordedAt": 1796715917,
  "likelyService": false,
  "creations": [
+  {
+   "mint": "Dvnd4vrSoZUjHqoHUDz7bfQR49DxcoUEVVJnmWmPpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "5iJDbVMBLE4bb9m815fNJo8ATve2P6wRQxrM7AmGKbiXYJPTnMuwUaVZ9PhZwDfWEfLyFdFsVCSaNXK7hQXwpoZY",
+   "blockTime": 1796682847,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "ANQbNbKz7q1yo5AXo53ReSKEdm7swPN1CgMKGQQcpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3FLoSKtArYVFoP5oBZhm3B7GgqYELi5qagAGZ3Y9Zvnv1Fqj7mpBh6KoYG2WaCPRB2KPfghxdW5NR74NiFNmksQw",
+   "blockTime": 1796678807,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "84Htg6ehCzietsL8aHgEDnuosRkKGfz2HvJnWog6pump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3PVUrh8P2yhpB54W3iHazzN7TpqjkDjWs3iQh8HxrrmneiP7gVm1PD66dmyqTP436F6HwTW8E5FPEE7xexetGgf7",
+   "blockTime": 1796677980,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "HkHvWwNrxFcGd8YQeCMZW3ZKibVyr5rpJD6DeF7Upump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "PWiUZHk6mCURqczBpwbgDJDRt8SGjH19bFaYPEPctPGSMDdXFvWoSgYtUpSybaNP3NLYjt3TmjmDNZHBY8Z8a63",
+   "blockTime": 1796677441,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "FFPXcKNNhHN5HUAg55R3E37h3mXyQhgXavkhfdH6pump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "2uZZmkJ9yahjL3yjuNfSkYJD8qL5DBxF63URyHB1iEtcP7kNEQhwc42AaXJ682cDFpgiyBNJQMGWfGW1YFyFDhtV",
+   "blockTime": 1796675803,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "Cq7EUtztnKg1U4VT54eeetoSZfmB1cLX7NyAmdhepump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "443cC1ET4rqVthqAds4RXSQEyH5vzvNzNVBjdMYSik7S52oeyJCBd1Czr4kZgVBemaru7XRMKJuiVchpZy51X3Rf",
+   "blockTime": 1796668200,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
+  {
+   "mint": "2CfP11s2xsrmBC3GETX7KiddPi3SrPm1rouApUaTpump",
+   "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "signer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3S9v4LAomjCAKFaAGXieSddpB5NeokAAddx8xCBYbE1FQm9Dvn6CPFvFgi7ru8KeJpyRbiLrV2iGBvHEFjT8Qvyb",
+   "blockTime": 1796661923,
+   "feePayer": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc"
+  },
   {
    "mint": "4MZveFYr5sWmFmWbGNvarDpuLHkornco4QtbEbRxpump",
    "creator": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
@@ -5284,7 +5354,7 @@
     {
      "provider": "coingecko",
      "endpoint": "/onchain/networks/solana/wallets/CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc/transfers?direction=in&from=1788129991&per_page=300&to=1788133651&token=11111111111111111111111111111111",
-     "fetchedAt": "2026-12-07T10:16:20.039Z",
+     "fetchedAt": "2026-12-08T07:45:20.700Z",
      "cached": false
     }
    ]
@@ -7105,7 +7175,7 @@
     {
      "provider": "coingecko",
      "endpoint": "/onchain/networks/solana/wallets/Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM/transfers?direction=out&from=1787525350&per_page=300&to=1788734950&token=11111111111111111111111111111111",
-     "fetchedAt": "2026-12-07T10:16:22.708Z",
+     "fetchedAt": "2026-12-08T07:45:24.295Z",
      "cached": false
     }
    ]
@@ -7115,15 +7185,10 @@
    "complete": false,
    "partners": 0
   },
-  "launches:BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv": {
-   "created": 189,
-   "complete": false,
-   "partners": 438
-  },
   "launches:EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8": {
    "created": 83,
    "complete": false,
-   "partners": 1
+   "partners": 0
   },
   "hub:EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8": {
    "wallet": "EUZ4HKd6Ggu6hdxBqo9kgJTPW7mXdCs4wxAfKRv7rnq8",
@@ -7161,18 +7226,7 @@
     "launchesComplete": false
    }
   ],
-  "stops": [
-   {
-    "wallet": "BAGSB9TpGrZxQbEsrEznv5jXXdwyP6AXerN8aVRiAmcv",
-    "kind": "launch-service",
-    "onTrail": false,
-    "reason": "It launched tokens together with 438 or more different wallets, as a launch service or platform does.",
-    "evidence": {
-     "tx": "hzuC2w9y8UuoGm53MJSAFYVE5e5CEKc4pZVd67jRtsqVDtgGD7kRyFy2daR9AN8KaN2m8SMZHBQBxx4p2GoFEY2",
-     "at": 1794538322
-    }
-   }
-  ],
+  "stops": [],
   "siblingsChecked": 0,
   "siblingsUnchecked": 0,
   "payoutFunders": [
@@ -7188,16 +7242,16 @@
    {
     "provider": "coingecko",
     "endpoint": "/onchain/networks/solana/wallets/CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc/transfers?direction=in&from=1788129991&per_page=300&to=1788133651&token=11111111111111111111111111111111",
-    "fetchedAt": "2026-12-07T10:16:20.039Z",
+    "fetchedAt": "2026-12-08T07:45:20.700Z",
     "cached": false
    },
    {
     "provider": "coingecko",
     "endpoint": "/onchain/networks/solana/wallets/Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM/transfers?direction=out&from=1787525350&per_page=300&to=1788734950&token=11111111111111111111111111111111",
-    "fetchedAt": "2026-12-07T10:16:22.708Z",
+    "fetchedAt": "2026-12-08T07:45:24.295Z",
     "cached": false
    }
   ],
-  "summary": "Its first SOL (9.80 SOL) came from Dv34…QvKM. Dv34…QvKM paid SOL to 250 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked. It launched tokens in the same transactions as 1 other wallet. It also launched with 1 wallet that launches with many others, like a launch service; that is not treated as linked."
+  "summary": "Its first SOL (9.80 SOL) came from Dv34…QvKM. Dv34…QvKM paid SOL to 250 or more wallets in the two weeks around then, like a payout service, so the other wallets it paid are not treated as linked. It launched tokens in the same transactions as 1 other wallet."
  }
 }

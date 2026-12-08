@@ -1,8 +1,158 @@
 {
  "wallet": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
- "recordedAt": 1796638609,
+ "recordedAt": 1796715896,
  "likelyService": false,
  "creations": [
+  {
+   "mint": "76TiwMuivFJeMpdWf6ue2Dg6iYnKhwqZDiHiXeWopump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "cVAyf3qpJWV6o9UuCuXXqwFfWYvUHxYsBoSs1MXEfXXoPKHu2hL11nNRvWnK9X5MCW1yCEuwgRfSzQWQb18BLV6",
+   "blockTime": 1796703223,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "BoCXjpG3vvHcrkQ6bi2uGvLR1iXsgrEqKGvexqYepump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "45TeK1cH9Fs3zu5iqJaqPg92PFasYYeva58yDEc76qiwzZVFyh4vGBbrYg7yEWNPwbFF31g5VG7CWjvhCZML288a",
+   "blockTime": 1796702756,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "7bwnWUF2fjG9XwSTBFQmiMFsG85wqKxdVW8n3dVMpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "2oC3FXD9LNsLLowcvPSfCmA4tiYnWdZgLVsSwScGt6e2QmXqyj4gsHZ3XH78sW7JbPQVhDz1XZjA6HNsnHDGaFTL",
+   "blockTime": 1796692220,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "5swv29PbqCh7CmPVdQ3tguACXb5mtFk1L8AVyisgpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "5FzQXS94hQHfyAJSuF2vEbdsiFDp7bspphstTwot4enc3ZeQMTz5Fp8cxbLxF9xrmp3Dva4zZGwKM4JiVdyoy5uL",
+   "blockTime": 1796686048,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "G8WhFTbs2nqa6R6bp3cFKRM6qkBgWKBuR5jt2Y6Cpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3zJWof9QXA9p2jqZroRheoYmmtnFeKvB3ZsbwRuwXqxehCNBNuZHm8Ctgb5bgQwYYN2GzFGhCknZ8sTBf8HGbdXt",
+   "blockTime": 1796685916,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "3feNmup5BZ5rLafdSiMQZqEdu8uKX1vfPKTn8Hbwpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3FeRRNsmePoV6TcpiaDqkm6UbRvKvtmKNDb22HjhHqCJSpgxNBAXixrmUyKMh6PMrQWDgsTQAHAbkqFYMickxDgP",
+   "blockTime": 1796685679,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "45p9i4qCbDxi5XS69uVh385KcuuiZEB297g8mubUpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "4XWEd85568ZmaoXQyXQwK47X9crLmeZQEyUDEU4ZxF13BADpmtwjMNwowzieauLNcqHgrvhbNWcmZsQRytuqpcsr",
+   "blockTime": 1796685591,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "7k1pkftdUmrAZQcqaeBdJpjFtxdjiEjNAA2aXB3Mpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "66yEJujJHJXrRTQMemydqZwRyoGddFqfLcsQZc4nWJJHaTk5LC1iUpEJGucKTHtnBVnbAXZp9sU4Db6rgMRmFHLB",
+   "blockTime": 1796685464,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "C3FnBsJceqDqieVsvArpuZNoroYv87pwvfF9DdSXpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "iwVkwbNyApgFgMyCVjWq4yFJ6HzSRy77NyTcdHA31KQNt8eUHn86i4mrbVBbG7zYMxgVMyj6hHa8rMkjbfmcxyk",
+   "blockTime": 1796678858,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "5PbqW1V1a57uC4p4YLEenQ8rsMZeZNRxxWpSBmeSpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "4qgFaioXaYykyYzWKuLTw1EHbnse2DYySqeTsot58XZJJbKgVGo7ijtFwz1J1Rr18Fm3kpqzG7CjJVnzcnCGpGEH",
+   "blockTime": 1796678425,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "4ajC9ZonpKRSCZBAm38kAE3hks7notJ7zaFTky2Mpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "sta841pWz9b8WCySWw2uaCbR6x2mTguSzzUHrcgVKJcZuQjFjezTwPhtfMYo3982C8hYD7qydkuvZVzcHZfW4Am",
+   "blockTime": 1796673422,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "shN3Df1kNAYadu18fTxqt4pZRZWWiYcPyQ5mo75pump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "hLkYhamn3YDiU3g9G8sB8d79p3wXSdqih4Loy5aY8EfKRWQgMQuB2AVxtrNp6Bs4GTj7jkoM2Mk72NLuGbLEb9z",
+   "blockTime": 1796672797,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "3ifvxqzTXda2DEHYZaj9RVicTZMg42ZjAACzepa5pump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3sqpyZ2w7391Fga35ycFFiv8NA9FKiCKhJ6iGjEUJXvaf2KdikhMSqcu1uoWQ4kA68HJgc82FvCNmWZGHnWYQ57q",
+   "blockTime": 1796672692,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "5TNtyxTwBoEZHAC8h6XPefmrfAu2h6QzR41WG8uSpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "4MrNBCjip3YiPpfM4Qi8mHfuAsyg3xg9T3B49dx2K6LQMikMXAcu6m5nHMGpULAsWCXkjRPouDbydC67hkKS6zCo",
+   "blockTime": 1796672151,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
+  {
+   "mint": "4imGeWsEDUjBmgCxfhdUxoLZePNcgvAYtJf7Dh6gpump",
+   "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "signer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "launchpad": "pump.fun",
+   "instruction": "create_v2",
+   "signature": "3XRJg4S2Ra6y45qb6sC3GH8xKMHEMXg1Zo2US4szsT7JZNi16AzpyaHQjBQTyiTwdJ3mD9opUfTyWk86Yk6u9zAW",
+   "blockTime": 1796671872,
+   "feePayer": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg"
+  },
   {
    "mint": "2iS1mBNWer2SyTRJHTsvzyXRVuzv1NLm57WXCyHppump",
    "creator": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
@@ -2334,7 +2484,7 @@
     {
      "provider": "coingecko",
      "endpoint": "/onchain/networks/solana/wallets/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg/transfers?direction=in&from=1792389839&per_page=300&to=1792393499&token=11111111111111111111111111111111",
-     "fetchedAt": "2026-12-07T10:16:59.794Z",
+     "fetchedAt": "2026-12-08T07:45:02.680Z",
      "cached": false
     }
    ]
@@ -2342,46 +2492,21 @@
   "hub:FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT": {
    "wallet": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
    "signatures": 1000,
-   "spanSeconds": 456,
-   "recipients": 66,
-   "hub": true,
-   "reason": "It made 1,000 transactions in 8 minutes, which is how exchanges and services behave."
-  },
-  "launches:ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g": {
-   "created": 17,
-   "complete": true,
-   "partners": 0
-  },
-  "hub:ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g": {
-   "wallet": "ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g",
-   "signatures": 654,
-   "spanSeconds": 4087929,
+   "spanSeconds": 290,
    "recipients": 85,
-   "hub": false,
-   "reason": null
+   "hub": true,
+   "reason": "It made 1,000 transactions in 5 minutes, which is how exchanges and services behave."
   }
  },
  "result": {
   "root": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
-  "links": [
-   {
-    "wallet": "ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g",
-    "relation": "launched-together",
-    "via": null,
-    "evidence": {
-     "tx": "5wFtZmfaBxFz1cVKRvCoexu1V333XjN4bajb6na8HJWne1g8hLCuhHmc84wPKozhwBSovoq4YAwCemDfKv5Jjqkg",
-     "at": 1796635163
-    },
-    "launches": 17,
-    "launchesComplete": true
-   }
-  ],
+  "links": [],
   "stops": [
    {
     "wallet": "FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT",
     "kind": "hub",
     "onTrail": true,
-    "reason": "It made 1,000 transactions in 8 minutes, which is how exchanges and services behave.",
+    "reason": "It made 1,000 transactions in 5 minutes, which is how exchanges and services behave.",
     "evidence": {
      "tx": "3CpGghCijJL3xsfk4vrvsUK2eJtmjMK2HRub4hMHFfZNsKSpB9o5hZ9eKDB5RMv2P7BvaNMebPx2XErJ63Pyo8aU",
      "at": 1792390340,
@@ -2397,10 +2522,10 @@
    {
     "provider": "coingecko",
     "endpoint": "/onchain/networks/solana/wallets/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg/transfers?direction=in&from=1792389839&per_page=300&to=1792393499&token=11111111111111111111111111111111",
-    "fetchedAt": "2026-12-07T10:16:59.794Z",
+    "fetchedAt": "2026-12-08T07:45:02.680Z",
     "cached": false
    }
   ],
-  "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 8 minutes, which is how exchanges and services behave. The trail stops there. It launched tokens in the same transactions as 1 other wallet."
+  "summary": "Its first SOL came from a wallet that is too busy to link people by: it made 1,000 transactions in 5 minutes, which is how exchanges and services behave. The trail stops there."
  }
 }

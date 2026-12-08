@@ -6,9 +6,8 @@ import type { Funding } from '@/lib/links/funding';
 import type { HubProfile } from '@/lib/links/hub';
 import type { Creation } from '@/lib/solana/creations';
 
-// Real runs recorded 2026-12-07 by `npx tsx scripts/cluster.ts <wallet> --record <label>`: every answer the
-// cluster was given (Helius + CoinGecko), replayed here. Their `result` field is what the cluster said when recorded,
-// before launched-together required the deployer's signature (2026-12-07); the tests state today's answer.
+// Real runs recorded 2026-12-08 by `npx tsx scripts/cluster.ts <wallet> --record <label>`: every answer the
+// cluster was given (Helius + CoinGecko), replayed here, and the cluster's answer when recorded (`result`).
 type Recorded = { wallet: string; recordedAt: number; likelyService: boolean; creations: Creation[]; alongside: Creation[]; calls: Record<string, unknown>; result: Cluster };
 const load = (prefix: string): Recorded => {
   const f = readdirSync('test/fixtures/links/cluster').find((x) => x.startsWith(prefix))!;
@@ -32,10 +31,10 @@ describe('clusters of real deployers', () => {
   it('stops at a hub funder, and does not link a wallet whose launches it only appears in', async () => {
     const j = load('hubfunded-');
     const c = await clusterOf(replay(j), j.wallet, j);
-    expect(c.stops).toEqual(j.result.stops);
+    expect(c).toEqual(j.result);
     expect(c.stops).toEqual([expect.objectContaining({ wallet: 'FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT', kind: 'hub' })]);
     // ADXVTeBC… launched tokens in transactions that list this deployer, but the deployer neither signed nor paid
-    // for any of them: that is no tie anyone can check, so it is not a link (it was, before 2026-12-07).
+    // for any of them: that is no tie anyone can check, so it is not a link (it was before 2026-12-07).
     const adxv = 'ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g';
     expect(j.alongside.filter((a) => a.creator === adxv).every((a) => a.signer !== j.wallet && a.feePayer !== j.wallet)).toBe(true);
     expect(j.alongside.some((a) => a.creator === adxv)).toBe(true);
@@ -46,6 +45,7 @@ describe('clusters of real deployers', () => {
   it('follows a real funder, does not tie together the hundreds of wallets it paid, and does not link a launch platform', async () => {
     const j = load('platform-');
     const c = await clusterOf(replay(j), j.wallet, j);
+    expect(c).toEqual(j.result);
     expect(c.links[0]).toMatchObject({ relation: 'funded-this-wallet', wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM' });
     // Dv34… paid 250+ wallets in the two weeks around funding this one: a payout pattern, so none are checked.
     expect(c.payoutFunders).toEqual([{ wallet: 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM', recipients: expect.any(Number), payments: expect.any(Number), atLeast: true }]);
