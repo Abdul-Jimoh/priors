@@ -170,8 +170,9 @@ export function parseCreations(tx: ParsedTx): Creation[] {
 
 /**
  * Creations in a transaction that belong to `wallet`.
- * Launchpads: the wallet is the creator the launchpad records, or it signed the launch. A launcher can sign and
- * name a throwaway wallet as creator; crediting the signer keeps that launch on the record that made it.
+ * Launchpads: the wallet is the creator the launchpad records, or it signed the launch instruction or paid for it. A
+ * launcher can sign and name a throwaway wallet as creator; crediting the signer keeps that launch on the record that
+ * made it. A wallet that only co-signed (a buyer bundled into someone's launch) did not launch it.
  * (The named creator often never appears in the transaction, so its own history would not show the launch.)
  * Plain mints: the wallet both paid for the mint and holds its mint authority, and the token has decimals.
  * Paying alone also matches pool shares, position tokens and mints made for others; holding the authority alone
@@ -181,7 +182,7 @@ export function creationsBy(tx: ParsedTx, wallet: string): Creation[] {
   return parseCreations(tx).filter((c) =>
     c.launchpad === 'spl-token'
       ? c.feePayer === wallet && c.mintAuthority === wallet && (c.decimals ?? 0) > 0
-      : c.creator === wallet || c.signer === wallet,
+      : c.creator === wallet || launchedFor(c, wallet),
   );
 }
 
@@ -194,9 +195,8 @@ export function creationsBy(tx: ParsedTx, wallet: string): Creation[] {
  * (test/fixtures/research/signed-launches-2026-12-08.json, from scripts/research/signed-launches.ts).
  */
 export function roleIn(c: Creation, wallet: string): 'created' | 'signed-for-another-wallet' | 'named-by-another-wallet' | null {
-  const signed = signedBy(c, wallet);
-  if (c.creator === wallet) return signed ? 'created' : 'named-by-another-wallet';
-  if (signed) return 'signed-for-another-wallet';
+  if (c.creator === wallet) return signedBy(c, wallet) ? 'created' : 'named-by-another-wallet';
+  if (launchedFor(c, wallet)) return 'signed-for-another-wallet';
   return null;
 }
 
@@ -206,4 +206,9 @@ export function roleIn(c: Creation, wallet: string): 'created' | 'signed-for-ano
  */
 export function signedBy(c: Creation, wallet: string): boolean {
   return c.signers ? c.signers.includes(wallet) : c.signer === wallet || c.feePayer === wallet;
+}
+
+/** Whether `wallet` carried out a launch: it signed the launch instruction or paid for the transaction. */
+export function launchedFor(c: Creation, wallet: string): boolean {
+  return c.signer === wallet || c.feePayer === wallet;
 }

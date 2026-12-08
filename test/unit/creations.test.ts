@@ -235,6 +235,24 @@ describe('who signed a launch', () => {
     expect(roleIn({ ...base, signers: ['P', 'S'] }, 'C')).toBe('named-by-another-wallet');
   });
 
+  it("a wallet that only paid for someone's launch is credited with it, as signed for another wallet", () => {
+    const tx = structuredClone(load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo')));
+    const payer = 'Payer111111111111111111111111111111111111111'.slice(0, 44);
+    const k0 = tx.transaction.message.accountKeys[0] as { pubkey: string; signer: boolean };
+    k0.pubkey = payer; // account 0 pays the fee
+    const [c] = creationsBy(tx, payer);
+    expect(c?.feePayer).toBe(payer);
+    expect(roleIn(c, payer)).toBe('signed-for-another-wallet');
+  });
+
+  it('a buyer bundled into the launch signed it but did not launch it: no role on its record', () => {
+    const c = { ...base, signers: ['P', 'S', 'B'] };
+    expect(signedBy(c, 'B')).toBe(true);
+    expect(roleIn(c, 'B')).toBeNull();
+    expect(roleIn(c, 'S')).toBe('signed-for-another-wallet');
+    expect(roleIn(c, 'P')).toBe('signed-for-another-wallet');
+  });
+
   it('a stored launch without the signer list falls back to the instruction signer and fee payer, which always sign', () => {
     expect(signedBy(base, 'S')).toBe(true);
     expect(signedBy(base, 'P')).toBe(true);

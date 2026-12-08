@@ -25,8 +25,8 @@ export async function creationHistory(
 ): Promise<History> {
   const now = opts.now ?? Date.now;
   // v2: walks also keep launches by other wallets found in this wallet's transactions.
-  // v5: creations carry the transaction's signers (without the accounts it created).
-  const key = `walk:v5:${wallet}`;
+  // v6: creations carry the transaction's signers (without the accounts it created); paid-for launches count.
+  const key = `walk:v6:${wallet}`;
   const stored = await cache.get<History>(key).catch(() => null);
   if (stored && now() - stored.value.updatedAt < FRESH_MS) return { ...stored.value, cached: true };
 
