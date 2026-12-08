@@ -1,0 +1,864 @@
+{
+ "wallet": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+ "recordedAt": 1796719628,
+ "maxPriced": 300,
+ "balances": [
+  {
+   "mint": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+   "amount": 0.001078
+  },
+  {
+   "mint": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+   "amount": 9.5e-7
+  },
+  {
+   "mint": "88n4oKV7nVjCRkzwHfsNLomWyGy8tofKh8L2pvLkpump",
+   "amount": 0.000001
+  },
+  {
+   "mint": "DoRbfNF8DAS3YCxJQdBcgCs132FjuoUiNk5jv4typump",
+   "amount": 864629.655786
+  },
+  {
+   "mint": "CAD5nw67c2cPeh1sxvSBjM6Jc2S4fo61rhViGh4xpump",
+   "amount": 0
+  },
+  {
+   "mint": "C6S7x9kq1MzeZ4ddfFru3wRma5x4V6xSG2U8SoPBpump",
+   "amount": 1275681.249361
+  },
+  {
+   "mint": "J3ManHTEMXJbDD8jVmVG4Rj4ZucXdryMAxhDh3hapump",
+   "amount": 264020.550039
+  },
+  {
+   "mint": "5DMEnaEsFqowev7k2xbd64nBTve5nEDQ4k3QECKQpump",
+   "amount": 97094.988592
+  },
+  {
+   "mint": "7KrWdEaK8pbUUCrAAAvhpBf2j13JGTVaHSyc4VY3pump",
+   "amount": 29477.456833
+  },
+  {
+   "mint": "28V4o84SaTWZiqCHLKXozZ8xWWuHGVuYtr7wTzXgpump",
+   "amount": 405085.265132
+  },
+  {
+   "mint": "HEnUCd4tRScu6P3Y6chHQb5UVgM4y7ZT4nWeSidUpump",
+   "amount": 454186.030397
+  },
+  {
+   "mint": "Hz4rEJD1y8VJw3VGcDmwNSzSqjb3o1PZSWqYcMSDpump",
+   "amount": 148444.21179
+  },
+  {
+   "mint": "Et3EHCKD5qVbxnrutvKqV5dkkTA2WcefQXtq6Pvhpump",
+   "amount": 3995721.705694
+  },
+  {
+   "mint": "B6ziym4aVa9zeZaSy5RyATJEYEuvJFHADHTKvgzBpump",
+   "amount": 2575653.958439
+  },
+  {
+   "mint": "J1cywkgTHRU6pseJdoQvjhuVWcNTDK5ngLfM6jQdpump",
+   "amount": 106778.867721
+  },
+  {
+   "mint": "2dnpZhJ9eNjWH1uXneDCD1hFbmzKMN2mDRNHuEcspump",
+   "amount": 348758.106626
+  },
+  {
+   "mint": "5c6K7jXxcTC3bVijFgWK4pB2BTvDYQyhnVTKBSupump",
+   "amount": 2732040.582311
+  },
+  {
+   "mint": "EfF5RSBSVK5zarAjPhBZw2UC1e9rRdSDiJz2Ec7Npump",
+   "amount": 735581.730915
+  },
+  {
+   "mint": "2Yh2Nvns4grEVaKfPkwbGa2NYCx8GqePF34TprGkpump",
+   "amount": 521453.535485
+  },
+  {
+   "mint": "7ZkFdKSkAN7Eb6hDtsp6V2WyPeVGX7kNhaydJgjSpump",
+   "amount": 77426.775416
+  },
+  {
+   "mint": "EDbMMQCGoB1sh9jwwibCUTUTvgF4gnQjb3kG759Dpump",
+   "amount": 200151.222444
+  },
+  {
+   "mint": "2c3Qsds39jtemTjX6iwWKc2VUMypQEenYU4gfWKCpump",
+   "amount": 1260217.135358
+  },
+  {
+   "mint": "6FeMdDJugZaCKPdEzD4pabf6MhEx5xFpHCWeZxwfpump",
+   "amount": 231129.737902
+  },
+  {
+   "mint": "CU7nbioCKsD6GwBGGu3z7peTzkADU5yGGufRzipdpump",
+   "amount": 404465.177842
+  },
+  {
+   "mint": "5vhAC6ZPjbFxYcRyjPr48HZkLgJka2bMm6wGjtmMj78L",
+   "amount": 1000000008
+  },
+  {
+   "mint": "8n4wQqyotDgMFHtFEzBZsGBdvHWkdVNmMKH9A2fZpump",
+   "amount": 396454.756954
+  },
+  {
+   "mint": "FBLGzC8Q8DLxycM7r77MFRV66nUVh7BwPxpDLWRhpump",
+   "amount": 418923.357994
+  },
+  {
+   "mint": "HYQxV6s3kKbK96QHJgTfXRPx17QfkjUCki8AJVfZpump",
+   "amount": 4556104.845962
+  },
+  {
+   "mint": "48dVkCGMGGksFCUgyGJWdDMHPXvQnyB1wszpdP3npump",
+   "amount": 2107950.394178
+  },
+  {
+   "mint": "AoE7eLe1iTTD9wLd5R73NRYy9LLbLzziAJmG665ipump",
+   "amount": 194381.640373
+  },
+  {
+   "mint": "3AzCWgiLrXoqZ97gC5EYXswn9WS6JR52zFSYwG1zpump",
+   "amount": 184481.070633
+  },
+  {
+   "mint": "5PTT6o47caK9ewsY82FvH9FakWRBwMiVxXTygGzopump",
+   "amount": 109603.291043
+  },
+  {
+   "mint": "2yefzw3xx4e9Bk8RvVzrMWDF17jbsvncu1o532Azpump",
+   "amount": 192047.93424
+  },
+  {
+   "mint": "48QKWusH7FP6vQVhGJYtNo4Pc1CTQVhe9iSus2F4pump",
+   "amount": 1571916.269564
+  },
+  {
+   "mint": "D6oRGnmQpdRoyquj59keQN57mK1cujWK4CXgMiidpump",
+   "amount": 255736.157592
+  },
+  {
+   "mint": "5BSAzSAv8QTGSEqAd7LiP1RAGTxFuMyL8Bp8XTBkpump",
+   "amount": 2020.744768
+  },
+  {
+   "mint": "2fpai9dWXbuM5PqPezZ2bLPwY9ncaGRGndMzmxempump",
+   "amount": 28958.257216
+  },
+  {
+   "mint": "8qtue7JDxnwi19MvL1oWLKF49wCTuD3jYcbXUFrWpump",
+   "amount": 401956.889244
+  },
+  {
+   "mint": "8jcgrt5otrBphCqDJ9uusXgMXveTJek94Dc9wHRhpump",
+   "amount": 38598116.964816
+  },
+  {
+   "mint": "EAGS1JNTRXTgQ6b47GajnfYXSMHyp4LyW91Eh5Ygpump",
+   "amount": 278281.157036
+  },
+  {
+   "mint": "8MpvWf3NGonnPug5Ue4Lh2YGAboNodZ9tzPjjqcepump",
+   "amount": 179728.213119
+  },
+  {
+   "mint": "8e5HSE1oL9QqNtYCvY3W7cJfwNLJgEtqrrrygEexpump",
+   "amount": 292344.410475
+  },
+  {
+   "mint": "465CKiAMiirjm2gzDSM8YjfUwvkX7H8F9rFjwLZJpump",
+   "amount": 172252.0487
+  },
+  {
+   "mint": "3snLC65HDfjqREgbuZAz8HtJUVCdxKDr4PMaRqqMpump",
+   "amount": 114851.419499
+  },
+  {
+   "mint": "76TiwMuivFJeMpdWf6ue2Dg6iYnKhwqZDiHiXeWopump",
+   "amount": 0
+  },
+  {
+   "mint": "HshfpwNKXt5Ur6okTYyaVCQioi7GBHmnNMs9xTNpump",
+   "amount": 181917.81037
+  },
+  {
+   "mint": "ELnD3WqCpnREimU92pHLpZm1a68D9uzdpE3hEoJRpump",
+   "amount": 264020.550039
+  },
+  {
+   "mint": "FmMyoUq3QjCMujwGQDk6mcrFxo6yYkVwdDEnqgLbpump",
+   "amount": 566950.876935
+  },
+  {
+   "mint": "3pYz1LdQayZSwPnE993kxJ6DEK8XjZ9H7SN83xgNpump",
+   "amount": 351794.23818
+  },
+  {
+   "mint": "8ubrajr2cEXUShPgjnxWFL5kE8pQvPr3d5GxsFWqpump",
+   "amount": 49622.298253
+  },
+  {
+   "mint": "GDvKHGkDn5kNTZLZ9W25qZyGoYvcatp6b7Pm3Ubkpump",
+   "amount": 52901.990425
+  },
+  {
+   "mint": "EA2YxnHyFE554P9JPcam5wvvtF4iFnEAQoZafdZYpump",
+   "amount": 135080.790367
+  },
+  {
+   "mint": "Hze5nEFhpXVehfz55HW6xabqy9fQvKu2dvR4bfp5pump",
+   "amount": 219725.865239
+  },
+  {
+   "mint": "EppWiSUSvMjBx8q6vog1sfYRtgJXkQ8jFATNZX17pump",
+   "amount": 401164.702051
+  },
+  {
+   "mint": "GtThdAsAN9VeeDFewdTG8UERz3UrU5hgq339yDPGpump",
+   "amount": 242180.092816
+  },
+  {
+   "mint": "EvGRRWtZ5Uj2bYnj2u3VrCbbzN5w9YCWiMZhVg5kpump",
+   "amount": 102844.167031
+  },
+  {
+   "mint": "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP",
+   "amount": 0.000001952
+  },
+  {
+   "mint": "8StoUHGBoJC7kXNNfZhjNXzu4jXitJ4zNwZfBD93pump",
+   "amount": 220512.811032
+  },
+  {
+   "mint": "9n8S6Qfa8PAuDCQ9rTd7Zu4xwGKRDudWNQYd4Lapump",
+   "amount": 1741049.294553
+  },
+  {
+   "mint": "5TNtyxTwBoEZHAC8h6XPefmrfAu2h6QzR41WG8uSpump",
+   "amount": 231009.409475
+  },
+  {
+   "mint": "J92EPC1JxnotsH5PXEGP3558qHa5DML3nGFt6qJRpump",
+   "amount": 437906.321848
+  },
+  {
+   "mint": "BoCXjpG3vvHcrkQ6bi2uGvLR1iXsgrEqKGvexqYepump",
+   "amount": 0
+  },
+  {
+   "mint": "68Sc3jXn1NgHXut7shPnR7y1wgZPNknAJ91W2SFRpump",
+   "amount": 686104.446745
+  },
+  {
+   "mint": "FDyJz46sDk2dLEGCydLE9qcP6Q53cRhskfno7eAYpump",
+   "amount": 51387.484837
+  },
+  {
+   "mint": "3we9U9YquJTnSefXAxUzNoshkedJEC9L3aE6SeKcpump",
+   "amount": 264020.550039
+  },
+  {
+   "mint": "5WxNdWPa79G4qWHBkSiJeJrCfpZ28XfnZn6UFUaJpump",
+   "amount": 759341.569567
+  },
+  {
+   "mint": "DGuudmnJZ6yeFJTQEM1FgFeWB7dz2mo8sqjRqDWDfhLn",
+   "amount": 0.000328
+  },
+  {
+   "mint": "AdZg7W9AJFcB2413EFrYC694XCYkUkvo3CCmiAy5pump",
+   "amount": 1240.690245
+  },
+  {
+   "mint": "HZRG19JXWvKgZetmWfofWfkqCAX1k8EKwLx7PMvupump",
+   "amount": 391351.46087
+  },
+  {
+   "mint": "5NPserUT3ZQF7WStTWMZ3jPHjnzf1CjTuCgoXb6Mpump",
+   "amount": 1403246.980209
+  },
+  {
+   "mint": "9p3rFaKPpFsdHdviW5qHLbQcbdNamFRfsFUZ7Dxvpump",
+   "amount": 169991.37189
+  },
+  {
+   "mint": "BVktaBDxU16xgysW5nTnCk3KeWPAhAS7KHCp9fCspump",
+   "amount": 2055.855396
+  },
+  {
+   "mint": "CH7LitYbheNzRjGXM9JEp5y86nNR8bKKsn2BP89ppump",
+   "amount": 1030149.621909
+  },
+  {
+   "mint": "HbLjVDucFc1hMqmwzaqtQVCNaqj2N2E4sa11tWTHpump",
+   "amount": 302459.566089
+  },
+  {
+   "mint": "C3FnBsJceqDqieVsvArpuZNoroYv87pwvfF9DdSXpump",
+   "amount": 312743.162083
+  },
+  {
+   "mint": "2JSxtx18UVBoPGupVzDBxsPcyVBFFXBVphQVeeWXpump",
+   "amount": 428417.862142
+  },
+  {
+   "mint": "95BVszcGUikcVrAQGXNFyVnxiPXouCSs3WGsfwWzpump",
+   "amount": 432360.246313
+  },
+  {
+   "mint": "HbptjV2MpVEnzUBtH2h3h6tgxyiaS7VynAM6tdAVpump",
+   "amount": 377896.652404
+  },
+  {
+   "mint": "6kWjWuLUb46LVbCv3Aot4Fak93usnFzNwwCPFENWpump",
+   "amount": 0.000001
+  },
+  {
+   "mint": "2trauJUAeM9hQ1fm73XFpZvKk6rgKCfrLxix5Xwcpump",
+   "amount": 103667.448826
+  }
+ ],
+ "asked": [
+  "5vhAC6ZPjbFxYcRyjPr48HZkLgJka2bMm6wGjtmMj78L",
+  "8jcgrt5otrBphCqDJ9uusXgMXveTJek94Dc9wHRhpump",
+  "HYQxV6s3kKbK96QHJgTfXRPx17QfkjUCki8AJVfZpump",
+  "Et3EHCKD5qVbxnrutvKqV5dkkTA2WcefQXtq6Pvhpump",
+  "5c6K7jXxcTC3bVijFgWK4pB2BTvDYQyhnVTKBSupump",
+  "B6ziym4aVa9zeZaSy5RyATJEYEuvJFHADHTKvgzBpump",
+  "48dVkCGMGGksFCUgyGJWdDMHPXvQnyB1wszpdP3npump",
+  "9n8S6Qfa8PAuDCQ9rTd7Zu4xwGKRDudWNQYd4Lapump",
+  "48QKWusH7FP6vQVhGJYtNo4Pc1CTQVhe9iSus2F4pump",
+  "5NPserUT3ZQF7WStTWMZ3jPHjnzf1CjTuCgoXb6Mpump",
+  "C6S7x9kq1MzeZ4ddfFru3wRma5x4V6xSG2U8SoPBpump",
+  "2c3Qsds39jtemTjX6iwWKc2VUMypQEenYU4gfWKCpump",
+  "CH7LitYbheNzRjGXM9JEp5y86nNR8bKKsn2BP89ppump",
+  "DoRbfNF8DAS3YCxJQdBcgCs132FjuoUiNk5jv4typump",
+  "5WxNdWPa79G4qWHBkSiJeJrCfpZ28XfnZn6UFUaJpump",
+  "EfF5RSBSVK5zarAjPhBZw2UC1e9rRdSDiJz2Ec7Npump",
+  "68Sc3jXn1NgHXut7shPnR7y1wgZPNknAJ91W2SFRpump",
+  "FmMyoUq3QjCMujwGQDk6mcrFxo6yYkVwdDEnqgLbpump",
+  "2Yh2Nvns4grEVaKfPkwbGa2NYCx8GqePF34TprGkpump",
+  "HEnUCd4tRScu6P3Y6chHQb5UVgM4y7ZT4nWeSidUpump",
+  "J92EPC1JxnotsH5PXEGP3558qHa5DML3nGFt6qJRpump",
+  "95BVszcGUikcVrAQGXNFyVnxiPXouCSs3WGsfwWzpump",
+  "2JSxtx18UVBoPGupVzDBxsPcyVBFFXBVphQVeeWXpump",
+  "FBLGzC8Q8DLxycM7r77MFRV66nUVh7BwPxpDLWRhpump",
+  "28V4o84SaTWZiqCHLKXozZ8xWWuHGVuYtr7wTzXgpump",
+  "CU7nbioCKsD6GwBGGu3z7peTzkADU5yGGufRzipdpump",
+  "8qtue7JDxnwi19MvL1oWLKF49wCTuD3jYcbXUFrWpump",
+  "EppWiSUSvMjBx8q6vog1sfYRtgJXkQ8jFATNZX17pump",
+  "8n4wQqyotDgMFHtFEzBZsGBdvHWkdVNmMKH9A2fZpump",
+  "HZRG19JXWvKgZetmWfofWfkqCAX1k8EKwLx7PMvupump",
+  "HbptjV2MpVEnzUBtH2h3h6tgxyiaS7VynAM6tdAVpump",
+  "3pYz1LdQayZSwPnE993kxJ6DEK8XjZ9H7SN83xgNpump",
+  "2dnpZhJ9eNjWH1uXneDCD1hFbmzKMN2mDRNHuEcspump",
+  "C3FnBsJceqDqieVsvArpuZNoroYv87pwvfF9DdSXpump",
+  "HbLjVDucFc1hMqmwzaqtQVCNaqj2N2E4sa11tWTHpump",
+  "8e5HSE1oL9QqNtYCvY3W7cJfwNLJgEtqrrrygEexpump",
+  "EAGS1JNTRXTgQ6b47GajnfYXSMHyp4LyW91Eh5Ygpump",
+  "3we9U9YquJTnSefXAxUzNoshkedJEC9L3aE6SeKcpump",
+  "ELnD3WqCpnREimU92pHLpZm1a68D9uzdpE3hEoJRpump",
+  "J3ManHTEMXJbDD8jVmVG4Rj4ZucXdryMAxhDh3hapump",
+  "D6oRGnmQpdRoyquj59keQN57mK1cujWK4CXgMiidpump",
+  "GtThdAsAN9VeeDFewdTG8UERz3UrU5hgq339yDPGpump",
+  "6FeMdDJugZaCKPdEzD4pabf6MhEx5xFpHCWeZxwfpump",
+  "5TNtyxTwBoEZHAC8h6XPefmrfAu2h6QzR41WG8uSpump",
+  "8StoUHGBoJC7kXNNfZhjNXzu4jXitJ4zNwZfBD93pump",
+  "Hze5nEFhpXVehfz55HW6xabqy9fQvKu2dvR4bfp5pump",
+  "EDbMMQCGoB1sh9jwwibCUTUTvgF4gnQjb3kG759Dpump",
+  "AoE7eLe1iTTD9wLd5R73NRYy9LLbLzziAJmG665ipump",
+  "2yefzw3xx4e9Bk8RvVzrMWDF17jbsvncu1o532Azpump",
+  "3AzCWgiLrXoqZ97gC5EYXswn9WS6JR52zFSYwG1zpump",
+  "HshfpwNKXt5Ur6okTYyaVCQioi7GBHmnNMs9xTNpump",
+  "8MpvWf3NGonnPug5Ue4Lh2YGAboNodZ9tzPjjqcepump",
+  "465CKiAMiirjm2gzDSM8YjfUwvkX7H8F9rFjwLZJpump",
+  "9p3rFaKPpFsdHdviW5qHLbQcbdNamFRfsFUZ7Dxvpump",
+  "Hz4rEJD1y8VJw3VGcDmwNSzSqjb3o1PZSWqYcMSDpump",
+  "EA2YxnHyFE554P9JPcam5wvvtF4iFnEAQoZafdZYpump",
+  "3snLC65HDfjqREgbuZAz8HtJUVCdxKDr4PMaRqqMpump",
+  "5PTT6o47caK9ewsY82FvH9FakWRBwMiVxXTygGzopump",
+  "J1cywkgTHRU6pseJdoQvjhuVWcNTDK5ngLfM6jQdpump",
+  "2trauJUAeM9hQ1fm73XFpZvKk6rgKCfrLxix5Xwcpump",
+  "EvGRRWtZ5Uj2bYnj2u3VrCbbzN5w9YCWiMZhVg5kpump",
+  "5DMEnaEsFqowev7k2xbd64nBTve5nEDQ4k3QECKQpump",
+  "7ZkFdKSkAN7Eb6hDtsp6V2WyPeVGX7kNhaydJgjSpump",
+  "GDvKHGkDn5kNTZLZ9W25qZyGoYvcatp6b7Pm3Ubkpump",
+  "FDyJz46sDk2dLEGCydLE9qcP6Q53cRhskfno7eAYpump",
+  "8ubrajr2cEXUShPgjnxWFL5kE8pQvPr3d5GxsFWqpump",
+  "7KrWdEaK8pbUUCrAAAvhpBf2j13JGTVaHSyc4VY3pump",
+  "2fpai9dWXbuM5PqPezZ2bLPwY9ncaGRGndMzmxempump",
+  "BVktaBDxU16xgysW5nTnCk3KeWPAhAS7KHCp9fCspump",
+  "5BSAzSAv8QTGSEqAd7LiP1RAGTxFuMyL8Bp8XTBkpump",
+  "AdZg7W9AJFcB2413EFrYC694XCYkUkvo3CCmiAy5pump",
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  "DGuudmnJZ6yeFJTQEM1FgFeWB7dz2mo8sqjRqDWDfhLn",
+  "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP",
+  "6kWjWuLUb46LVbCv3Aot4Fak93usnFzNwwCPFENWpump",
+  "88n4oKV7nVjCRkzwHfsNLomWyGy8tofKh8L2pvLkpump",
+  "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh"
+ ],
+ "markets": {
+  "28V4o84SaTWZiqCHLKXozZ8xWWuHGVuYtr7wTzXgpump": {
+   "name": "Quantum Glow",
+   "symbol": "qGlow",
+   "priceUsd": 1.148718405e-8,
+   "reserveUsd": 9.923877158330908
+  },
+  "2JSxtx18UVBoPGupVzDBxsPcyVBFFXBVphQVeeWXpump": {
+   "name": "me and my minibike",
+   "symbol": "minibike",
+   "priceUsd": 0.000001759413953,
+   "reserveUsd": 1390.528150944853
+  },
+  "2Yh2Nvns4grEVaKfPkwbGa2NYCx8GqePF34TprGkpump": {
+   "name": "RUN GINGY RUN",
+   "symbol": "RUN",
+   "priceUsd": 8.319900727e-7,
+   "reserveUsd": 660.0303388498094
+  },
+  "2c3Qsds39jtemTjX6iwWKc2VUMypQEenYU4gfWKCpump": {
+   "name": "xmas nexus",
+   "symbol": "XMAS",
+   "priceUsd": 1.16863354e-9,
+   "reserveUsd": 1.3884772451730516
+  },
+  "2dnpZhJ9eNjWH1uXneDCD1hFbmzKMN2mDRNHuEcspump": {
+   "name": "GROUNDED COIN",
+   "symbol": "GROUND",
+   "priceUsd": 4.858683667e-8,
+   "reserveUsd": 39.37033211487889
+  },
+  "2fpai9dWXbuM5PqPezZ2bLPwY9ncaGRGndMzmxempump": {
+   "name": "Last Slice",
+   "symbol": "SLICE",
+   "priceUsd": 0.000002276594053,
+   "reserveUsd": 1764.2563888474479
+  },
+  "2trauJUAeM9hQ1fm73XFpZvKk6rgKCfrLxix5Xwcpump": {
+   "name": "Sad Pizza",
+   "symbol": "SPIZZA",
+   "priceUsd": 4.174811501e-8,
+   "reserveUsd": 25.944070239826747
+  },
+  "2yefzw3xx4e9Bk8RvVzrMWDF17jbsvncu1o532Azpump": {
+   "name": "Christmas Pickle",
+   "symbol": "PICKLE",
+   "priceUsd": 0.000002369904055,
+   "reserveUsd": 1876.4742445441675
+  },
+  "3AzCWgiLrXoqZ97gC5EYXswn9WS6JR52zFSYwG1zpump": {
+   "name": "A  REAL RUG",
+   "symbol": "REALRUG",
+   "priceUsd": 1.518873047e-8,
+   "reserveUsd": 10.404344700942744
+  },
+  "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh": {
+   "name": "Wrapped BTC (Wormhole)",
+   "symbol": "WBTC",
+   "priceUsd": 47522.8651680156,
+   "reserveUsd": 3675579.5799317434
+  },
+  "3pYz1LdQayZSwPnE993kxJ6DEK8XjZ9H7SN83xgNpump": {
+   "name": "RUGGED RAMEN",
+   "symbol": "SADRAMEN",
+   "priceUsd": 0.000002366503409,
+   "reserveUsd": 1874.680809128258
+  },
+  "3snLC65HDfjqREgbuZAz8HtJUVCdxKDr4PMaRqqMpump": {
+   "name": "Xmas INU",
+   "symbol": "XMAS",
+   "priceUsd": 0.000001026090829,
+   "reserveUsd": 793.9974114301169
+  },
+  "3we9U9YquJTnSefXAxUzNoshkedJEC9L3aE6SeKcpump": {
+   "name": "Qubit Dog",
+   "symbol": "QDOG",
+   "priceUsd": 0.000002267923291,
+   "reserveUsd": 1796.9217165055338
+  },
+  "465CKiAMiirjm2gzDSM8YjfUwvkX7H8F9rFjwLZJpump": {
+   "name": "Zoomster",
+   "symbol": "ZOOMR",
+   "priceUsd": 0.000006521661816,
+   "reserveUsd": 5121.136119275853
+  },
+  "48QKWusH7FP6vQVhGJYtNo4Pc1CTQVhe9iSus2F4pump": {
+   "name": "Dodo the Black Swan",
+   "symbol": "DODO",
+   "priceUsd": 1.035163132e-9,
+   "reserveUsd": 1.2866178731237958
+  },
+  "48dVkCGMGGksFCUgyGJWdDMHPXvQnyB1wszpdP3npump": {
+   "name": "Lucia",
+   "symbol": "DOGE",
+   "priceUsd": 1.607282258e-9,
+   "reserveUsd": 2.1513750285924287
+  },
+  "5BSAzSAv8QTGSEqAd7LiP1RAGTxFuMyL8Bp8XTBkpump": {
+   "name": "bil",
+   "symbol": "bil",
+   "priceUsd": 0.000001846894888,
+   "reserveUsd": 1455.9509609826832
+  },
+  "5DMEnaEsFqowev7k2xbd64nBTve5nEDQ4k3QECKQpump": {
+   "name": "IRL Cupsey",
+   "symbol": "wtf",
+   "priceUsd": 0.000003747767358,
+   "reserveUsd": 2915.7410647328984
+  },
+  "5NPserUT3ZQF7WStTWMZ3jPHjnzf1CjTuCgoXb6Mpump": {
+   "name": "Last Egg",
+   "symbol": "Egg",
+   "priceUsd": 4.60048842e-10,
+   "reserveUsd": 0.6930830475704606
+  },
+  "5PTT6o47caK9ewsY82FvH9FakWRBwMiVxXTygGzopump": {
+   "name": "RUN GINGY RUN",
+   "symbol": "RUN",
+   "priceUsd": 0.00001439704245,
+   "reserveUsd": 11310.662441894074
+  },
+  "5TNtyxTwBoEZHAC8h6XPefmrfAu2h6QzR41WG8uSpump": {
+   "name": "Nugget King",
+   "symbol": "wtf",
+   "priceUsd": 4.596501399e-7,
+   "reserveUsd": 364.5502075626824
+  },
+  "5WxNdWPa79G4qWHBkSiJeJrCfpZ28XfnZn6UFUaJpump": {
+   "name": "fodase minha vida preta",
+   "symbol": "fodase min",
+   "priceUsd": 0.000002431855697,
+   "reserveUsd": 1885.2052709837192
+  },
+  "5c6K7jXxcTC3bVijFgWK4pB2BTvDYQyhnVTKBSupump": {
+   "name": "ultra real cupsey",
+   "symbol": "wtf",
+   "priceUsd": 5.127435836e-8,
+   "reserveUsd": 28.584253314419307
+  },
+  "68Sc3jXn1NgHXut7shPnR7y1wgZPNknAJ91W2SFRpump": {
+   "name": "HOLY MOSES",
+   "symbol": "MOSES",
+   "priceUsd": 3.902899073e-7,
+   "reserveUsd": 307.9652001423558
+  },
+  "6FeMdDJugZaCKPdEzD4pabf6MhEx5xFpHCWeZxwfpump": {
+   "name": "Donut Operator",
+   "symbol": "DONUT",
+   "priceUsd": 0.00001590615813,
+   "reserveUsd": 12037.471845282558
+  },
+  "6kWjWuLUb46LVbCv3Aot4Fak93usnFzNwwCPFENWpump": {
+   "name": "ADAMTOSHI",
+   "symbol": "ANONTOSHI",
+   "priceUsd": 0.000001088185345,
+   "reserveUsd": 857.5893143261302
+  },
+  "7KrWdEaK8pbUUCrAAAvhpBf2j13JGTVaHSyc4VY3pump": {
+   "name": "Cold Pizza",
+   "symbol": "COLDPIZZA",
+   "priceUsd": 0.00001065975795,
+   "reserveUsd": 8420.589491880946
+  },
+  "7ZkFdKSkAN7Eb6hDtsp6V2WyPeVGX7kNhaydJgjSpump": {
+   "name": "Fried Balogna",
+   "symbol": "FRIED",
+   "priceUsd": 0.000003009251264,
+   "reserveUsd": 2382.878854415278
+  },
+  "88n4oKV7nVjCRkzwHfsNLomWyGy8tofKh8L2pvLkpump": {
+   "name": "tech.fun",
+   "symbol": "TECH",
+   "priceUsd": 3.805290711e-7,
+   "reserveUsd": 290.59421366292366
+  },
+  "8MpvWf3NGonnPug5Ue4Lh2YGAboNodZ9tzPjjqcepump": {
+   "name": "TREE COOKIE",
+   "symbol": "Tree",
+   "priceUsd": 6.264769153e-7,
+   "reserveUsd": 499.54296366993555
+  },
+  "8StoUHGBoJC7kXNNfZhjNXzu4jXitJ4zNwZfBD93pump": {
+   "name": "Grokinico",
+   "symbol": "GN1.0",
+   "priceUsd": 1.297513431e-9,
+   "reserveUsd": 1.5150612682164786
+  },
+  "8e5HSE1oL9QqNtYCvY3W7cJfwNLJgEtqrrrygEexpump": {
+   "name": "Rich Pickle",
+   "symbol": "PICKL",
+   "priceUsd": 0.000002370684922,
+   "reserveUsd": 1855.4774892728838
+  },
+  "8jcgrt5otrBphCqDJ9uusXgMXveTJek94Dc9wHRhpump": {
+   "name": "Last Egg",
+   "symbol": "Egg",
+   "priceUsd": 1.279578076e-9,
+   "reserveUsd": 1.0124586942218563
+  },
+  "8n4wQqyotDgMFHtFEzBZsGBdvHWkdVNmMKH9A2fZpump": {
+   "name": "attention",
+   "symbol": "att",
+   "priceUsd": 1.785083062e-9,
+   "reserveUsd": 2.2851466932567615
+  },
+  "8qtue7JDxnwi19MvL1oWLKF49wCTuD3jYcbXUFrWpump": {
+   "name": "Last Egg",
+   "symbol": "Egg",
+   "priceUsd": 0.000004794927861,
+   "reserveUsd": 3786.014635165628
+  },
+  "8ubrajr2cEXUShPgjnxWFL5kE8pQvPr3d5GxsFWqpump": {
+   "name": "Santa Ramen",
+   "symbol": "XRAMEN",
+   "priceUsd": 0.000007473216861,
+   "reserveUsd": 5889.6877058932005
+  },
+  "95BVszcGUikcVrAQGXNFyVnxiPXouCSs3WGsfwWzpump": {
+   "name": "happy guy",
+   "symbol": "wtf",
+   "priceUsd": 1.043326083e-9,
+   "reserveUsd": 1.2523642515738624
+  },
+  "9n8S6Qfa8PAuDCQ9rTd7Zu4xwGKRDudWNQYd4Lapump": {
+   "name": "the last egg",
+   "symbol": "EGG",
+   "priceUsd": 3.846382527e-7,
+   "reserveUsd": 304.029759637421
+  },
+  "9p3rFaKPpFsdHdviW5qHLbQcbdNamFRfsFUZ7Dxvpump": {
+   "name": "MRPOTATO",
+   "symbol": "MRP",
+   "priceUsd": 0.000006624478313,
+   "reserveUsd": 5134.870303807122
+  },
+  "AdZg7W9AJFcB2413EFrYC694XCYkUkvo3CCmiAy5pump": {
+   "name": "slobber rick",
+   "symbol": "slobber",
+   "priceUsd": 2.735219698e-7,
+   "reserveUsd": 216.2789703126616
+  },
+  "AoE7eLe1iTTD9wLd5R73NRYy9LLbLzziAJmG665ipump": {
+   "name": "Santa Roller Dog",
+   "symbol": "gasdog",
+   "priceUsd": 0.000002911167855,
+   "reserveUsd": 2287.0607174689508
+  },
+  "B6ziym4aVa9zeZaSy5RyATJEYEuvJFHADHTKvgzBpump": {
+   "name": "Snow Waffle",
+   "symbol": "WAFL",
+   "priceUsd": 4.627092474e-10,
+   "reserveUsd": 0.8284921662978035
+  },
+  "BVktaBDxU16xgysW5nTnCk3KeWPAhAS7KHCp9fCspump": {
+   "name": "MRBEAN",
+   "symbol": "MRBEAN",
+   "priceUsd": 0.000001957495994,
+   "reserveUsd": 1491.4732972942847
+  },
+  "C3FnBsJceqDqieVsvArpuZNoroYv87pwvfF9DdSXpump": {
+   "name": "NEXLIUM",
+   "symbol": "nex",
+   "priceUsd": 0.00002523632951,
+   "reserveUsd": 19791.335149776256
+  },
+  "C6S7x9kq1MzeZ4ddfFru3wRma5x4V6xSG2U8SoPBpump": {
+   "name": "Happy Ramen",
+   "symbol": "ramen",
+   "priceUsd": 3.107509771e-7,
+   "reserveUsd": 246.45038212308285
+  },
+  "CH7LitYbheNzRjGXM9JEp5y86nNR8bKKsn2BP89ppump": {
+   "name": "Roasted Nut",
+   "symbol": "ROASTED",
+   "priceUsd": 3.284024908e-7,
+   "reserveUsd": 252.0834076773491
+  },
+  "CU7nbioCKsD6GwBGGu3z7peTzkADU5yGGufRzipdpump": {
+   "name": "TRUMPCOIN",
+   "symbol": "TRP",
+   "priceUsd": 1.700787773e-9,
+   "reserveUsd": 1.8312241457565661
+  },
+  "D6oRGnmQpdRoyquj59keQN57mK1cujWK4CXgMiidpump": {
+   "name": "Hungry Cat",
+   "symbol": "EMPTY",
+   "priceUsd": 8.871227578e-7,
+   "reserveUsd": 663.4913651795396
+  },
+  "DGuudmnJZ6yeFJTQEM1FgFeWB7dz2mo8sqjRqDWDfhLn": {
+   "name": "Privacy Index",
+   "symbol": "PRIVACY",
+   "priceUsd": 0.6136010217,
+   "reserveUsd": 24359.1853599162
+  },
+  "DoRbfNF8DAS3YCxJQdBcgCs132FjuoUiNk5jv4typump": {
+   "name": "WHITE LAB",
+   "symbol": "TOXIC",
+   "priceUsd": 2.769802017e-9,
+   "reserveUsd": 2.918642029979564
+  },
+  "EA2YxnHyFE554P9JPcam5wvvtF4iFnEAQoZafdZYpump": {
+   "name": "EducationEmploymentTraining",
+   "symbol": "EET",
+   "priceUsd": 3.095051675e-9,
+   "reserveUsd": 5.549319058923859
+  },
+  "EAGS1JNTRXTgQ6b47GajnfYXSMHyp4LyW91Eh5Ygpump": {
+   "name": "LayerZero",
+   "symbol": "ZRO",
+   "priceUsd": 1.27114353e-7,
+   "reserveUsd": 85.921530883859
+  },
+  "EDbMMQCGoB1sh9jwwibCUTUTvgF4gnQjb3kG759Dpump": {
+   "name": "Panic Toast",
+   "symbol": "TOAST",
+   "priceUsd": 0.000004543959773,
+   "reserveUsd": 3518.7412118503753
+  },
+  "ELnD3WqCpnREimU92pHLpZm1a68D9uzdpE3hEoJRpump": {
+   "name": "Frozen Ramen",
+   "symbol": "FROZEN",
+   "priceUsd": 0.000004599582508,
+   "reserveUsd": 3637.6997584163437
+  },
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v": {
+   "name": "USD Coin",
+   "symbol": "USDC",
+   "priceUsd": 1.0001589641,
+   "reserveUsd": 294068826.391564
+  },
+  "EfF5RSBSVK5zarAjPhBZw2UC1e9rRdSDiJz2Ec7Npump": {
+   "name": "Santa Dog",
+   "symbol": "DOGE",
+   "priceUsd": 5.708133453e-7,
+   "reserveUsd": 447.5985051125498
+  },
+  "EppWiSUSvMjBx8q6vog1sfYRtgJXkQ8jFATNZX17pump": {
+   "name": "attention",
+   "symbol": "att",
+   "priceUsd": 9.695539757e-9,
+   "reserveUsd": 8.708217252551904
+  },
+  "Et3EHCKD5qVbxnrutvKqV5dkkTA2WcefQXtq6Pvhpump": {
+   "name": "MELTY",
+   "symbol": "MELTY",
+   "priceUsd": 1.681882393e-9,
+   "reserveUsd": 1.703599315662481
+  },
+  "EvGRRWtZ5Uj2bYnj2u3VrCbbzN5w9YCWiMZhVg5kpump": {
+   "name": "Christmas Roller Dog",
+   "symbol": "RollerDog",
+   "priceUsd": 0.000002859182362,
+   "reserveUsd": 2117.9623154425785
+  },
+  "FBLGzC8Q8DLxycM7r77MFRV66nUVh7BwPxpDLWRhpump": {
+   "name": "uhh",
+   "symbol": "uh",
+   "priceUsd": 0.000002455236087,
+   "reserveUsd": 1938.8644807970159
+  },
+  "FDyJz46sDk2dLEGCydLE9qcP6Q53cRhskfno7eAYpump": {
+   "name": "SUS DUCK 🦆",
+   "symbol": "$SUSDUCK",
+   "priceUsd": 0.000004911619916,
+   "reserveUsd": 3135.6669433018883
+  },
+  "FmMyoUq3QjCMujwGQDk6mcrFxo6yYkVwdDEnqgLbpump": {
+   "name": "chat gpt dog",
+   "symbol": "chatdog",
+   "priceUsd": 0.000002530944353,
+   "reserveUsd": 2005.2936071770769
+  },
+  "GDvKHGkDn5kNTZLZ9W25qZyGoYvcatp6b7Pm3Ubkpump": {
+   "name": "7⁷7",
+   "symbol": "7",
+   "priceUsd": 1.185276712e-7,
+   "reserveUsd": 72.32156876199276
+  },
+  "GtThdAsAN9VeeDFewdTG8UERz3UrU5hgq339yDPGpump": {
+   "name": "Bodega Bird NYC",
+   "symbol": "BBNC",
+   "priceUsd": 0.000002475574218,
+   "reserveUsd": 1955.2590343514482
+  },
+  "HEnUCd4tRScu6P3Y6chHQb5UVgM4y7ZT4nWeSidUpump": {
+   "name": "Qubit Dog",
+   "symbol": "QDOG",
+   "priceUsd": 0.00001088622018,
+   "reserveUsd": 7862.454524685598
+  },
+  "HYQxV6s3kKbK96QHJgTfXRPx17QfkjUCki8AJVfZpump": {
+   "name": "Moon Boy",
+   "symbol": "MOONBOY",
+   "priceUsd": 1.064350168e-9,
+   "reserveUsd": 1.6278221166462195
+  },
+  "HZRG19JXWvKgZetmWfofWfkqCAX1k8EKwLx7PMvupump": {
+   "name": "BUFFER CAT 🐱 🌀",
+   "symbol": "$BUFF",
+   "priceUsd": 6.795262285e-9,
+   "reserveUsd": 5.66203044136316
+  },
+  "HbLjVDucFc1hMqmwzaqtQVCNaqj2N2E4sa11tWTHpump": {
+   "name": "Mr Confused",
+   "symbol": "confusion",
+   "priceUsd": 0.000003049065766,
+   "reserveUsd": 2414.656979094876
+  },
+  "HbptjV2MpVEnzUBtH2h3h6tgxyiaS7VynAM6tdAVpump": {
+   "name": "irl cupsey",
+   "symbol": "wtf",
+   "priceUsd": 0.000006838682982,
+   "reserveUsd": 4587.5555987628895
+  },
+  "HshfpwNKXt5Ur6okTYyaVCQioi7GBHmnNMs9xTNpump": {
+   "name": "pewee herman",
+   "symbol": "jrkof",
+   "priceUsd": 1.071819943e-8,
+   "reserveUsd": 8.998647863109701
+  },
+  "Hz4rEJD1y8VJw3VGcDmwNSzSqjb3o1PZSWqYcMSDpump": {
+   "name": "Gas Station Hog Dog",
+   "symbol": "GASDOG",
+   "priceUsd": 0.000003286885399,
+   "reserveUsd": 2590.7220055836883
+  },
+  "Hze5nEFhpXVehfz55HW6xabqy9fQvKu2dvR4bfp5pump": {
+   "name": "My Last $5",
+   "symbol": "LAST5",
+   "priceUsd": 0.000003238941658,
+   "reserveUsd": 2560.3163408804917
+  },
+  "J1cywkgTHRU6pseJdoQvjhuVWcNTDK5ngLfM6jQdpump": {
+   "name": "Quantum BTC Dog",
+   "symbol": "btcdog",
+   "priceUsd": 0.000001879161091,
+   "reserveUsd": null
+  },
+  "J3ManHTEMXJbDD8jVmVG4Rj4ZucXdryMAxhDh3hapump": {
+   "name": "Sad Fries",
+   "symbol": "SFRIES",
+   "priceUsd": 4.47045987e-9,
+   "reserveUsd": 8.014801288462097
+  },
+  "J92EPC1JxnotsH5PXEGP3558qHa5DML3nGFt6qJRpump": {
+   "name": "thicc apple",
+   "symbol": "thicc",
+   "priceUsd": 4.987855338e-7,
+   "reserveUsd": 395.5069091254409
+  },
+  "Pre8AREmFPtoJFT8mQSXQLh56cwJmM7CFDRuoGBZiUP": {
+   "name": "Polymarket PreStocks",
+   "symbol": "POLYMARKET",
+   "priceUsd": 101.3765034765,
+   "reserveUsd": 231686.238302253
+  }
+ }
+}
