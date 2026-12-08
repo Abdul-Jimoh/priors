@@ -3,7 +3,7 @@
  "source": "scripts/research/signed-launches.ts",
  "totals": {
   "deployers": 6,
-  "launchesCreatedOrNamed": 1951,
+  "launchesCreatedOrNamed": 1931,
   "namedWithoutSigning": 2,
   "sampleTokens": 40,
   "sampleNamedCreatorDidNotSign": 0
@@ -48,16 +48,16 @@
    "wallet": "4W3fiTa3Rai2dh5USiXA71EymrPCeLxVmSeXeU8his5C",
    "transactionsRead": 10300,
    "complete": false,
-   "created": 1131,
+   "created": 1114,
    "namedWithoutSigning": [],
-   "alongside": 16,
-   "alongsideSignedOrPaid": 16,
+   "alongside": 14,
+   "alongsideSignedOrPaid": 14,
    "coLaunchersBefore": 6,
    "coLaunchersNow": 7
   },
   {
    "wallet": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
-   "transactionsRead": 5705,
+   "transactionsRead": 5713,
    "complete": true,
    "created": 229,
    "namedWithoutSigning": [],
@@ -70,7 +70,7 @@
    "wallet": "HyYNVYmnFmi87NsQqWzLJhUTPBKQUfgfhdbBa554nMFF",
    "transactionsRead": 10300,
    "complete": false,
-   "created": 63,
+   "created": 60,
    "namedWithoutSigning": [],
    "alongside": 2,
    "alongsideSignedOrPaid": 0,
