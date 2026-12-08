@@ -14,7 +14,7 @@
     "start": "next start",
     "test": "vitest run test/unit",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.scripts.json",
     "test:live": "vitest run test/live"
   },
   "dependencies": {
