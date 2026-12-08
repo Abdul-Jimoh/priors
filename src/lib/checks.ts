@@ -195,11 +195,24 @@ export function ndjson(events: AsyncIterable<CheckEvent>): ReadableStream<Uint8A
  * misconfigured server still answers bad input properly), otherwise the event stream. `keepAlive` receives a promise
  * that settles when the run is stored; on serverless hosting, pass it to after() so the run outlives a visitor who leaves.
  */
-export function checkResponse(checks: () => Pick<Checks, 'watch'>, address: string, keepAlive: (done: Promise<void>) => void = () => {}): Response {
+export function checkResponse(
+  checks: () => Pick<Checks, 'watch'>,
+  address: string,
+  keepAlive: (done: Promise<void>) => void = () => {},
+  log: (m: string) => void = (m) => console.error(m),
+): Response {
   if (!isSolanaAddress(address)) {
     return Response.json({ error: 'That is not a Solana token or wallet address.' }, { status: 400, headers: { 'cache-control': 'no-store' } });
   }
-  const { events, done } = checks().watch(address);
+  let watched: ReturnType<Checks['watch']>;
+  try {
+    watched = checks().watch(address);
+  } catch (e) {
+    // A server that cannot build its clients (a missing key, an unreachable store) answers in plain words, not a crash page.
+    log(`check ${address} could not start: ${redact(String((e as Error)?.stack ?? e))}`);
+    return Response.json({ error: 'The check could not start right now. Please try again in a minute.' }, { status: 503, headers: { 'cache-control': 'no-store' } });
+  }
+  const { events, done } = watched;
   keepAlive(done);
   return new Response(ndjson(events), {
     headers: {

@@ -184,6 +184,22 @@ describe('checkResponse', () => {
     expect(built).toBe(0);
   });
 
+  it('a server that cannot build its checker answers a valid address with a plain-words 503, the key kept out of the log', async () => {
+    const logs: string[] = [];
+    const res = checkResponse(
+      () => {
+        throw new Error('bad url https://rpc.example.com/?api-key=secret0123456789');
+      },
+      A,
+      () => {},
+      (m) => logs.push(m),
+    );
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: 'The check could not start right now. Please try again in a minute.' });
+    expect(logs[0]).toContain('could not start');
+    expect(logs[0]).not.toContain('secret0123456789');
+  });
+
   it('streams a valid address as uncached newline-delimited JSON', async () => {
     const events = (async function* () { yield { type: 'error', message: 'x' } as CheckEvent; })();
     const res = checkResponse(() => ({ watch: () => ({ events, done: Promise.resolve() }) }), A);
