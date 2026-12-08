@@ -190,7 +190,14 @@ describe('roles', () => {
     const list = keys.map((k, i) => (i < SERVICE_MIN_SIGNED_FOR_OTHERS ? { ...real(k), creator: OTHER } : real(k)));
     const r = await deployerRecord(deps(list), WALLET);
     expect(r.likelyService).toBe(true);
-    expect(r.summary).toMatch(/looks like a launch service/);
+    expect(r.summary).toMatch(/^This wallet signed 5 launches for other wallets .* looks like a launch service/);
+
+    // A service's history is the likeliest to be cut short; its counts then say how much was read.
+    const d = deps(list);
+    const walk = await d.walk(WALLET);
+    d.walk = async () => ({ ...walk, complete: false, transactions: 10_000 });
+    const partial = await deployerRecord(d, WALLET);
+    expect(partial.summary).toMatch(/^In the latest 10,000 transactions we read, this wallet signed 5 launches for other wallets/);
   });
 
   it('ignores creations the wallet had no part in', async () => {
