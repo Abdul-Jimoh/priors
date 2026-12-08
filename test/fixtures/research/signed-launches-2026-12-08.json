@@ -1,0 +1,414 @@
+{
+ "measured": "2026-12-08",
+ "source": "scripts/research/signed-launches.ts",
+ "totals": {
+  "deployers": 6,
+  "launchesCreatedOrNamed": 1946,
+  "namedWithoutSigning": 2,
+  "sampleTokens": 40,
+  "sampleNamedCreatorDidNotSign": 0
+ },
+ "deployers": [
+  {
+   "wallet": "EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY",
+   "transactionsRead": 2460,
+   "complete": true,
+   "created": 2,
+   "namedWithoutSigning": [
+    {
+     "mint": "Agf1yXtVyjP8K38sAoFR5WqET7pBc87FVEHH45tngNuK",
+     "signer": "BezpjH4Q2pbyALXhSQ4yFYXY8UG3rwxkmf8JCDJFFvQ1",
+     "launchpad": "raydium-launchlab",
+     "tx": "4dB39LV9nTUdwQP9fwywtqc2kkPHLLYJiSrKUoKbzBxoQX26uWHVZUmtiXquPiJkDBnZ67rc1uYPWLsTgNpcupXs"
+    },
+    {
+     "mint": "HS9MCtW3Q2R3GV2fjPTkSL66tGfNQaSMvjuSz4Hx5wCP",
+     "signer": "5rkP7bqEUqwURvqFmKwLSxT5YkoHEyJLehmXUpUiFHQh",
+     "launchpad": "raydium-launchlab",
+     "tx": "iZiX1yKv9g8vznA32ziawy1ihti1hHnYK3UnFfyFBdDkqez4d1JqdkDtuCnVAdbciyvZsCmnb4FLCAbQMZrUyQh"
+    }
+   ],
+   "alongside": 40,
+   "alongsideSignedOrPaid": 0,
+   "coLaunchersBefore": 40,
+   "coLaunchersNow": 0
+  },
+  {
+   "wallet": "CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc",
+   "transactionsRead": 5319,
+   "complete": true,
+   "created": 523,
+   "namedWithoutSigning": [],
+   "alongside": 3,
+   "alongsideSignedOrPaid": 0,
+   "coLaunchersBefore": 2,
+   "coLaunchersNow": 1
+  },
+  {
+   "wallet": "4W3fiTa3Rai2dh5USiXA71EymrPCeLxVmSeXeU8his5C",
+   "transactionsRead": 10300,
+   "complete": false,
+   "created": 1122,
+   "namedWithoutSigning": [],
+   "alongside": 16,
+   "alongsideSignedOrPaid": 0,
+   "coLaunchersBefore": 6,
+   "coLaunchersNow": 5
+  },
+  {
+   "wallet": "AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg",
+   "transactionsRead": 5705,
+   "complete": true,
+   "created": 229,
+   "namedWithoutSigning": [],
+   "alongside": 17,
+   "alongsideSignedOrPaid": 0,
+   "coLaunchersBefore": 1,
+   "coLaunchersNow": 0
+  },
+  {
+   "wallet": "HyYNVYmnFmi87NsQqWzLJhUTPBKQUfgfhdbBa554nMFF",
+   "transactionsRead": 10300,
+   "complete": false,
+   "created": 67,
+   "namedWithoutSigning": [],
+   "alongside": 2,
+   "alongsideSignedOrPaid": 0,
+   "coLaunchersBefore": 2,
+   "coLaunchersNow": 0
+  },
+  {
+   "wallet": "3QHW1vGgHT7YEhk1onW5Cr4p77FQHUcqf3S3qquLxT5H",
+   "transactionsRead": 134,
+   "complete": true,
+   "created": 1,
+   "namedWithoutSigning": [],
+   "alongside": 0,
+   "alongsideSignedOrPaid": 0,
+   "coLaunchersBefore": 1,
+   "coLaunchersNow": 1
+  }
+ ],
+ "tokens": [
+  {
+   "mint": "55CTPkNRCQx2L7ukMyyBYWePgFtdRtTtu3SyLUoJpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "EgFYLqyAHFfpbDNd3HtnytnJ2xV2yyduChNWHBih9fvv",
+   "signer": "EgFYLqyAHFfpbDNd3HtnytnJ2xV2yyduChNWHBih9fvv"
+  },
+  {
+   "mint": "9BeZe917egvHdZqX1ML62FZLXTyEbiW3DHNDsJM9pump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "7ETWxhrz4cKDHDHzPK3fSisVRWCrnbBWgJtnQ8wVbyvi",
+   "signer": "7ETWxhrz4cKDHDHzPK3fSisVRWCrnbBWgJtnQ8wVbyvi"
+  },
+  {
+   "mint": "7yzLdHDu7LP3z1d7XxSgJb8c8pLBS4bM2HcMX32jpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "4CmmdvY8vaW6u5EBkM3KEsqBQLJcN1qJYCiWLSepQbbq",
+   "signer": "4CmmdvY8vaW6u5EBkM3KEsqBQLJcN1qJYCiWLSepQbbq"
+  },
+  {
+   "mint": "BwNHaRayn2cQ5L3bb8okcjkFUoNnuKdbSdS4noox1CsR",
+   "found": true,
+   "launchpad": "spl-token",
+   "creatorSigned": true,
+   "creator": "C16ypQPkQcqzPVKTVqWM2vKgR8sjcApgXpUNE4NTiDEd",
+   "signer": "C16ypQPkQcqzPVKTVqWM2vKgR8sjcApgXpUNE4NTiDEd"
+  },
+  {
+   "mint": "B3h71r7M6ku3BMePpoR6STsvafr7LnUKfzGvcAerpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "GEMoR32f2cVPVLQXA1KpBH3xJneJJ38HjC5QDXsjCwQo",
+   "signer": "GEMoR32f2cVPVLQXA1KpBH3xJneJJ38HjC5QDXsjCwQo"
+  },
+  {
+   "mint": "AY6ZpUBUw8d6Q1u8V3zZmEvUgTULU1qvgkQzsUiKZw1m",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "2jhA5RcwtN27WimaXvDAjm7cbbKWSMLBS7WJJydMQJAn",
+   "signer": "2jhA5RcwtN27WimaXvDAjm7cbbKWSMLBS7WJJydMQJAn"
+  },
+  {
+   "mint": "EwE5UtQ22KaXHjKww7t2fs6tCxkz157c9nK4saB5pump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "3ekX3FqtR6yhohn3MGhnMQFX4R9mpeVAjNonbnzhgUNn",
+   "signer": "3ekX3FqtR6yhohn3MGhnMQFX4R9mpeVAjNonbnzhgUNn"
+  },
+  {
+   "mint": "5CBDv3B6P4VSZtNsi7PUcPsYHWW62HjVRjQZo85nLaBN",
+   "found": true,
+   "launchpad": "meteora-dbc",
+   "creatorSigned": true,
+   "creator": "5ycZjrroGBX8rAnDKu83wRdfHFNoYcBwwzKicSCu4hpL",
+   "signer": "5ycZjrroGBX8rAnDKu83wRdfHFNoYcBwwzKicSCu4hpL"
+  },
+  {
+   "mint": "Bk7sKaAJVHRozayJLX6YxXkmdNHezUoTCH4kTgA7pump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "Emh458EuYgDBxPbRMmuni6eLJtKNRyXm6tnKwSZ7AJHC",
+   "signer": "Emh458EuYgDBxPbRMmuni6eLJtKNRyXm6tnKwSZ7AJHC"
+  },
+  {
+   "mint": "F9QLMhNM6xeBvsrj4mPLHte1Kn4H8jjBD3rzEtsKpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "387FRwow6MKDhSwuMULhKjqeXuxoBY4BbbaSntdk9LaH",
+   "signer": "387FRwow6MKDhSwuMULhKjqeXuxoBY4BbbaSntdk9LaH"
+  },
+  {
+   "mint": "CTtVMZQEiH7QtZ7LXF2DdmFVKJusPci2pZSQWUWipump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "4W3fiTa3Rai2dh5USiXA71EymrPCeLxVmSeXeU8his5C",
+   "signer": "4W3fiTa3Rai2dh5USiXA71EymrPCeLxVmSeXeU8his5C"
+  },
+  {
+   "mint": "8wQGJ7ahhfnbWP5ihKUsQRgsQB63m53JJEwG2fWdpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy",
+   "signer": "CAeRFr5gGWFTR5MEJD3EUd73emvMqEN8dxqPa6JnjJwy"
+  },
+  {
+   "mint": "9qPVBaGJ4HnQ2Dh1xL7pHTNx51yto3K95MQeMbLLpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "4jKhBps6ijykqBP3vYjn8ARxWhrhk8qJQMNbzZhSHnnA",
+   "signer": "4jKhBps6ijykqBP3vYjn8ARxWhrhk8qJQMNbzZhSHnnA"
+  },
+  {
+   "mint": "GpRRgnf5dDQDEpQh1mRfHqBQCS1HDN4cqvdSPv8vNvv2",
+   "found": true,
+   "launchpad": "meteora-dbc",
+   "creatorSigned": true,
+   "creator": "2YNPYyH3UvPucDASPTddzXLTsQPhcGujicaTo32AYBW1",
+   "signer": "2YNPYyH3UvPucDASPTddzXLTsQPhcGujicaTo32AYBW1"
+  },
+  {
+   "mint": "C2aWesjRfcRytUmiNpDzYrcdq7viyPrjLba4y9fspump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "nSw5AhF33CmR47nkokK85sXDkskZoqHEnVQsVueofAP",
+   "signer": "nSw5AhF33CmR47nkokK85sXDkskZoqHEnVQsVueofAP"
+  },
+  {
+   "mint": "FGLu6M7PNcwznpYujBHa2LaJjxAZD9k761Uc5kEupump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "9k7n6mMY7rrabkqS8uk9mRLCyM2MMtRXu6BkyxEaGBMs",
+   "signer": "9k7n6mMY7rrabkqS8uk9mRLCyM2MMtRXu6BkyxEaGBMs"
+  },
+  {
+   "mint": "2xuggnWs8UuhbNCvM7SmqDX6Fi3z8zAzY6iB3pUvpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "4FXjhrKUPBqiNdXKsE9CyzUjFVZMW9CQypsz1pe8zjyo",
+   "signer": "4FXjhrKUPBqiNdXKsE9CyzUjFVZMW9CQypsz1pe8zjyo"
+  },
+  {
+   "mint": "HauzGGzx1o6Kwaa2YF6rZUkc3qhmGjFyC9osnGS2pump",
+   "found": true,
+   "launchpad": "spl-token",
+   "creatorSigned": true,
+   "creator": "2UqQK1xHG6nvc7aLk8L5bcLTeAT9LAZeVLigP8FCM6Zu",
+   "signer": "2UqQK1xHG6nvc7aLk8L5bcLTeAT9LAZeVLigP8FCM6Zu"
+  },
+  {
+   "mint": "4928J2sPpT1ioTkNdKVJXgDWBfC28gxAMpQqgukspump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "8hxVkhM7862CSpVxB2F3MCT8kFGRHpRVsmF5GQAFoyj7",
+   "signer": "8hxVkhM7862CSpVxB2F3MCT8kFGRHpRVsmF5GQAFoyj7"
+  },
+  {
+   "mint": "5v4vBSYymguHfzjEV4t6CWGSrU5dXDPH9CS491hapump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "2F6p8TXy3DXDx8zygmMJXXvpCJVBPznq9jaqbNVQpT18",
+   "signer": "2F6p8TXy3DXDx8zygmMJXXvpCJVBPznq9jaqbNVQpT18"
+  },
+  {
+   "mint": "EzgbZjpaVKVymiwNt7CWpk6Usyi8edboC4EKrqRip69x",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "BpaAw2jWQY5QJxg4cLYiJ99mch9gMcAw1xnsytPDoH7R",
+   "signer": "BpaAw2jWQY5QJxg4cLYiJ99mch9gMcAw1xnsytPDoH7R"
+  },
+  {
+   "mint": "DjGSK6dNgz6C79aJkWBmifGtHiGzVLt9czgCT8n2pump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "F8MkVwnnMnbNvbNrTEriACQ3jR4duV2KKsYBfEGMfRDm",
+   "signer": "F8MkVwnnMnbNvbNrTEriACQ3jR4duV2KKsYBfEGMfRDm"
+  },
+  {
+   "mint": "DVVq2x6U61ey3vqpLxCQbHsQ9tYJBvgobXQMaf47pump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "BCABP5iwiitLwuZE7BFurptLPVoG3P4BsGb4hv77NyVN",
+   "signer": "BCABP5iwiitLwuZE7BFurptLPVoG3P4BsGb4hv77NyVN"
+  },
+  {
+   "mint": "Hq15jByQdcFuwEa5H6RAFvv9AFHQvZRr1cEa61DJpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "3QHW1vGgHT7YEhk1onW5Cr4p77FQHUcqf3S3qquLxT5H",
+   "signer": "3QHW1vGgHT7YEhk1onW5Cr4p77FQHUcqf3S3qquLxT5H"
+  },
+  {
+   "mint": "AJwan2NtMAHqzJJxEeMPvSjLc6HBYZ6Gjo4scZJQpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "3KVVYSpJzGLRAkV7kMWkCxDn8ZuXwvsowLFNjgMB4kBb",
+   "signer": "3KVVYSpJzGLRAkV7kMWkCxDn8ZuXwvsowLFNjgMB4kBb"
+  },
+  {
+   "mint": "D8r8NepW1LMuYCs8i2nRty3xxrtd73mYVHgUQdSnpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "BCyNgSB1njYWrjHubBc56UXqDqzc4ixk8UHPhGbTQ5aQ",
+   "signer": "BCyNgSB1njYWrjHubBc56UXqDqzc4ixk8UHPhGbTQ5aQ"
+  },
+  {
+   "mint": "8RHkM1TfwrNZFhLSbSkoBGncZ9ahN4ypRD6zFcqdpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "6szFyeWa7qfKHjUHZN5ZSrVLG7LVbUy7TWJBAsbnTsg4",
+   "signer": "6szFyeWa7qfKHjUHZN5ZSrVLG7LVbUy7TWJBAsbnTsg4"
+  },
+  {
+   "mint": "35xvcBsN1wyNBxT7t7zCmh17mEfwZoRYd3x3Vsdspump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "EBK6YLEn7b5bawq4ikKWLQBd2Z4uHcz4XFZBP6ao9ZUW",
+   "signer": "EBK6YLEn7b5bawq4ikKWLQBd2Z4uHcz4XFZBP6ao9ZUW"
+  },
+  {
+   "mint": "DiPifJK2p996LbMW4KvojD1MhQ3GafsPTBYrJX6Xpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "B4tWmhfCBLvRYugPcu6bgP36DVweLc457pywc1a3QJju",
+   "signer": "B4tWmhfCBLvRYugPcu6bgP36DVweLc457pywc1a3QJju"
+  },
+  {
+   "mint": "HyJvfYZZ9f83ovJT3AK87cGbCxfC1GsxtqEeTsEpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "CkJinxGjfDm2pDqugwpoawt5AFMixatWKy8YRprKaUfj",
+   "signer": "CkJinxGjfDm2pDqugwpoawt5AFMixatWKy8YRprKaUfj"
+  },
+  {
+   "mint": "BxqrXdLZ2DSZN5wxLPdJt9XM5p3btBM5wFfueMrRjuYg",
+   "found": true,
+   "launchpad": "meteora-dbc",
+   "creatorSigned": true,
+   "creator": "CGmW6aJ1D6D94BXaN8WvdjduDVD9kpiHqBwXNNdj8z3H",
+   "signer": "CGmW6aJ1D6D94BXaN8WvdjduDVD9kpiHqBwXNNdj8z3H"
+  },
+  {
+   "mint": "Bb6cL6Cnwh6XtYNyxTNdkNJ5aM8gxcYmRcq271P7pump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "98ZA2sUCSs2Kwdp84R2CC1PxbLH6FLgxFZnvgmxVcwbJ",
+   "signer": "98ZA2sUCSs2Kwdp84R2CC1PxbLH6FLgxFZnvgmxVcwbJ"
+  },
+  {
+   "mint": "BhAekDiDWkoVWv1gThraZhCQr6Udzgo5dtw9S93Qpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "3tyLyij7ijTshnFYg4HbcgoYQfFMzh59CJSG511yexHj",
+   "signer": "3tyLyij7ijTshnFYg4HbcgoYQfFMzh59CJSG511yexHj"
+  },
+  {
+   "mint": "FY2HDJRbhtKdgMkMUAh9VFx5tpVhxhq39sHr4djHpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "8XWf1H34vVKmyTR391xfgRpiCXgCUQEfVhYMiPEQuC9z",
+   "signer": "8XWf1H34vVKmyTR391xfgRpiCXgCUQEfVhYMiPEQuC9z"
+  },
+  {
+   "mint": "85sTbUuSMPT8erxVfZ3ZKwen7kGikupEbSGbThKbbifm",
+   "found": true,
+   "launchpad": "meteora-dbc",
+   "creatorSigned": true,
+   "creator": "HfFeNDXKg6csTYZWSBEuQQw6q5A3p6novCv9sQV6eqvL",
+   "signer": "HfFeNDXKg6csTYZWSBEuQQw6q5A3p6novCv9sQV6eqvL"
+  },
+  {
+   "mint": "6QBcPFohbq7aqDoHshWgn3Q2U45K5V3CGgDuniu9BpTv",
+   "found": true,
+   "launchpad": "spl-token",
+   "creatorSigned": true,
+   "creator": "BN19otpkkLwPfZmewJiSPvnBUnM9nsfgc51iNewtqYzt",
+   "signer": "BN19otpkkLwPfZmewJiSPvnBUnM9nsfgc51iNewtqYzt"
+  },
+  {
+   "mint": "CoGCduPNx8dtEoJ4zGaBJsCvn7Up2YTwMcWup32Vpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "G9KsE4ARZRNM25vbzegiEsXyf75EYyt5fvnggaSHqVJr",
+   "signer": "G9KsE4ARZRNM25vbzegiEsXyf75EYyt5fvnggaSHqVJr"
+  },
+  {
+   "mint": "GXQRKb8kEHpJWUgvhRP9iwBeZPPNDXAhBbUJo5djpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "2HULxj9zGPhjdgytNeB74NKdYzT622FNdTLBWTfLPck5",
+   "signer": "2HULxj9zGPhjdgytNeB74NKdYzT622FNdTLBWTfLPck5"
+  },
+  {
+   "mint": "2KAn2mSR1gN63YF6ccFeRFUPL4CZunemrtsf8ULdpump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "8oJuL9Tx3usRJFg2osmz2eSDELMGji7x2KNASQ2ggP7T",
+   "signer": "8oJuL9Tx3usRJFg2osmz2eSDELMGji7x2KNASQ2ggP7T"
+  },
+  {
+   "mint": "CpV3jUKep7MGxd8v4HU3cfeESUtvXhVxvEq723W6pump",
+   "found": true,
+   "launchpad": "pump.fun",
+   "creatorSigned": true,
+   "creator": "D16qYKZ7m22aW3gzdmyftC1f99ZUoEFPDjMTUK6GeqeS",
+   "signer": "D16qYKZ7m22aW3gzdmyftC1f99ZUoEFPDjMTUK6GeqeS"
+  }
+ ]
+}
