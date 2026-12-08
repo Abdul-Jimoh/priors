@@ -12,6 +12,7 @@ import {
   latestWithin,
   openResponse,
   optionsResponse,
+  originOf,
   progressText,
   SOLANA_MAINNET,
   type Action,
@@ -98,6 +99,8 @@ describe('checking through the Blink', () => {
     const kept: Promise<void>[] = [];
     const res = await checkActionResponse(() => checks, ORIGIN, TOKEN.mint, (d) => kept.push(d), 10_000);
     expect(res.status).toBe(200);
+    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(res.headers.get('x-action-version')).toBe('2.4');
     const body = (await res.clone().json()) as PostResponse;
     expect(body.type).toBe('post');
     expect(body).not.toHaveProperty('transaction');
@@ -139,6 +142,19 @@ describe('checking through the Blink', () => {
     expect(next.links!.actions[0]).toMatchObject({ type: 'post', label: 'Try again' });
   });
 
+  it('a server that cannot build its checker answers with an ActionError and the CORS headers, the key kept out of the log', async () => {
+    const logs: string[] = [];
+    const broken = () => {
+      throw new Error('bad url https://rpc.example.com/?api-key=secret0123456789');
+    };
+    const res = await checkActionResponse(broken, ORIGIN, W, () => {}, 50, (m) => logs.push(m));
+    expect(res.status).toBe(503);
+    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+    expect(await res.json()).toEqual({ message: 'The check could not start right now. Please try again in a minute.' });
+    expect(logs[0]).toContain('could not start');
+    expect(logs[0]).not.toContain('secret0123456789');
+  });
+
   it('refuses a bad address with an ActionError before building the checker', async () => {
     let built = 0;
     const res = await checkActionResponse(() => { built++; return realChecks(); }, ORIGIN, '0xabc');
@@ -165,6 +181,14 @@ describe('progress in plain words', () => {
     const t0 = Date.now();
     expect(await latestWithin(never(), 30)).toEqual({ type: 'queued', ahead: 1 });
     expect(Date.now() - t0).toBeLessThan(1_000);
+  });
+});
+
+describe('the public origin', () => {
+  it('is SITE_URL when set, otherwise the request host', () => {
+    const req = new Request('http://10.0.0.5:3000/api/actions/check');
+    expect(originOf(req, {})).toBe('http://10.0.0.5:3000');
+    expect(originOf(req, { SITE_URL: 'https://priors.example/' })).toBe('https://priors.example');
   });
 });
 

@@ -1,6 +1,7 @@
 import type { CheckEvent, Checks } from './checks';
 import type { CheckResult, Progress } from './check';
 import { isSolanaAddress } from './solana/address';
+import { redact } from './solana/rpc';
 
 /**
  * A Solana Action (a "Blink") for checking a token's launcher, following the Solana Actions spec v2.4
@@ -149,6 +150,14 @@ export async function latestWithin(events: AsyncGenerator<CheckEvent>, ms: numbe
   }
 }
 
+/**
+ * The site's public origin, for the icon and links: SITE_URL when set (a proxy may hand the server another host),
+ * otherwise the request's own.
+ */
+export function originOf(req: Request, env: Record<string, string | undefined> = process.env): string {
+  return env.SITE_URL ? new URL(env.SITE_URL).origin : new URL(req.url).origin;
+}
+
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: ACTION_HEADERS });
 const badAddress = () => json({ message: 'That is not a Solana token or wallet address.' }, 400);
 
@@ -174,9 +183,18 @@ export async function checkActionResponse(
   address: string,
   keepAlive: (done: Promise<void>) => void = () => {},
   waitMs = BLINK_WAIT_MS,
+  log: (m: string) => void = (m) => console.error(m),
 ): Promise<Response> {
   if (!isSolanaAddress(address)) return badAddress();
-  const { events, done } = checks().watch(address);
+  let watched: ReturnType<Checks['watch']>;
+  try {
+    watched = checks().watch(address);
+  } catch (e) {
+    // A server that cannot build its clients (a missing key, an unreachable store) still answers as an Action.
+    log(`blink check ${address} could not start: ${redact(String((e as Error)?.stack ?? e))}`);
+    return json({ message: 'The check could not start right now. Please try again in a minute.' }, 503);
+  }
+  const { events, done } = watched;
   keepAlive(done);
   const last = await latestWithin(events, waitMs);
   const response: PostResponse = { type: 'post', links: { next: { type: 'inline', action: nextAction(origin, address, last) } } };
