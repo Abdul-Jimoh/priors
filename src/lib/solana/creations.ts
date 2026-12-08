@@ -202,11 +202,12 @@ export function roleIn(c: Creation, wallet: string): 'created' | 'signed-for-ano
 }
 
 /**
- * Whether `wallet` signed the transaction behind a launch: by the transaction's own list of signers when it was read,
- * else (older stored walks) by the launch instruction's signer or the fee payer, both of which always sign.
+ * Whether `wallet` signed the transaction behind a launch: it is the launch instruction's signer or the fee payer (both
+ * always sign), or it is on the transaction's own list of signers (absent in older stored walks).
  */
 export function signedBy(c: Creation, wallet: string): boolean {
-  return c.signers ? c.signers.includes(wallet) : c.signer === wallet || c.feePayer === wallet;
+  // The instruction signer and the fee payer always sign, whatever the signer list says.
+  return launchedFor(c, wallet) || (c.signers?.includes(wallet) ?? false);
 }
 
 /** Whether `wallet` carried out a launch: it signed the launch instruction or paid for the transaction. */

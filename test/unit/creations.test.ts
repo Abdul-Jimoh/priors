@@ -245,6 +245,22 @@ describe('who signed a launch', () => {
     expect(roleIn(c, payer)).toBe('signed-for-another-wallet');
   });
 
+  it("a buyer bundled into someone's real launch is not credited with it, while the launcher is", () => {
+    const tx = structuredClone(load(byPrefix('create-pump-fun-create-v2-other-creator-7NAmjBGo')));
+    const buyer = 'Buyer111111111111111111111111111111111111111'.slice(0, 44);
+    tx.transaction.message.accountKeys.push({ pubkey: buyer, signer: true });
+    expect(parseCreations(tx)[0].signers).toContain(buyer);
+    expect(creationsBy(tx, buyer)).toEqual([]);
+    expect(creationsBy(tx, OTHER_SIGNER)).toHaveLength(1);
+  });
+
+  it('the instruction signer and fee payer count as signing even if the signer list leaves them out', () => {
+    const c = { ...base, signers: [] };
+    expect(signedBy(c, 'S')).toBe(true);
+    expect(signedBy(c, 'P')).toBe(true);
+    expect(roleIn({ ...c, creator: 'S' }, 'S')).toBe('created');
+  });
+
   it('a buyer bundled into the launch signed it but did not launch it: no role on its record', () => {
     const c = { ...base, signers: ['P', 'S', 'B'] };
     expect(signedBy(c, 'B')).toBe(true);
