@@ -25,6 +25,13 @@ class Run {
   private latest = new Map<string, CheckEvent>();
   private listeners = new Set<(e: CheckEvent) => void>();
   done = false;
+  /** Settles once the run has finished and its result is stored (or it failed). */
+  finished: Promise<void> = Promise.resolve();
+
+  /** The run has left the queue: a visitor arriving now should not be told it is waiting. */
+  started() {
+    this.latest.delete('queued');
+  }
 
   emit(e: CheckEvent) {
     const k = e.type === 'progress' ? `progress:${e.progress.stage}` : e.type;
@@ -82,19 +89,29 @@ export class Checks {
     this.log = opts.log ?? ((m) => console.error(m));
   }
 
-  /** Events for one check of `input`, which must already be a valid address. */
-  async *events(input: string): AsyncGenerator<CheckEvent> {
-    let run = this.runs.get(input);
-    if (!run) {
-      const stored = await this.stored(input);
-      if (stored) {
-        yield { type: 'result', result: stored, cached: true };
-        return;
-      }
-      // Another visitor may have started the same check while the store was read.
-      run = this.runs.get(input) ?? this.start(input);
+  /**
+   * Starts or joins the check of `input` (already a valid address). `events` replays and follows it; `done` settles once
+   * the run has finished and stored its result, so a server can keep working after the visitor leaves.
+   */
+  watch(input: string): { events: AsyncGenerator<CheckEvent>; done: Promise<void> } {
+    const existing = this.runs.get(input);
+    const ready: Promise<{ stored: CheckResult } | { run: Run }> = existing
+      ? Promise.resolve({ run: existing })
+      : this.stored(input).then((stored) =>
+          // Another visitor may have started the same check while the store was read.
+          stored ? { stored } : { run: this.runs.get(input) ?? this.start(input) },
+        );
+    async function* events(): AsyncGenerator<CheckEvent> {
+      const r = await ready;
+      if ('stored' in r) yield { type: 'result', result: r.stored, cached: true };
+      else yield* r.run.watch();
     }
-    yield* run.watch();
+    return { events: events(), done: ready.then((r) => ('run' in r ? r.run.finished : undefined)) };
+  }
+
+  /** Events for one check of `input`, which must already be a valid address. */
+  events(input: string): AsyncGenerator<CheckEvent> {
+    return this.watch(input).events;
   }
 
   private async stored(input: string): Promise<CheckResult | null> {
@@ -109,13 +126,17 @@ export class Checks {
   private start(input: string): Run {
     const run = new Run();
     this.runs.set(input, run);
+    let finish!: () => void;
+    run.finished = new Promise<void>((r) => (finish = r));
     const go = () => {
       this.running++;
+      run.started();
       void this.execute(input, run).finally(() => {
         this.running--;
         this.runs.delete(input);
         this.waiting.shift()?.start();
         this.announceQueue();
+        finish();
       });
     };
     if (this.running < this.maxRunning) go();
@@ -169,12 +190,18 @@ export function ndjson(events: AsyncIterable<CheckEvent>): ReadableStream<Uint8A
   });
 }
 
-/** The HTTP answer for a check: 400 for something that is not a Solana address, otherwise the event stream. */
-export function checkResponse(checks: Pick<Checks, 'events'>, address: string): Response {
+/**
+ * The HTTP answer for a check: 400 for something that is not a Solana address (before the checker is even built, so a
+ * misconfigured server still answers bad input properly), otherwise the event stream. `keepAlive` receives a promise
+ * that settles when the run is stored; on serverless hosting, pass it to after() so the run outlives a visitor who leaves.
+ */
+export function checkResponse(checks: () => Pick<Checks, 'watch'>, address: string, keepAlive: (done: Promise<void>) => void = () => {}): Response {
   if (!isSolanaAddress(address)) {
     return Response.json({ error: 'That is not a Solana token or wallet address.' }, { status: 400, headers: { 'cache-control': 'no-store' } });
   }
-  return new Response(ndjson(checks.events(address)), {
+  const { events, done } = checks().watch(address);
+  keepAlive(done);
+  return new Response(ndjson(events), {
     headers: {
       'content-type': 'application/x-ndjson; charset=utf-8',
       'cache-control': 'no-store',

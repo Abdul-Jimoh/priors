@@ -173,19 +173,88 @@ describe('ndjson', () => {
 });
 
 describe('checkResponse', () => {
-  it('refuses a non-Solana address with a 400 and never starts a check', async () => {
-    let asked = 0;
-    const res = checkResponse({ events: () => (asked++, (async function* () {})()) }, '0x52908400098527886E0F7030069857D2E4169EE7');
+  it('refuses a non-Solana address with a 400 without even building the checker (so a misconfigured server still answers)', async () => {
+    let built = 0;
+    const res = checkResponse(() => {
+      built++;
+      throw new Error('COINGECKO_API_KEY is not set');
+    }, '0x52908400098527886E0F7030069857D2E4169EE7');
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'That is not a Solana token or wallet address.' });
-    expect(asked).toBe(0);
+    expect(built).toBe(0);
   });
 
   it('streams a valid address as uncached newline-delimited JSON', async () => {
-    const res = checkResponse({ events: async function* () { yield { type: 'error', message: 'x' } as CheckEvent; } }, A);
+    const events = (async function* () { yield { type: 'error', message: 'x' } as CheckEvent; })();
+    const res = checkResponse(() => ({ watch: () => ({ events, done: Promise.resolve() }) }), A);
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('application/x-ndjson');
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.text()).toBe('{"type":"error","message":"x"}\n');
+  });
+
+  it('hands the server a promise that settles only once the run is stored, even after the visitor has left', async () => {
+    const { runs, run } = controlled();
+    const cache = new MemCache();
+    const checks = new Checks(run, cache);
+    let done: Promise<void> | null = null;
+    const res = checkResponse(() => checks, A, (d) => (done = d));
+    const reader = res.body!.getReader();
+    const first = reader.read();
+    await tick();
+    runs[0].progress({ stage: 'deployer' });
+    await first;
+    await reader.cancel();
+    let settled = false;
+    void done!.then(() => (settled = true));
+    await tick();
+    expect(settled).toBe(false);
+    runs[0].finish();
+    await done!;
+    expect(cache.map.has(`check:v10:${A}`)).toBe(true);
+  });
+});
+
+describe('Checks under load', () => {
+  const addr = (i: number) => `${'1'.repeat(43)}${'ABCDEFGH'[i]}`;
+
+  it('tells each waiting check how many are ahead, counting down as runs finish', async () => {
+    const { runs, run } = controlled();
+    const checks = new Checks(run, new MemCache(), { maxRunning: 1 });
+    const seen = [0, 1, 2, 3].map((i) => collect(checks.events(addr(i))));
+    await tick();
+    for (let i = 0; i < 4; i++) {
+      runs[i].finish();
+      await tick();
+    }
+    const events = await Promise.all(seen);
+    const queued = events.map((e) => e.filter((x) => x.type === 'queued').map((x) => (x as { ahead: number }).ahead));
+    expect(queued).toEqual([[], [0], [1, 0], [2, 1, 0]]);
+  });
+
+  it('two visitors arriving together, while the store is still being read, share one run', async () => {
+    const { runs, run } = controlled();
+    const checks = new Checks(run, new MemCache());
+    const a = collect(checks.events(A));
+    const b = collect(checks.events(A));
+    await tick();
+    expect(runs).toHaveLength(1);
+    runs[0].finish();
+    expect((await a).at(-1)).toEqual((await b).at(-1));
+  });
+
+  it('a visitor who arrives after a queued run has started is not told it is waiting', async () => {
+    const { runs, run } = controlled();
+    const checks = new Checks(run, new MemCache(), { maxRunning: 1 });
+    void collect(checks.events(A));
+    void collect(checks.events(B));
+    await tick();
+    runs[0].finish();
+    await tick();
+    expect(runs.map((r) => r.input)).toEqual([A, B]);
+    const late = collect(checks.events(B));
+    await tick();
+    runs[1].finish();
+    expect((await late).map((e) => e.type)).toEqual(['result']);
   });
 });
