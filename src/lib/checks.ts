@@ -2,6 +2,7 @@ import type { Cache } from './cache';
 import type { CheckResult, Progress } from './check';
 import { isSolanaAddress } from './solana/address';
 import { RpcError, redact } from './solana/rpc';
+import { RESULT_TTL_MS } from './limits';
 
 /** What a visitor's page receives while a check runs, one per line of the stream. */
 export type CheckEvent =
@@ -10,8 +11,7 @@ export type CheckEvent =
   | { type: 'result'; result: CheckResult; cached: boolean }
   | { type: 'error'; message: string };
 
-/** A finished check is served from the store for this long; launches and markets move, so not for longer. */
-export const RESULT_TTL_MS = 30 * 60_000;
+export { RESULT_TTL_MS } from './limits';
 /** Distinct checks running at once. The free Solana RPC allows 10 requests a second across all of them. */
 export const MAX_RUNNING = 3;
 

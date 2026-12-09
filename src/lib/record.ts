@@ -4,6 +4,7 @@ import type { Source } from './coingecko';
 import { roleIn, type Creation } from './solana/creations';
 import type { WalkResult } from './solana/walker';
 import type { TokenFace } from './tokens';
+import { MAX_JUDGED } from './limits';
 
 export interface RecordDeps {
   /** The wallet's creations (normally creationHistory over Helius). */
@@ -162,7 +163,7 @@ function summariseOwn(r: Omit<DeployerRecord, 'summary'>): string {
 
 export async function deployerRecord(deps: RecordDeps, wallet: string, opts: RecordOptions = {}): Promise<DeployerRecord> {
   const now = deps.now?.() ?? Math.floor(Date.now() / 1000);
-  const maxJudged = opts.maxJudged ?? 60;
+  const maxJudged = opts.maxJudged ?? MAX_JUDGED;
   const concurrency = opts.concurrency ?? 4;
   if (!Number.isInteger(maxJudged) || maxJudged < 0) throw new RangeError('maxJudged must be a whole number, 0 or more');
   if (!Number.isInteger(concurrency) || concurrency < 1) throw new RangeError('concurrency must be a whole number, 1 or more');
