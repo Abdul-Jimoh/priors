@@ -51,7 +51,7 @@ describe('Checks', () => {
     const events = await first;
     expect(events.map((e) => e.type)).toEqual(['progress', 'progress', 'result']);
     expect(events.at(-1)).toMatchObject({ type: 'result', cached: false, result: { input: A } });
-    expect(cache.map.get(`check:v13:${A}`)?.ttl).toBe(30 * 60_000);
+    expect(cache.map.get(`check:v14:${A}`)?.ttl).toBe(30 * 60_000);
 
     const again = await collect(checks.events(A));
     expect(again).toEqual([{ type: 'result', result: { input: A, wallet: A }, cached: true }]);
@@ -168,7 +168,20 @@ describe('ndjson', () => {
     await reader.cancel();
     runs[0].finish();
     await tick();
-    expect(cache.map.has(`check:v13:${A}`)).toBe(true);
+    expect(cache.map.has(`check:v14:${A}`)).toBe(true);
+  });
+});
+
+describe('peek', () => {
+  it('reads a stored result without starting a check, and is null before one finished', async () => {
+    const cache = new MemCache();
+    let ran = 0;
+    const checks = new Checks(async (input) => { ran++; return { input, wallet: input } as CheckResult; }, cache);
+    expect(await checks.peek(A)).toBeNull();
+    expect(ran).toBe(0);
+    for await (const e of checks.events(A)) void e;
+    expect(await checks.peek(A)).toMatchObject({ input: A });
+    expect(ran).toBe(1);
   });
 });
 
@@ -227,7 +240,7 @@ describe('checkResponse', () => {
     expect(settled).toBe(false);
     runs[0].finish();
     await done!;
-    expect(cache.map.has(`check:v13:${A}`)).toBe(true);
+    expect(cache.map.has(`check:v14:${A}`)).toBe(true);
   });
 });
 
@@ -252,7 +265,7 @@ describe('storing the result', () => {
     expect(finished).toBe(false);
     release();
     await done;
-    expect(cache.map.has(`check:v13:${A}`)).toBe(true);
+    expect(cache.map.has(`check:v14:${A}`)).toBe(true);
     expect((await seen).at(-1)?.type).toBe('result');
   });
 });
