@@ -1,0 +1,4 @@
+.code {
+  margin: 0; padding: 18px 20px; background: var(--ink); color: var(--paper); border-radius: var(--radius-sm);
+  font-family: var(--mono); font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre;
+}
