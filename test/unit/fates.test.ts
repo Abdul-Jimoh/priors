@@ -26,7 +26,8 @@ describe('fates of real tokens (CoinGecko data recorded 2026-12-05 by scripts/re
     // Recorded with page-2 pool lookup: its own launch-curve pool was not on CoinGecko's first page.
     ['curvepage2-9Pq7aLAb', 'still-trading'],
     // GOAT (recorded 2026-12-07): fell 90% in its first 2 hours, was back above that high an hour later, and went far higher.
-    ['recovered-CzLSujWB', 'faded', /It fell 90% within 2 hours of launch, then traded above its earlier high 3 hours after launch/],
+    // Still heavily traded but 90%+ below its peak: "far below its peak", not "faded".
+    ['recovered-CzLSujWB', 'far-below-peak', /below its peak, though \$[\d.,]+[kM]? traded in the last 24 hours\. It fell 90% within 2 hours of launch, then traded above its earlier high 3 hours after launch/],
   ];
   for (const [prefix, fate, text] of cases) {
     it(`${prefix} -> ${fate}`, () => {
@@ -246,8 +247,9 @@ describe('fate rules hold for any market history', () => {
         const never = !f.graduated && f.volumeComplete && f.lifetimeVolumeUsd < RULES.neverTookOffMaxVolumeUsd;
         expect(r.fate === 'never-took-off').toBe(never);
         if (never) return;
-        const trading = f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction;
-        expect(r.fate).toBe(trading ? 'still-trading' : 'faded');
+        const active = f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd;
+        const trading = active && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction;
+        expect(r.fate).toBe(trading ? 'still-trading' : active ? 'far-below-peak' : 'faded');
       }),
       { numRuns: 500 },
     );

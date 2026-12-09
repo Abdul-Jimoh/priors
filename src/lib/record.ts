@@ -73,6 +73,7 @@ const EMPTY_FATES: Record<Fate, number> = {
   'collapsed-within-a-day': 0,
   'never-took-off': 0,
   'still-trading': 0,
+  'far-below-peak': 0,
   faded: 0,
 };
 
@@ -137,6 +138,7 @@ function summariseOwn(r: Omit<DeployerRecord, 'summary'>): string {
   if (f['collapsed-within-a-day']) parts.push(`${f['collapsed-within-a-day']} fell ${drop}% within ${fmtDuration(RULES.collapseWithinSeconds)}`);
   if (f['liquidity-pulled']) parts.push(`${f['liquidity-pulled']} had their liquidity removed`);
   if (f['never-took-off']) parts.push(`${f['never-took-off']} never took off`);
+  if (f['far-below-peak']) parts.push(`${f['far-below-peak']} ${f['far-below-peak'] === 1 ? 'trades' : 'trade'} far below ${f['far-below-peak'] === 1 ? 'its' : 'their'} peak`);
   if (f.faded) parts.push(`${f.faded} faded`);
   if (f['still-trading']) parts.push(`${f['still-trading']} ${f['still-trading'] === 1 ? 'is' : 'are'} still trading`);
   // CoinGecko not listing a token suggests it never traded; it does not prove it.

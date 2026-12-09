@@ -95,6 +95,23 @@ describe('deployerRecord on real tokens', () => {
     expect(RULES.activeMinCandleUsd).toBe(10);
   });
 
+  it('a token 90% below its peak that still trades $1,000+ a day is "far below its peak", not faded', async () => {
+    const mint = 'Peak1111111111111111111111111111111111111111'.slice(0, 44);
+    const T = NOW - 30 * 86_400;
+    const candle = (t: number, close: number, v: number) => ({ t, open: 1, high: 1, low: close, close, volumeUsd: v });
+    const history: MarketHistory = {
+      mint, tracked: true, sources: [], fetchedAt: NOW,
+      pools: [{ address: 'P', dex: 'pumpswap', side: 'base', launchCurve: false, createdAt: T, reserveUsd: 500_000, volume24hUsd: 690_000,
+        minute: [], hour: [candle(T - (T % 3600) + 7 * 86_400, 1, 50_000), candle(NOW - 7_200, 0.05, 30_000)], liquidityEvents: [] }],
+    };
+    const d: RecordDeps = { ...deps([]), walk: async () => ({ wallet: WALLET, creations: [creation(mint, T)], alongside: [], transactions: 1, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] }),
+      listed: async (m) => ({ listed: new Set(m), sources: [] }), market: async () => history };
+    const r = await deployerRecord(d, WALLET);
+    expect(r.fates).toMatchObject({ 'far-below-peak': 1, faded: 0 });
+    expect(r.summary).toMatch(/1 trades far below its peak/);
+    expect(r.launches[0].fate?.headline).toBe('Far below its peak');
+  });
+
   it('a faded token that still traded recently has not stopped trading', async () => {
     const mint = 'Fade1111111111111111111111111111111111111111'.slice(0, 44);
     const T = NOW - 30 * 86_400;

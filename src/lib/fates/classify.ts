@@ -34,6 +34,7 @@ export type Fate =
   | 'collapsed-within-a-day'
   | 'never-took-off'
   | 'still-trading'
+  | 'far-below-peak'
   | 'faded';
 
 export interface FateFacts {
@@ -240,13 +241,22 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
       facts: f,
     };
 
+  // Still traded, but 90% or more below its peak: not dead, so not "faded" (Fartcoin traded $690k a day at 90%+ down).
+  if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd)
+    return {
+      fate: 'far-below-peak',
+      headline: 'Far below its peak',
+      because: `${pct(f.dropFromPeak ?? 1)} below its peak, though ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours.${recovered}${gap}`,
+      facts: f,
+    };
+
   return {
     fate: 'faded',
     headline: 'Faded',
     because:
-      (f.dropFromPeak !== null && f.dropFromPeak >= 1 - RULES.collapseFraction
-        ? `${pct(f.dropFromPeak)} below its peak; ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours.`
-        : `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours${f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : ''}.`) +
+      `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours` +
+      (f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : '') +
+      (f.dropFromPeak !== null ? `; ${pct(f.dropFromPeak)} below its peak.` : '.') +
       recovered +
       gap,
     facts: f,
