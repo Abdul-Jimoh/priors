@@ -23,7 +23,7 @@
 .name { font-family: var(--display); font-size: clamp(40px, 6.4vw, 84px); font-weight: 500; letter-spacing: -0.045em; line-height: 0.95; overflow-wrap: anywhere; }
 .symbol { font-size: 18px; color: var(--muted); letter-spacing: 0.04em; }
 .copy {
-  display: inline-flex; align-items: center; gap: 12px; max-width: 100%; padding: 0; border: 0; background: none;
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; padding: 0; border: 0; background: none;
   cursor: pointer; color: var(--muted); text-align: left;
 }
 .copy .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
@@ -39,7 +39,7 @@
   .facts li + li { border-left: 0; padding-left: 0; }
 }
 .links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: 15px; align-items: baseline; }
-.links .faint { font-size: 13px; }
+.linksNote { font-size: 13px; color: var(--faint); margin-top: 6px; }
 .description { margin-top: 16px; max-width: 70ch; color: var(--ink-soft); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .launcher { margin-top: 32px; display: flex; gap: 16px; align-items: center; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); max-width: 760px; }
 .note { margin-top: 16px; padding: 14px 18px; border-left: 3px solid var(--fate-faded); background: color-mix(in srgb, var(--fate-faded) 10%, transparent); font-size: 15px; max-width: 760px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
@@ -74,7 +74,7 @@
 .launchTop { display: flex; gap: 12px; align-items: center; min-width: 0; }
 .launchName { display: grid; min-width: 0; font-size: 14px; }
 .launchName strong { font-size: 16px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.launch .pill { justify-self: start; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
 .because { font-size: 14px; color: var(--ink-soft); line-height: 1.45; }
 .launchLinks { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; align-items: center; }
 
@@ -104,3 +104,4 @@
 .cardPreview { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line-soft); background: var(--paper-deep); }
 .shareActions { display: grid; gap: 12px; justify-items: start; }
 @media (max-width: 860px) { .shareBody { grid-template-columns: 1fr; } }
+.tieLinks { display: flex; gap: 16px; font-size: 14px; margin-top: 4px; }

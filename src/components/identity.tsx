@@ -47,11 +47,11 @@ export function WalletSeal({ address, size = 40 }: { address: string; size?: num
 
 export const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-/** CoinGecko's attribution, wherever its data is shown. */
+/** CoinGecko's attribution, as its attribution guide words it for on-chain data, wherever that data is shown. */
 export function CoinGeckoCredit({ className }: { className?: string }) {
   return (
-    <a className={`attribution ${className ?? ''}`} href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">
-      Data by CoinGecko
+    <a className={`attribution ${className ?? ''}`} href="https://www.coingecko.com/en/api/?utm_source=priors&utm_medium=referral" target="_blank" rel="noopener">
+      Powered by CoinGecko API
     </a>
   );
 }

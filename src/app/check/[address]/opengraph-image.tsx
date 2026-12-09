@@ -58,7 +58,7 @@ function Card({ address, result }: { address: string; result: CheckResult | null
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: PAPER, color: INK, padding: '56px 64px', fontFamily: 'sans-serif' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 26 }}>
         <span style={{ fontWeight: 700, letterSpacing: -1, fontSize: 34 }}>Priors</span>
-        <span style={{ color: MUTED }}>Data by CoinGecko</span>
+        <span style={{ color: MUTED }}>Powered by CoinGecko API</span>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', marginTop: 48 }}>

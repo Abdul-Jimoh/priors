@@ -39,14 +39,21 @@ export function Ties({ cluster, wallet }: { cluster: Cluster; wallet: string }) 
                   <WalletSeal address={l.wallet} size={36} />
                   <div>
                     <p>
-                      <span className="mono">{short(l.wallet)}</span> · {RELATIONS[l.relation]}
-                      {l.via && <span className="muted"> (through {short(l.via)})</span>}
+                      {short(l.wallet)}: {RELATIONS[l.relation].toLowerCase()}
+                      {l.via ? ` (through ${short(l.via)})` : ''}
                     </p>
-                    <p className="muted" style={{ fontSize: 14 }}>
-                      {l.launches !== null && `${l.launches}${l.launchesComplete ? '' : '+'} ${l.launches === 1 ? 'launch' : 'launches'} of its own · `}
-                      {l.evidence.sol !== undefined && `${l.evidence.sol.toLocaleString('en-US', { maximumFractionDigits: 3 })} SOL · `}
+                    {(l.launches !== null || l.evidence.sol !== undefined) && (
+                      <p className="muted" style={{ fontSize: 14 }}>
+                        {[
+                          l.launches !== null ? `${l.launches}${l.launchesComplete ? '' : '+'} ${l.launches === 1 ? 'launch' : 'launches'} of its own` : null,
+                          l.evidence.sol !== undefined ? `${l.evidence.sol.toLocaleString('en-US', { maximumFractionDigits: 3 })} SOL` : null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    )}
+                    <p className={styles.tieLinks}>
                       <a className="link" href={`${EXPLORER}/tx/${l.evidence.tx}`} target="_blank" rel="noopener">Evidence</a>
-                      {' · '}
                       <Link className="link" href={`/check/${l.wallet}`}>Look up this wallet</Link>
                     </p>
                   </div>
@@ -63,10 +70,10 @@ export function Ties({ cluster, wallet }: { cluster: Cluster; wallet: string }) 
                     <WalletSeal address={s.wallet} size={36} />
                     <div>
                       <p>
-                        <span className="mono">{short(s.wallet)}</span> · {s.kind === 'hub' ? 'A busy hub, like an exchange' : 'A launch service'}
+                        {short(s.wallet)}: {s.kind === 'hub' ? 'a busy hub, like an exchange' : 'a launch service'}
                       </p>
-                      <p className="muted" style={{ fontSize: 14 }}>
-                        {s.reason}{' '}
+                      <p className="muted" style={{ fontSize: 14 }}>{s.reason}</p>
+                      <p className={styles.tieLinks}>
                         <a className="link" href={`${EXPLORER}/tx/${s.evidence.tx}`} target="_blank" rel="noopener">Evidence</a>
                       </p>
                     </div>

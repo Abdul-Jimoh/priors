@@ -6,6 +6,7 @@ import { CoinGeckoCredit, short, TokenAvatar, WalletSeal } from '@/components/id
 import type { CheckResult } from '@/lib/check';
 import { fmtDuration, RULES, type Fate } from '@/lib/fates/classify';
 import type { Launch } from '@/lib/record';
+import { MAX_JUDGED, RESULT_TTL_MS } from '@/lib/limits';
 import { FATES, fateInfo } from '@/lib/ui/fates';
 import { Ties } from './Ties';
 import { Share } from './Share';
@@ -30,6 +31,9 @@ export function RecordView({ result, cached }: { result: CheckResult; cached: bo
             there is no launcher&apos;s record to show.
           </p>
           <p className="muted" style={{ marginTop: 20 }}>That isn&apos;t a good sign or a bad one: it means this tool can&apos;t tell you about it.</p>
+          <p style={{ marginTop: 20 }}>
+            <CoinGeckoCredit />
+          </p>
         </section>
       ) : (
         <>
@@ -81,17 +85,18 @@ function Header({ result }: { result: CheckResult }) {
           ))}
           {p.twitter && <a href={`https://x.com/${p.twitter}`} target="_blank" rel="noopener nofollow" className="link">@{p.twitter} on X</a>}
           {p.telegram && <a href={`https://t.me/${p.telegram}`} target="_blank" rel="noopener nofollow" className="link">Telegram</a>}
-          <span className="faint">Links as the token lists them; not checked by Priors.</span>
         </p>
       )}
+      {isToken && p && (p.websites.length > 0 || p.twitter || p.telegram) && <p className={styles.linksNote}>Links as the token lists them; not checked by Priors.</p>}
       {isToken && p?.description && <p className={styles.description}>{p.description}</p>}
+      {isToken && p && <CoinGeckoCredit className={styles.credit} />}
 
       {isToken && result.wallet && (
         <div className={styles.launcher}>
           <WalletSeal address={result.wallet} size={44} />
           <div>
             <p>
-              Launched by <span className="mono">{short(result.wallet)}</span>
+              Launched by {short(result.wallet)}
               {launch && <> on {LAUNCHPADS[launch.launchpad]}, {date(launch.blockTime)}</>}
             </p>
             <p className="muted" style={{ fontSize: 15 }}>
@@ -133,7 +138,7 @@ function Copyable({ text }: { text: string }) {
       title="Copy the address"
     >
       <span className="mono">{text}</span>
-      <span className={styles.copyHint}>{copied ? 'Copied' : 'Copy'}</span>
+      <span className={styles.copyHint}>{copied ? 'Copied' : 'Copy address'}</span>
     </button>
   );
 }
@@ -253,20 +258,21 @@ function LaunchCard({ launch: l, isThis }: { launch: Launch; isThis: boolean }) 
         <TokenAvatar imageUrl={l.face?.imageUrl ?? null} label={l.face?.symbol ?? l.face?.name ?? l.mint} size={44} tint={info.color} />
         <div className={styles.launchName}>
           <strong title={label}>{label}</strong>
-          <span className="faint">{l.face?.symbol ? `${l.face.symbol} · ` : ''}{date(l.blockTime)}</span>
+          <span className="faint">{[l.face?.symbol, date(l.blockTime), ago(l.blockTime)].filter(Boolean).join(' · ')}</span>
+          {l.role === 'signed-for-another-wallet' && <span className="faint">Signed for another wallet</span>}
         </div>
       </div>
-      <span className="pill" style={{ background: `color-mix(in srgb, ${info.color} 16%, transparent)`, color: 'var(--ink)' }}>
-        <span className="fate-dot" style={{ background: info.color }} />
-        {f.headline}
-      </span>
+      <div className={styles.pills}>
+        <span className="pill" style={{ background: `color-mix(in srgb, ${info.color} 16%, transparent)`, color: 'var(--ink)' }}>
+          <span className="fate-dot" style={{ background: info.color }} />
+          {f.headline}
+        </span>
+        {isThis && <span className="pill" style={{ background: 'var(--ink)', color: 'var(--paper)' }}>The token you looked up</span>}
+      </div>
       <p className={styles.because}>{f.because}</p>
       <p className={styles.launchLinks}>
-        {isThis && <span className="pill" style={{ background: 'var(--ink)', color: 'var(--paper)' }}>The token you looked up</span>}
-        {l.role === 'signed-for-another-wallet' && <span className="faint">Signed for another wallet · </span>}
         <a href={`https://www.geckoterminal.com/solana/tokens/${l.mint}`} target="_blank" rel="noopener" className="link">Market</a>
         <a href={`${EXPLORER}/tx/${l.signature}`} target="_blank" rel="noopener" className="link">Launch tx</a>
-        {ago(l.blockTime) && <span className="faint">{ago(l.blockTime)}</span>}
       </p>
     </li>
   );
@@ -304,20 +310,20 @@ function Method({ result, cached }: { result: CheckResult; cached: boolean }) {
             <h3>What happened to each</h3>
             <p className="muted">
               CoinGecko&apos;s pools, price candles and liquidity events for each token, judged by the rules on{' '}
-              <Link href="/how-it-works#rules" className="link">How it works</Link>. Up to 60 of the newest launches old enough to judge are judged in each check.
+              <Link href="/how-it-works#rules" className="link">How it works</Link>. Up to {MAX_JUDGED} of the newest launches old enough to judge are judged in each check.
             </p>
           </li>
           <li>
             <h3>Data used</h3>
             <p className="muted">
               Checked {new Date(result.checkedAt * 1000).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })} in {Math.round(result.seconds)} seconds
-              {cached ? ', and saved for 30 minutes, so this is that saved copy' : ''}. {result.sources.length} CoinGecko requests:
+              {cached ? `, and saved for ${RESULT_TTL_MS / 60_000} minutes, so this is that saved copy` : ''}. {result.sources.length} CoinGecko requests:
             </p>
             <ul className={styles.sources}>
               {result.sources.slice(0, 200).map((s) => (
                 <li key={s.endpoint} className="mono">
                   {s.endpoint}
-                  {s.cached && <span className="faint"> (saved)</span>}
+                  {s.cached ? ' (saved)' : ''}
                 </li>
               ))}
             </ul>

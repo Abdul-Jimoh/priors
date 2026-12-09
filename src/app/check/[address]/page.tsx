@@ -25,9 +25,9 @@ export default async function CheckPage({ params }: Props) {
         <p className="eyebrow">Look up a token</p>
         <h1 className="display" style={{ fontSize: 'clamp(40px, 6vw, 72px)', marginTop: 16 }}>That isn&apos;t a Solana address.</h1>
         <p className="muted" style={{ marginTop: 20, maxWidth: 560 }}>
-          A Solana address is 32 to 44 letters and digits, like <span className="mono">CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump</span>. Paste the token&apos;s
-          address or a link to its page.
+          A Solana address is 32 to 44 letters and digits. Paste the token&apos;s address or a link to its page. For example:
         </p>
+        <p className="mono" style={{ marginTop: 8, overflowWrap: 'anywhere' }}>CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump</p>
         <div style={{ marginTop: 32, maxWidth: 760 }}>
           <SearchBox autoFocus />
         </div>
