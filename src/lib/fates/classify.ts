@@ -182,7 +182,7 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
   const f = facts(h, createdAt, now);
   const pct = (x: number) => `${Math.round(x * 100)}%`;
   // How far below its peak, rounded down: 89.6% must not read as "90%", the line between still trading and far below.
-  const below = (x: number) => `${Math.floor(x * 100)}%`;
+  const below = (x: number) => `${Math.floor(x * 100 + 1e-9)}%`; // + 1e-9: 0.29 * 100 is 28.999…
   const drop = Math.round((1 - RULES.collapseFraction) * 100);
 
   if (!h.tracked)
