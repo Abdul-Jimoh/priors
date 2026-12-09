@@ -248,7 +248,7 @@ describe('fate rules hold for any market history', () => {
         expect(r.fate === 'never-took-off').toBe(never);
         if (never) return;
         const active = f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd;
-        const trading = active && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction;
+        const trading = active && (f.dropFromPeak === null || f.dropFromPeak < 1 - RULES.collapseFraction);
         expect(r.fate).toBe(trading ? 'still-trading' : active ? 'far-below-peak' : 'faded');
       }),
       { numRuns: 500 },
@@ -282,5 +282,29 @@ describe('formatting', () => {
     expect(fmtDuration(3 * 3600)).toBe('3 hours');
     expect(fmtDuration(24 * 3600)).toBe('24 hours');
     expect(fmtDuration(23 * 86_400)).toBe('23 days');
+  });
+});
+
+describe('what a trading token is said to be', () => {
+  const T = 1_790_000_000;
+  const NOW = T + 30 * 86_400;
+  const candle = (t: number, close: number) => ({ t, open: close, high: close, low: close, close, volumeUsd: 2_000 });
+  const history = (hour: ReturnType<typeof candle>[]): MarketHistory => ({
+    mint: 'M', tracked: true, sources: [], fetchedAt: NOW,
+    pools: [{ address: 'P', dex: 'pumpswap', side: 'base', launchCurve: false, createdAt: T, reserveUsd: 50_000, volume24hUsd: 5_000, minute: [], hour, liquidityEvents: [] }],
+  });
+
+  it('claims no drop when CoinGecko has no price history: it is still trading', () => {
+    const r = classifyFate(history([]), T, NOW);
+    expect(r.facts.dropFromPeak).toBeNull();
+    expect(r.fate).toBe('still-trading');
+    expect(r.because).not.toMatch(/below its peak/);
+  });
+
+  it('never rounds an 89.6% drop up to the 90% line', () => {
+    const r = classifyFate(history([candle(T + 3_600 * 24 * 2, 1), candle(NOW - 3_600, 0.104)]), T, NOW);
+    expect(r.facts.dropFromPeak).toBeCloseTo(0.896, 3);
+    expect(r.fate).toBe('still-trading');
+    expect(r.because).toMatch(/89% below its peak/);
   });
 });

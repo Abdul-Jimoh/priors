@@ -181,6 +181,8 @@ const short = (w: string) => `${w.slice(0, 4)}…${w.slice(-4)}`;
 export function classifyFate(h: MarketHistory, createdAt: number, now: number): FateResult {
   const f = facts(h, createdAt, now);
   const pct = (x: number) => `${Math.round(x * 100)}%`;
+  // How far below its peak, rounded down: 89.6% must not read as "90%", the line between still trading and far below.
+  const below = (x: number) => `${Math.floor(x * 100)}%`;
   const drop = Math.round((1 - RULES.collapseFraction) * 100);
 
   if (!h.tracked)
@@ -233,11 +235,15 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
       ? ` CoinGecko's data for it starts ${fmtDuration(f.firstDataAt - createdAt)} after launch, so its first day can't be checked.`
       : " CoinGecko doesn't say when its markets opened, so its first day can't be checked.";
 
-  if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak ?? 1) < 1 - RULES.collapseFraction)
+  // With no price history to compare, a token that trades is still trading: no drop was measured, so none is claimed.
+  if (f.volume24hUsd >= RULES.stillTradingMinVolume24hUsd && (f.dropFromPeak === null || f.dropFromPeak < 1 - RULES.collapseFraction))
     return {
       fate: 'still-trading',
       headline: 'Still trading',
-      because: `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours, ${pct(f.dropFromPeak ?? 0)} below its peak.${recovered}${gap}`,
+      because:
+        f.dropFromPeak === null
+          ? `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours. CoinGecko has no price history for it, so its peak can't be compared.${recovered}${gap}`
+          : `${fmtUsd(f.volume24hUsd)} traded in the last 24 hours, ${below(f.dropFromPeak)} below its peak.${recovered}${gap}`,
       facts: f,
     };
 
@@ -246,7 +252,7 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     return {
       fate: 'far-below-peak',
       headline: 'Far below its peak',
-      because: `${pct(f.dropFromPeak ?? 1)} below its peak, though ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours.${recovered}${gap}`,
+      because: `${below(f.dropFromPeak!)} below its peak, though ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours.${recovered}${gap}`,
       facts: f,
     };
 
@@ -256,7 +262,7 @@ export function classifyFate(h: MarketHistory, createdAt: number, now: number): 
     because:
       `Only ${fmtUsd(f.volume24hUsd)} traded in the last 24 hours` +
       (f.lastTradeAt ? `; last trade ${fmtDuration(now - f.lastTradeAt)} ago` : '') +
-      (f.dropFromPeak !== null ? `; ${pct(f.dropFromPeak)} below its peak.` : '.') +
+      (f.dropFromPeak !== null ? `; ${below(f.dropFromPeak)} below its peak.` : '.') +
       recovered +
       gap,
     facts: f,
