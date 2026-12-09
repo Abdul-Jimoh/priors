@@ -20,14 +20,19 @@ export function HoldingsView({ address }: { address: string }) {
   useEffect(() => {
     const abort = new AbortController();
     setLoading(true);
+    setError(null);
     fetch(`/api/holdings/${address}?max=${max}`, { signal: abort.signal })
       .then(async (res) => {
-        const body = await res.json();
-        if (!res.ok) throw new Error(body?.error ?? 'The wallet could not be read right now.');
+        // A failing host may answer with a page, not JSON: never show a parser's message to the visitor.
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body) throw new Error(body?.error ?? "The wallet's tokens could not be read right now. Please try again in a minute.");
         setData(body as Holdings);
         setError(null);
       })
-      .catch((e) => !abort.signal.aborted && setError((e as Error).message))
+      .catch((e) => {
+        if (abort.signal.aborted) return;
+        setError(e instanceof TypeError ? 'The connection dropped. Please try again.' : (e as Error).message);
+      })
       .finally(() => !abort.signal.aborted && setLoading(false));
     return () => abort.abort();
   }, [address, max, attempt]);
@@ -45,13 +50,13 @@ export function HoldingsView({ address }: { address: string }) {
         </div>
       </div>
 
-      {error && (
+      {error && !loading && (
         <div style={{ marginTop: 40 }}>
           <p className={styles.errorText}>{error}</p>
           <button className="btn" style={{ marginTop: 20 }} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
         </div>
       )}
-      {!data && !error && <p className={styles.loading}>Reading the wallet&apos;s tokens and their CoinGecko prices…</p>}
+      {loading && !data && <p className={styles.loading}>Reading the wallet&apos;s tokens and their CoinGecko prices…</p>}
 
       {data && (
         <>
