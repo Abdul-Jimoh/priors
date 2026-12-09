@@ -30,8 +30,11 @@ export function readInput(raw: string): InputReading {
   if (URL.canParse(s) || URL.canParse(`https://${s}`)) {
     const u = new URL(URL.canParse(s) ? s : `https://${s}`);
     const segments = u.pathname.split('/').filter(Boolean).map((x) => x.toLowerCase());
-    if (segments.some((x) => x === 'tx' || x === 'transaction' || x === 'transactions')) return { address: null, problem: TX_LINK };
-    if (/(^|\.)dexscreener\.com$/i.test(u.hostname) || segments.some((x) => x === 'pools' || x === 'pool' || x === 'pairs')) return { address: null, problem: POOL_LINK };
+    // A transaction link is /tx/<signature>; a token page's "transactions" tab is not one.
+    const at = (i: number) => segments[i + 1] !== undefined;
+    if (segments.some((x, i) => (x === 'tx' || x === 'transaction') && at(i))) return { address: null, problem: TX_LINK };
+    if (/(^|\.)dexscreener\.com$/i.test(u.hostname) || segments.some((x, i) => ['pools', 'pool', 'pairs', 'lp'].includes(x) && at(i)))
+      return { address: null, problem: POOL_LINK };
     // Query values first (?outputMint=…), then the path from its last segment back (/coin/<mint>, /token/<mint>).
     parts = [...u.searchParams.values(), ...u.pathname.split('/').reverse(), u.hash];
   }

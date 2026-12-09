@@ -16,6 +16,7 @@ describe('reading the address out of what people paste', () => {
     [`https://solscan.io/token/${GOAT}#holders`, GOAT],
     [`https://explorer.solana.com/address/${GOAT}`, GOAT],
     [`https://jup.ag/swap/SOL-${GOAT}`, GOAT],
+    [`https://birdeye.so/token/${GOAT}/transactions?chain=solana`, GOAT],
     [`https://jup.ag/swap?inputMint=${SOL}&outputMint=${GOAT}`, GOAT],
     [`https://jup.ag/swap?inputMint=${GOAT}&outputMint=${USDC}`, GOAT],
   ])('%s', (raw, want) => {
@@ -47,6 +48,7 @@ describe('links that hold an address that is not the token', () => {
     [`https://explorer.solana.com/tx/${SIG}`, /transaction/],
     [`https://www.geckoterminal.com/solana/pools/${GOAT}`, /trading pool/],
     [`https://dexscreener.com/solana/${GOAT}`, /trading pool/],
+    [`https://photon-sol.tinyastro.io/en/lp/${GOAT}`, /trading pool/],
   ])('%s is explained, not looked up', (raw, problem) => {
     const r = readInput(raw);
     expect(r.address).toBeNull();
