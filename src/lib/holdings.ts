@@ -22,6 +22,9 @@ export const MAJOR_TOKENS: Record<string, string> = {
  */
 export const MAX_PRICED = 600;
 
+/** Most tokens one holdings answer lists. */
+export const MAX_LISTED = 100;
+
 export interface Holding {
   mint: string;
   /** Amount held, in whole tokens (summed over the wallet's accounts for this mint). */
@@ -171,11 +174,16 @@ export function holdingsDeps(rpc: Rpc, cg: CoinGecko): HoldingsDeps {
  * The HTTP answer for a holdings lookup: 400 for something that is not a Solana address (before any client is built),
  * the holdings as JSON, or 502 in plain words when a data source fails (the full error goes to the log, keys blanked).
  */
-export async function holdingsResponse(deps: () => HoldingsDeps, wallet: string, log: (m: string) => void = (m) => console.error(m)): Promise<Response> {
+export async function holdingsResponse(
+  deps: () => HoldingsDeps,
+  wallet: string,
+  log: (m: string) => void = (m) => console.error(m),
+  max = 20,
+): Promise<Response> {
   const headers = { 'cache-control': 'no-store' };
   if (!isSolanaAddress(wallet)) return Response.json({ error: 'That is not a Solana wallet address.' }, { status: 400, headers });
   try {
-    return Response.json(await holdings(deps(), wallet), { headers });
+    return Response.json(await holdings(deps(), wallet, { max: Math.min(MAX_LISTED, Math.max(1, Math.floor(max) || 20)) }), { headers });
   } catch (e) {
     log(`holdings ${wallet} failed: ${redact(String((e as Error)?.stack ?? e))}`);
     return Response.json({ error: "The wallet's tokens could not be read right now. Please try again in a minute." }, { status: 502, headers });

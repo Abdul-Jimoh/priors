@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { holdings, holdingsResponse, MAJOR_TOKENS, MAX_PRICED, type HoldingsDeps, type Market, type TokenBalance } from '@/lib/holdings';
+import { holdings, holdingsResponse, MAJOR_TOKENS, MAX_LISTED, MAX_PRICED, type HoldingsDeps, type Market, type TokenBalance } from '@/lib/holdings';
 import { InvalidAddressError } from '@/lib/solana/address';
 
 // Real wallets recorded 2026-12-08 by scripts/record-holdings.ts: their token balances (Helius) and CoinGecko's
@@ -143,6 +143,14 @@ describe('holdingsResponse', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toBe('no-store');
     expect(await res.json()).toEqual(JSON.parse(JSON.stringify(await holdings(replay(j), j.wallet))));
+  });
+
+  it('lists up to the asked number of tokens, at most MAX_LISTED, and 20 for nonsense', async () => {
+    const j = load('launcher-');
+    const n = async (max: number) => ((await (await holdingsResponse(() => replay(j), j.wallet, () => {}, max)).json()) as { tokens: unknown[] }).tokens.length;
+    expect(await n(5)).toBe(5);
+    expect(await n(NaN)).toBe(20);
+    expect(await n(1e9)).toBe(Math.min(MAX_LISTED, 77));
   });
 
   it('answers 502 in plain words when a source fails, and logs the error with the key blanked', async () => {
