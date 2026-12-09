@@ -36,6 +36,17 @@ describe('token profiles', () => {
     });
   });
 
+  it('reads authorities given as "no", "yes" or an address, and leaves them unknown when missing', () => {
+    const auth = (mint_authority: unknown, freeze_authority: unknown) => {
+      const p = profileOf({ name: 'X', mint_authority, freeze_authority })!;
+      return [p.mintAuthority, p.freezeAuthority];
+    };
+    expect(auth('no', 'No')).toEqual([null, null]);
+    expect(auth('yes', 'Fr3e')).toEqual(['someone', 'Fr3e']);
+    expect(auth(undefined, '')).toEqual([undefined, undefined]);
+    expect(auth(null, null)).toEqual([null, null]);
+  });
+
   it('is null without attributes and tolerates missing fields', () => {
     expect(profileOf(null)).toBeNull();
     expect(profileOf({ name: 'Bare' })).toMatchObject({ name: 'Bare', websites: [], holders: null, developerHoldingPct: null });

@@ -18,11 +18,25 @@ export interface TokenProfile extends TokenFace {
   twitter: string | null;
   telegram: string | null;
   holders: number | null;
-  /** Who can still mint more of it, or freeze holders' balances; null when nobody can. */
-  mintAuthority: string | null;
-  freezeAuthority: string | null;
+  /**
+   * Who can still mint more of it, or freeze holders' balances: an address, 'someone' when CoinGecko only says one
+   * exists, null when nobody can, undefined when CoinGecko doesn't say.
+   */
+  mintAuthority: Authority;
+  freezeAuthority: Authority;
   /** The share of supply CoinGecko says its developer holds, in percent. */
   developerHoldingPct: number | null;
+}
+
+export type Authority = string | 'someone' | null | undefined;
+
+/** CoinGecko gives an authority as "no", "yes" or an address. */
+function authorityOf(x: unknown): Authority {
+  const t = typeof x === 'string' ? x.trim() : null;
+  if (t === null || t === '') return x === null ? null : undefined;
+  if (/^(no|none|false)$/i.test(t)) return null;
+  if (/^(yes|true)$/i.test(t)) return 'someone';
+  return t;
 }
 
 const text = (x: unknown): string | null => (typeof x === 'string' && x.trim() ? x.trim() : null);
@@ -60,8 +74,8 @@ export function profileOf(a: Record<string, unknown> | null | undefined): TokenP
     twitter: handle(a.twitter_handle),
     telegram: handle(a.telegram_handle),
     holders: num(holders?.count),
-    mintAuthority: text(a.mint_authority),
-    freezeAuthority: text(a.freeze_authority),
+    mintAuthority: authorityOf(a.mint_authority),
+    freezeAuthority: authorityOf(a.freeze_authority),
     developerHoldingPct: num(a.developer_holding_percentage),
   };
 }
