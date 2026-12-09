@@ -17,7 +17,7 @@ export const MAX_RUNNING = 3;
 
 export type RunCheck = (input: string, onProgress: (p: Progress) => void) => Promise<CheckResult>;
 
-const resultKey = (input: string) => `check:v12:${input}`;
+const resultKey = (input: string) => `check:v13:${input}`;
 
 /** One running check that any number of visitors can watch. */
 class Run {

@@ -1,6 +1,7 @@
 import type { CoinGecko, Source } from './coingecko';
 import { assertSolanaAddress, isSolanaAddress } from './solana/address';
 import { redact, type Rpc } from './solana/rpc';
+import { faceOf } from './tokens';
 
 /** Token programs whose accounts hold fungible tokens: the original SPL Token program and Token-2022. */
 export const TOKEN_PROGRAMS = ['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA', 'TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb'] as const;
@@ -27,6 +28,7 @@ export interface Holding {
   amount: number;
   name: string | null;
   symbol: string | null;
+  imageUrl: string | null;
   priceUsd: number | null;
   /** amount × price; null when CoinGecko has no price. A thin market's price can make this absurd: see liquidUsd. */
   valueUsd: number | null;
@@ -65,6 +67,8 @@ export interface TokenBalance {
 export interface Market {
   name: string | null;
   symbol: string | null;
+  /** Its picture from CoinGecko, when it has one. */
+  imageUrl?: string | null;
   priceUsd: number | null;
   reserveUsd: number | null;
 }
@@ -105,6 +109,7 @@ export async function holdings(deps: HoldingsDeps, wallet: string, opts: { max?:
       amount,
       name: m?.name ?? MAJOR_TOKENS[mint] ?? null,
       symbol: m?.symbol ?? null,
+      imageUrl: m?.imageUrl ?? null,
       priceUsd,
       valueUsd,
       reserveUsd,
@@ -154,7 +159,8 @@ export function holdingsDeps(rpc: Rpc, cg: CoinGecko): HoldingsDeps {
             const n = x === null || x === undefined ? NaN : Number(x);
             return Number.isFinite(n) ? n : null;
           };
-          byMint.set(String(a.address), { name: a.name ?? null, symbol: a.symbol ?? null, priceUsd: num(a.price_usd), reserveUsd: num(a.total_reserve_in_usd) });
+          const face = faceOf(a);
+          byMint.set(String(a.address), { name: face.name, symbol: face.symbol, imageUrl: face.imageUrl, priceUsd: num(a.price_usd), reserveUsd: num(a.total_reserve_in_usd) });
         }
       return { byMint, sources: pages.map((p) => p.source) };
     },

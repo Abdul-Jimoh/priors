@@ -23,6 +23,14 @@ describe('who launched a token', () => {
     expect(d.launch).toMatchObject({ mint: j.mint, launchpad: 'pump.fun' });
     expect(d.agrees).toBe(true);
     expect(d.note).toBeNull();
+    expect(d.profile).toBeNull();
+  });
+
+  it("passes on CoinGecko's profile of the token for the page to show", async () => {
+    const j = load('agrees-');
+    const profile = { name: 'N', symbol: 'S', imageUrl: null, description: null, websites: [], twitter: null, telegram: null, holders: 10, mintAuthority: null, freezeAuthority: null, developerHoldingPct: null };
+    const d = await resolveDeployer({ ...deps(j), cgDeveloper: async () => ({ developer: j.cgDeveloper, source: null, profile }) }, j.mint);
+    expect(d.profile).toEqual(profile);
   });
 
   it("GOAT (Goatseus Maximus, recorded 2026-12-08): created by EZX7c1hA…, as CoinGecko also lists", async () => {

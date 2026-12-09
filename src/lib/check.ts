@@ -9,6 +9,7 @@ import { assertSolanaAddress } from './solana/address';
 import { roleIn } from './solana/creations';
 import { creationHistory, type History } from './solana/history';
 import type { Rpc } from './solana/rpc';
+import { faceOf } from './tokens';
 
 /** What the page shows while a check runs. Each event replaces the last one of the same stage. */
 export type Progress =
@@ -116,7 +117,12 @@ export function checkDeps(rpc: Rpc & { host?: string }, cg: CoinGecko, cache: Ca
     history: (wallet, onProgress) => creationHistory(rpc, cache, wallet, { onProgress }),
     listed: async (mints) => {
       const pages = await cg.tokensMulti(mints, 3_600_000);
-      return { listed: new Set(pages.flatMap((p) => (p.data.data ?? []).map((d) => String(d.attributes?.address)))), sources: pages.map((p) => p.source) };
+      const items = pages.flatMap((p) => p.data.data ?? []).filter((d) => d.attributes?.address);
+      return {
+        listed: new Set(items.map((d) => String(d.attributes.address))),
+        faces: new Map(items.map((d) => [String(d.attributes.address), faceOf(d.attributes)])),
+        sources: pages.map((p) => p.source),
+      };
     },
     market: (mint, launchedAt) => marketHistory(cg, mint, undefined, { launchedAt }),
     cluster: clusterDeps(rpc, cg),

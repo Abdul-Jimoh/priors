@@ -3,6 +3,7 @@ import type { CoinGecko, Source } from './coingecko';
 import { parseCreations, roleIn, type Creation, type ParsedTx } from './solana/creations';
 import type { Rpc } from './solana/rpc';
 import { FULL, type Page } from './solana/walker';
+import { profileOf, type TokenProfile } from './tokens';
 
 /** A token mint's first transactions read when looking for its creation. */
 export const LAUNCH_TXS = 5;
@@ -11,7 +12,7 @@ export interface DeployerDeps {
   /** The mint's oldest successful transactions, oldest first (normally Helius). */
   firstTxs: (mint: string) => Promise<ParsedTx[]>;
   /** CoinGecko's developer_address for the token; null when CoinGecko does not know the token or gives none. */
-  cgDeveloper: (mint: string) => Promise<{ developer: string | null; source: Source | null }>;
+  cgDeveloper: (mint: string) => Promise<{ developer: string | null; source: Source | null; profile?: TokenProfile | null }>;
 }
 
 export interface Deployer {
@@ -29,6 +30,8 @@ export interface Deployer {
   agrees: boolean | null;
   /** Plain words when the two disagree or the creation was not found; null otherwise. */
   note: string | null;
+  /** The token's picture, name, links and set-up from CoinGecko; null when CoinGecko does not know it. */
+  profile: TokenProfile | null;
   sources: Source[];
 }
 
@@ -62,7 +65,7 @@ export async function resolveDeployer(deps: DeployerDeps, mint: string): Promise
         : !launch && cgDeveloper
         ? `The token's creation was not found on chain (it may use a launchpad Priors does not read yet), so this record follows the developer CoinGecko lists.`
         : null;
-  return { mint, wallet, launch, cgDeveloper, agrees, note, sources: cg.source ? [cg.source] : [] };
+  return { mint, wallet, launch, cgDeveloper, agrees, note, profile: cg.profile ?? null, sources: cg.source ? [cg.source] : [] };
 }
 
 /** DeployerDeps over Helius and CoinGecko. */
@@ -73,7 +76,8 @@ export function deployerDeps(rpc: Rpc, cg: CoinGecko): DeployerDeps {
     cgDeveloper: async (mint) => {
       try {
         const r = await cg.tokenInfo(mint);
-        return { developer: r.data.data?.attributes?.developer_address ?? null, source: r.source };
+        const a = r.data.data?.attributes;
+        return { developer: a?.developer_address ?? null, source: r.source, profile: profileOf(a as unknown as Record<string, unknown>) };
       } catch (e) {
         if (e instanceof APIError && e.status === 404) return { developer: null, source: null };
         throw e;

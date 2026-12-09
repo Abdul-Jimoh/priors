@@ -3,12 +3,14 @@ import type { MarketHistory } from './fates/market';
 import type { Source } from './coingecko';
 import { roleIn, type Creation } from './solana/creations';
 import type { WalkResult } from './solana/walker';
+import type { TokenFace } from './tokens';
 
 export interface RecordDeps {
   /** The wallet's creations (normally creationHistory over Helius). */
   walk: (wallet: string) => Promise<WalkResult & { cached?: boolean }>;
   /** Which of these mints CoinGecko lists at all (normally one tokensMulti call per 30). */
-  listed: (mints: string[]) => Promise<{ listed: Set<string>; sources: Source[] }>;
+  /** Which mints CoinGecko lists, and how each looks (its face) when the source has it. */
+  listed: (mints: string[]) => Promise<{ listed: Set<string>; faces?: Map<string, TokenFace>; sources: Source[] }>;
   /** A token's market history (normally marketHistory over CoinGecko); launchedAt is its creation time, seconds. */
   market: (mint: string, launchedAt: number | null) => Promise<MarketHistory>;
   now?: () => number; // seconds
@@ -42,6 +44,8 @@ export interface Launch {
   creator: string;
   /** Null when the launch was not judged (beyond maxJudged). */
   fate: FateResult | null;
+  /** Its picture and name from CoinGecko; null when not looked up or not listed. */
+  face: TokenFace | null;
 }
 
 export interface DeployerRecord {
@@ -181,7 +185,8 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   const tokenInWalk = tokenC ? [...recent, ...toJudge].find((x) => x.c.mint === tokenC.mint)?.c ?? null : null;
   const extra = tokenC && !tokenInWalk ? tokenC : null;
   const asked = [...recent, ...toJudge].map((x) => x.c.mint).concat(extra ? [extra.mint] : []);
-  const { listed, sources } = asked.length ? await deps.listed(asked) : { listed: new Set<string>(), sources: [] };
+  const { listed, faces, sources } = asked.length ? await deps.listed(asked) : { listed: new Set<string>(), faces: undefined, sources: [] };
+  const faceOf = (mint: string) => faces?.get(mint) ?? null;
   const allSources: Source[] = [...sources];
 
   const fateOf = new Map<Creation, FateResult>();
@@ -213,12 +218,12 @@ export async function deployerRecord(deps: RecordDeps, wallet: string, opts: Rec
   for (const { c, role } of all) {
     const fate = fateOf.get(c) ?? null;
     if (c.launchpad === 'spl-token' && fate && !listed.has(c.mint)) continue;
-    launches.push({ mint: c.mint, launchpad: c.launchpad, instruction: c.instruction, signature: c.signature, blockTime: c.blockTime, role, creator: c.creator, fate });
+    launches.push({ mint: c.mint, launchpad: c.launchpad, instruction: c.instruction, signature: c.signature, blockTime: c.blockTime, role, creator: c.creator, fate, face: faceOf(c.mint) });
   }
 
   const launchOf = (c: Creation, fate: FateResult | null): Launch => ({
     mint: c.mint, launchpad: c.launchpad, instruction: c.instruction, signature: c.signature, blockTime: c.blockTime,
-    role: roleIn(c, wallet) === 'signed-for-another-wallet' ? 'signed-for-another-wallet' : 'created', creator: c.creator, fate,
+    role: roleIn(c, wallet) === 'signed-for-another-wallet' ? 'signed-for-another-wallet' : 'created', creator: c.creator, fate, face: faceOf(c.mint),
   });
   const token = tokenInWalk ? launchOf(tokenInWalk, fateOf.get(tokenInWalk) ?? null) : extra ? launchOf(extra, extraFate) : null;
 

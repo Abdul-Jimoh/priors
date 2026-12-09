@@ -1,0 +1,67 @@
+/**
+ * How a token looks and what it says about itself, from CoinGecko's on-chain token data: enough for a page to show
+ * a token as people know it (its picture, name and links) instead of a bare address.
+ */
+
+/** Picture, name and symbol: what a list of tokens shows for each one. */
+export interface TokenFace {
+  name: string | null;
+  symbol: string | null;
+  /** An https image, or null when CoinGecko has none (it serves a "missing" placeholder for those). */
+  imageUrl: string | null;
+}
+
+/** The checked token's own details: its face plus what it publishes and how it is set up. */
+export interface TokenProfile extends TokenFace {
+  description: string | null;
+  websites: string[];
+  twitter: string | null;
+  telegram: string | null;
+  holders: number | null;
+  /** Who can still mint more of it, or freeze holders' balances; null when nobody can. */
+  mintAuthority: string | null;
+  freezeAuthority: string | null;
+  /** The share of supply CoinGecko says its developer holds, in percent. */
+  developerHoldingPct: number | null;
+}
+
+const text = (x: unknown): string | null => (typeof x === 'string' && x.trim() ? x.trim() : null);
+const num = (x: unknown): number | null => {
+  const n = x === null || x === undefined || x === '' ? NaN : Number(x);
+  return Number.isFinite(n) ? n : null;
+};
+
+/** An https image URL CoinGecko actually has, or null. */
+export function imageOf(x: unknown): string | null {
+  const url = text(x);
+  if (!url || !URL.canParse(url)) return null;
+  const u = new URL(url);
+  if (u.protocol !== 'https:' || /missing[^/]*\.png$/i.test(u.pathname)) return null;
+  return u.href;
+}
+
+/** A face from a token's attributes (tokens/multi or token info). */
+export function faceOf(a: { name?: unknown; symbol?: unknown; image_url?: unknown } | null | undefined): TokenFace {
+  return { name: text(a?.name), symbol: text(a?.symbol), imageUrl: imageOf(a?.image_url) };
+}
+
+/** A handle without a leading @, or null. */
+const handle = (x: unknown) => text(x)?.replace(/^@+/, '') || null;
+
+/** A profile from CoinGecko's token info attributes. */
+export function profileOf(a: Record<string, unknown> | null | undefined): TokenProfile | null {
+  if (!a) return null;
+  const holders = a.holders as { count?: unknown } | undefined;
+  const websites = Array.isArray(a.websites) ? a.websites.map(text).filter((w): w is string => !!w && /^https?:\/\//i.test(w)) : [];
+  return {
+    ...faceOf(a),
+    description: text(a.description),
+    websites,
+    twitter: handle(a.twitter_handle),
+    telegram: handle(a.telegram_handle),
+    holders: num(holders?.count),
+    mintAuthority: text(a.mint_authority),
+    freezeAuthority: text(a.freeze_authority),
+    developerHoldingPct: num(a.developer_holding_percentage),
+  };
+}

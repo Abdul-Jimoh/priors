@@ -112,6 +112,20 @@ describe('deployerRecord on real tokens', () => {
     expect(r.launches[0].fate?.headline).toBe('Far below its peak');
   });
 
+  it("carries each launch's CoinGecko picture and name, and none for a token CoinGecko did not describe", async () => {
+    const a = 'Face1111111111111111111111111111111111111111'.slice(0, 44);
+    const b = 'Face2222222222222222222222222222222222222222'.slice(0, 44);
+    const face = { name: 'Face One', symbol: 'F1', imageUrl: 'https://x.example/f1.png' };
+    const d: RecordDeps = {
+      ...deps([]),
+      walk: async () => ({ wallet: WALLET, creations: [creation(a, NOW - 3600), creation(b, NOW - 7200)], alongside: [], transactions: 2, complete: true, readSince: 1, oldest: 1, newest: NOW, newestSignatures: [] }),
+      listed: async (m) => ({ listed: new Set(m), faces: new Map([[a, face]]), sources: [] }),
+    };
+    const r = await deployerRecord(d, WALLET);
+    expect(r.launches.find((l) => l.mint === a)?.face).toEqual(face);
+    expect(r.launches.find((l) => l.mint === b)?.face).toBeNull();
+  });
+
   it('a faded token that still traded recently has not stopped trading', async () => {
     const mint = 'Fade1111111111111111111111111111111111111111'.slice(0, 44);
     const T = NOW - 30 * 86_400;

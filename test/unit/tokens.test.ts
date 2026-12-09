@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { faceOf, imageOf, profileOf } from '@/lib/tokens';
+
+describe('token faces', () => {
+  it('keeps an https image and drops CoinGecko\'s "missing" placeholder, plain http and junk', () => {
+    expect(imageOf('https://coin-images.coingecko.com/coins/images/1/large/goat.png?1730')).toBe('https://coin-images.coingecko.com/coins/images/1/large/goat.png?1730');
+    expect(imageOf('https://assets.geckoterminal.com/missing.png')).toBeNull();
+    expect(imageOf('missing.png')).toBeNull();
+    expect(imageOf('http://example.com/a.png')).toBeNull();
+    expect(imageOf('javascript:alert(1)')).toBeNull();
+    expect(imageOf(null)).toBeNull();
+    expect(imageOf('')).toBeNull();
+  });
+
+  it('reads name, symbol and image, blank as null', () => {
+    expect(faceOf({ name: 'Goatseus Maximus', symbol: 'GOAT', image_url: 'https://x.example/g.png' })).toEqual({ name: 'Goatseus Maximus', symbol: 'GOAT', imageUrl: 'https://x.example/g.png' });
+    expect(faceOf({ name: '  ', symbol: undefined, image_url: 'missing.png' })).toEqual({ name: null, symbol: null, imageUrl: null });
+    expect(faceOf(null)).toEqual({ name: null, symbol: null, imageUrl: null });
+  });
+});
+
+describe('token profiles', () => {
+  // Shaped like CoinGecko's on-chain token info attributes (the SDK's InfoGetResponse.Data.Attributes).
+  const attrs = {
+    name: 'Example', symbol: 'EX', image_url: 'https://x.example/e.png', description: ' A token. ',
+    websites: ['https://example.com', 'ftp://nope', ''], twitter_handle: '@example', telegram_handle: 'example_chat',
+    holders: { count: 1234, distribution_percentage: { top_10: '20' } }, mint_authority: null, freeze_authority: 'Fr3e',
+    developer_holding_percentage: '1.5', developer_address: 'D', gt_score: 50,
+  };
+
+  it('keeps what a page shows: links, handles without @, holders, authorities, developer holding', () => {
+    expect(profileOf(attrs)).toEqual({
+      name: 'Example', symbol: 'EX', imageUrl: 'https://x.example/e.png', description: 'A token.',
+      websites: ['https://example.com'], twitter: 'example', telegram: 'example_chat', holders: 1234,
+      mintAuthority: null, freezeAuthority: 'Fr3e', developerHoldingPct: 1.5,
+    });
+  });
+
+  it('is null without attributes and tolerates missing fields', () => {
+    expect(profileOf(null)).toBeNull();
+    expect(profileOf({ name: 'Bare' })).toMatchObject({ name: 'Bare', websites: [], holders: null, developerHoldingPct: null });
+  });
+});
