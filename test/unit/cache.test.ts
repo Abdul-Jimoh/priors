@@ -56,8 +56,8 @@ describe('openCache', () => {
   });
 
   it('picks Turso when configured, /tmp on Vercel, a local file otherwise', () => {
-    expect(defaultCacheUrl({ CACHE_DB_URL: 'libsql://x.turso.io' } as NodeJS.ProcessEnv)).toBe('libsql://x.turso.io');
-    expect(defaultCacheUrl({ VERCEL: '1' } as NodeJS.ProcessEnv)).toBe('file:/tmp/priors-cache.db');
+    expect(defaultCacheUrl({ CACHE_DB_URL: 'libsql://x.turso.io' } as unknown as NodeJS.ProcessEnv)).toBe('libsql://x.turso.io');
+    expect(defaultCacheUrl({ VERCEL: '1' } as unknown as NodeJS.ProcessEnv)).toBe('file:/tmp/priors-cache.db');
     expect(defaultCacheUrl({} as NodeJS.ProcessEnv)).toBe('file:data/cache/priors.db');
   });
 

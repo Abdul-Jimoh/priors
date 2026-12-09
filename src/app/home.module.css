@@ -1,0 +1,36 @@
+.hero { padding: clamp(56px, 10vw, 128px) 0 40px; }
+.title { font-size: clamp(52px, 9.2vw, 128px); max-width: 11ch; margin-top: 20px; }
+.lede { font-size: clamp(18px, 1.6vw, 21px); color: var(--ink-soft); max-width: 640px; margin-top: 28px; }
+.searchWrap { margin-top: 44px; max-width: 820px; }
+.examples { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.exampleList { display: flex; flex-wrap: wrap; gap: 10px; }
+
+.sectionTitle { max-width: 14ch; }
+
+.steps { margin-top: clamp(96px, 12vw, 160px); }
+.stepList { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+.stepList li { padding: 28px 28px 8px 0; display: grid; gap: 12px; align-content: start; }
+.stepList li + li { padding-left: 28px; border-left: 1px solid var(--line); }
+.stepNo { font-family: var(--display); font-size: 64px; letter-spacing: -0.05em; line-height: 1; color: var(--faint); }
+@media (max-width: 860px) {
+  .stepList { grid-template-columns: 1fr; }
+  .stepList li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+}
+
+.fates { margin-top: clamp(96px, 12vw, 160px); display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; align-items: start; }
+.fatesIntro { display: grid; gap: 20px; position: sticky; top: 100px; }
+.fateGrid { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
+.fateGrid li { display: grid; grid-template-columns: 18px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+.fateGrid p { font-size: 15px; margin-top: 2px; }
+@media (max-width: 860px) { .fates { grid-template-columns: 1fr; } .fatesIntro { position: static; } }
+
+.ways { margin-top: clamp(96px, 12vw, 160px); }
+.wayGrid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.way { padding: 28px; text-decoration: none; display: grid; gap: 12px; align-content: start; min-height: 240px; transition: transform 0.2s ease, border-color 0.2s ease; }
+.way:hover { transform: translateY(-3px); border-color: var(--ink); }
+.wayNo { font-family: var(--display); font-weight: 600; font-size: 15px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; margin-bottom: 40px; }
+@media (max-width: 860px) { .wayGrid { grid-template-columns: 1fr; } .way { min-height: 0; } .wayNo { margin-bottom: 8px; } }
+
+.honest { margin-top: clamp(96px, 12vw, 160px); border-top: 1px solid var(--ink); padding-top: 40px; display: grid; gap: 24px; }
+.honestText { font-family: var(--display); font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.03em; line-height: 1.15; max-width: 26ch; }
+.honestLinks { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }

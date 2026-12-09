@@ -4,6 +4,7 @@ import { Checks } from './checks';
 import { CoinGecko } from './coingecko';
 import { holdingsDeps, type HoldingsDeps } from './holdings';
 import { SolanaRpc } from './solana/rpc';
+import { faceOf, type TokenFace } from './tokens';
 
 let clients: { cache: Cache; cg: CoinGecko; rpc: SolanaRpc } | null = null;
 let checker: Checks | null = null;
@@ -35,4 +36,17 @@ export function checks(): Checks {
 export function holdingsService(): HoldingsDeps {
   holder ??= holdingsDeps(shared().rpc, shared().cg);
   return holder;
+}
+
+/**
+ * Pictures and names of a few tokens, for pages that show them (the home page's examples). Empty when CoinGecko cannot
+ * be reached or the server has no key: the page then shows the tokens without pictures.
+ */
+export async function tokenFaces(mints: string[]): Promise<Map<string, TokenFace>> {
+  try {
+    const pages = await shared().cg.tokensMulti(mints, 6 * 3_600_000);
+    return new Map(pages.flatMap((p) => p.data.data ?? []).filter((d) => d.attributes?.address).map((d) => [String(d.attributes.address), faceOf(d.attributes)]));
+  } catch {
+    return new Map();
+  }
 }
