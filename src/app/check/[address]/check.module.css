@@ -19,16 +19,19 @@
 .record { padding-bottom: 24px; }
 .header { padding-top: clamp(48px, 7vw, 88px); }
 .identity { display: flex; gap: 24px; align-items: center; margin-top: 20px; }
-.identityText { min-width: 0; display: grid; gap: 6px; }
+.identityText { min-width: 0; max-width: 100%; display: grid; gap: 6px; }
 .name { font-family: var(--display); font-size: clamp(40px, 6.4vw, 84px); font-weight: 500; letter-spacing: -0.045em; line-height: 0.95; overflow-wrap: anywhere; }
 .symbol { font-size: 18px; color: var(--muted); letter-spacing: 0.04em; }
 .copy {
   display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; max-width: 100%; padding: 0; border: 0; background: none;
   cursor: pointer; color: var(--muted); text-align: left;
 }
-.copy .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.copy :global(.mono) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
 .copyHint { font-size: 13px; color: var(--accent); flex: none; }
-@media (max-width: 640px) { .identity { flex-direction: column; align-items: flex-start; } }
+@media (max-width: 640px) {
+  .identity { flex-direction: column; align-items: stretch; }
+  .copy :global(.mono) { white-space: normal; overflow-wrap: anywhere; }
+}
 
 .facts { list-style: none; padding: 0; margin: 36px 0 0; display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
 .facts li { display: grid; gap: 4px; padding: 16px 16px 16px 0; font-size: 15px; }
