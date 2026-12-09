@@ -229,7 +229,7 @@ function Wall({ result }: { result: CheckResult }) {
         {counts.map((c) => (
           <button key={c.fate} type="button" className={`chip plain ${filter === c.fate ? styles.on : ''}`} onClick={() => { setFilter(filter === c.fate ? null : c.fate); setShown(PAGE); }}>
             <span className="fate-dot" style={{ background: c.color }} />
-            {c.label} <span className="faint">{c.n}</span>
+            {c.label} {c.n}
           </button>
         ))}
       </div>
@@ -244,6 +244,9 @@ function Wall({ result }: { result: CheckResult }) {
           Show all {list.length}
         </button>
       )}
+      <p style={{ marginTop: 20 }}>
+        <CoinGeckoCredit />
+      </p>
     </section>
   );
 }

@@ -112,7 +112,7 @@ describe('checking through the Blink', () => {
       for await (const e of checks.events(TOKEN.mint)) if (e.type === 'result') return e.result;
     })())!;
     expect(next.title).toBe(`${TOKEN.mint.slice(0, 4)}…${TOKEN.mint.slice(-4)} was launched by Aqqy…16Pg`);
-    expect(next.description).toBe(`${result.record!.summary} ${result.cluster!.summary} Market data from CoinGecko.`);
+    expect(next.description).toBe(`${result.record!.summary} ${result.cluster!.summary} Powered by CoinGecko API.`);
     expect(next.links!.actions.map((l) => [l.type, l.href])).toEqual([
       ['external-link', `/api/actions/open/${TOKEN.mint}`],
       ['post', '/api/actions/check/{address}'],

@@ -43,7 +43,7 @@ export interface Action {
 export interface PostResponse { type: 'post'; message?: string; links: { next: { type: 'inline'; action: Action } } }
 export interface ExternalLinkResponse { type: 'external-link'; externalLink: string; message?: string }
 
-const COINGECKO_CREDIT = 'Market data from CoinGecko.';
+const COINGECKO_CREDIT = 'Powered by CoinGecko API.';
 const ABOUT =
   "Enter a Solana token and see the on-chain record of the wallet that launched it: what happened to its other tokens, judged with CoinGecko market data, and which wallets are tied to it. Facts about wallets, not accusations.";
 
