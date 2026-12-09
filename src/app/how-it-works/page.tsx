@@ -127,7 +127,7 @@ export default function HowItWorks() {
           </p>
           <p>
             To share one, look up a token and use <strong>Share what you found</strong> at the bottom of its record. The Action lives at{' '}
-            <span className="mono">/api/actions/check</span>; developers can read more on the <Link href="/developers" className="link">developers page</Link>.
+            /api/actions/check; developers can read more on the <Link href="/developers" className="link">developers page</Link>.
           </p>
         </div>
       </section>
