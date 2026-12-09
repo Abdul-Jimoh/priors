@@ -9,7 +9,7 @@
 
 .view { padding-top: clamp(48px, 7vw, 88px); }
 .walletHead { display: flex; gap: 20px; align-items: center; margin-top: 18px; }
-.walletName { font-family: var(--display); font-size: clamp(36px, 5.6vw, 72px); letter-spacing: -0.045em; line-height: 1; }
+.walletName { font-family: var(--display); font-size: clamp(36px, 5.6vw, 72px); letter-spacing: -0.045em; line-height: 1; margin-bottom: 10px; }
 .loading { margin-top: 48px; font-size: 18px; color: var(--muted); }
 .errorText { font-size: 19px; }
 .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; max-width: 860px; }
@@ -18,7 +18,7 @@
 @media (max-width: 640px) { .summary { grid-template-columns: 1fr; } }
 
 .list { list-style: none; padding: 0; margin: 36px 0 0; border-top: 1px solid var(--ink); }
-.listHead, .row { display: grid; grid-template-columns: minmax(0, 2.2fr) 1fr 1.2fr auto; gap: 16px; align-items: center; }
+.listHead, .row { display: grid; grid-template-columns: minmax(0, 2.2fr) 1fr 1.2fr 170px; gap: 16px; align-items: center; }
 .listHead { padding: 12px 0; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--line); }
 .row { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
 .token { display: flex; gap: 14px; align-items: center; min-width: 0; }
