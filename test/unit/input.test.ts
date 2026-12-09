@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addressFromInput } from '@/lib/input';
+import { addressFromInput, readInput } from '@/lib/input';
 
 const GOAT = 'CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump';
 const SOL = 'So11111111111111111111111111111111111111112';
@@ -31,5 +31,25 @@ describe('reading the address out of what people paste', () => {
     for (const raw of ['', '   ', 'goat', '0x52908400098527886E0F7030069857D2E4169EE7', 'https://pump.fun/board', 'I'.repeat(44)]) {
       expect(addressFromInput(raw)).toBeNull();
     }
+  });
+});
+
+describe('links that hold an address that is not the token', () => {
+  const SIG = '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uUMz3Hh8mkYgnZqKdS2UKXxXFzMafNJ3n8L1oNf';
+
+  it('never slices an address out of a longer run, like a transaction signature', () => {
+    expect(addressFromInput(SIG)).toBeNull();
+    expect(addressFromInput(`see ${SIG} here`)).toBeNull();
+  });
+
+  it.each([
+    [`https://solscan.io/tx/${SIG}`, /transaction/],
+    [`https://explorer.solana.com/tx/${SIG}`, /transaction/],
+    [`https://www.geckoterminal.com/solana/pools/${GOAT}`, /trading pool/],
+    [`https://dexscreener.com/solana/${GOAT}`, /trading pool/],
+  ])('%s is explained, not looked up', (raw, problem) => {
+    const r = readInput(raw);
+    expect(r.address).toBeNull();
+    expect(r.problem).toMatch(problem);
   });
 });

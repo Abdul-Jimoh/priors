@@ -7,24 +7,39 @@ const QUOTE_MINTS = new Set([
   'Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB', // USDT
 ]);
 
-const CANDIDATE = /[1-9A-HJ-NP-Za-km-z]{32,44}/g;
+/** Whole runs of base58: an address is a run of its own, never a slice of a longer one (a transaction signature). */
+const RUN = /[1-9A-HJ-NP-Za-km-z]+/g;
+
+export type InputReading = { address: string; problem: null } | { address: null; problem: string | null };
+
+const TX_LINK = "That's a link to a transaction, not a token. Open the token's own page and paste that link, or paste the token's address.";
+const POOL_LINK = "That's a link to a trading pool, not a token. Open the token's own page and paste that link, or paste the token's address.";
 
 /**
  * The Solana address in what someone pasted: a bare address, or a link to a token page (pump.fun, Birdeye, Jupiter,
  * GeckoTerminal, Solscan, Solana Explorer and the like). In a swap link the token is the side that is not SOL or a
- * dollar stablecoin. Null when there is no address in it.
+ * dollar stablecoin. Links to a transaction or a trading pool hold an address that is not the token's: those get a
+ * plain explanation instead of a wrong lookup.
  */
-export function addressFromInput(raw: string): string | null {
+export function readInput(raw: string): InputReading {
   const s = raw.trim();
-  if (!s) return null;
-  if (isSolanaAddress(s)) return s;
+  if (!s) return { address: null, problem: null };
+  if (isSolanaAddress(s)) return { address: s, problem: null };
 
   let parts: string[] = [s];
   if (URL.canParse(s) || URL.canParse(`https://${s}`)) {
     const u = new URL(URL.canParse(s) ? s : `https://${s}`);
+    const segments = u.pathname.split('/').filter(Boolean).map((x) => x.toLowerCase());
+    if (segments.some((x) => x === 'tx' || x === 'transaction' || x === 'transactions')) return { address: null, problem: TX_LINK };
+    if (/(^|\.)dexscreener\.com$/i.test(u.hostname) || segments.some((x) => x === 'pools' || x === 'pool' || x === 'pairs')) return { address: null, problem: POOL_LINK };
     // Query values first (?outputMint=…), then the path from its last segment back (/coin/<mint>, /token/<mint>).
     parts = [...u.searchParams.values(), ...u.pathname.split('/').reverse(), u.hash];
   }
-  const found = parts.flatMap((p) => p.match(CANDIDATE) ?? []).filter(isSolanaAddress);
-  return found.find((a) => !QUOTE_MINTS.has(a)) ?? found[0] ?? null;
+  const found = parts.flatMap((p) => p.match(RUN) ?? []).filter(isSolanaAddress);
+  const address = found.find((a) => !QUOTE_MINTS.has(a)) ?? found[0] ?? null;
+  return address ? { address, problem: null } : { address: null, problem: null };
+}
+
+export function addressFromInput(raw: string): string | null {
+  return readInput(raw).address;
 }

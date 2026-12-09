@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { addressFromInput } from '@/lib/input';
+import { readInput } from '@/lib/input';
 
 /**
  * The one box: paste a token (or a link to one) to see its launcher's record, or a wallet to see what it holds.
@@ -13,18 +13,20 @@ export function SearchBox({ mode = 'check', autoFocus = false }: { mode?: 'check
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [going, setGoing] = useState(false);
-  const address = addressFromInput(value);
+  const reading = readInput(value);
+  const address = reading.address;
   const pastedLink = !!address && value.trim() !== address;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!address) {
       setError(
-        value.trim()
+        reading.problem ??
+        (value.trim()
           ? "That doesn't contain a Solana address. Paste the token's address (32 to 44 letters and digits) or a link to its page."
           : mode === 'check'
             ? 'Paste a token address or a link to a token page first.'
-            : 'Paste a wallet address first.',
+            : 'Paste a wallet address first.'),
       );
       return;
     }
