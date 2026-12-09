@@ -77,7 +77,7 @@ function Header({ result }: { result: CheckResult }) {
       {isToken && p && (p.websites.length > 0 || p.twitter || p.telegram) && (
         <p className={styles.links}>
           {p.websites.slice(0, 2).map((w) => (
-            <a key={w} href={w} target="_blank" rel="noopener nofollow" className="link">{new URL(w).hostname.replace(/^www\./, '')}</a>
+            <a key={w} href={w} target="_blank" rel="noopener nofollow" className="link">{hostOf(w)}</a>
           ))}
           {p.twitter && <a href={`https://x.com/${p.twitter}`} target="_blank" rel="noopener nofollow" className="link">@{p.twitter} on X</a>}
           {p.telegram && <a href={`https://t.me/${p.telegram}`} target="_blank" rel="noopener nofollow" className="link">Telegram</a>}
@@ -111,6 +111,7 @@ function Header({ result }: { result: CheckResult }) {
   );
 }
 
+const hostOf = (w: string) => (URL.canParse(w) ? new URL(w).hostname.replace(/^www\./, '') : w);
 const who = (a: string) => (a === 'someone' ? 'Someone' : short(a));
 
 function Fact({ label, value }: { label: string; value: string }) {

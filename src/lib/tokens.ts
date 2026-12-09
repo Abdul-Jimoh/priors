@@ -1,3 +1,5 @@
+import { isSolanaAddress } from './solana/address';
+
 /**
  * How a token looks and what it says about itself, from CoinGecko's on-chain token data: enough for a page to show
  * a token as people know it (its picture, name and links) instead of a bare address.
@@ -36,7 +38,9 @@ function authorityOf(x: unknown): Authority {
   if (t === null || t === '') return x === null ? null : undefined;
   if (/^(no|none|false)$/i.test(t)) return null;
   if (/^(yes|true)$/i.test(t)) return 'someone';
-  return t;
+  if (/^null$/i.test(t)) return null;
+  // Anything else should be the authority's address; a value that isn't one says nothing we can show.
+  return isSolanaAddress(t) ? t : undefined;
 }
 
 const text = (x: unknown): string | null => (typeof x === 'string' && x.trim() ? x.trim() : null);
@@ -66,7 +70,13 @@ const handle = (x: unknown) => text(x)?.replace(/^@+/, '') || null;
 export function profileOf(a: Record<string, unknown> | null | undefined): TokenProfile | null {
   if (!a) return null;
   const holders = a.holders as { count?: unknown } | undefined;
-  const websites = Array.isArray(a.websites) ? a.websites.map(text).filter((w): w is string => !!w && /^https?:\/\//i.test(w)) : [];
+  // Token creators write these themselves: keep only links a browser can open, as their parsed form.
+  const websites = Array.isArray(a.websites)
+    ? a.websites
+        .map(text)
+        .filter((w): w is string => !!w && URL.canParse(w) && /^https?:$/.test(new URL(w).protocol) && !!new URL(w).hostname)
+        .map((w) => new URL(w).href)
+    : [];
   return {
     ...faceOf(a),
     description: text(a.description),
