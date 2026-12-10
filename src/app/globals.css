@@ -28,7 +28,7 @@
   --radius: 18px;
   --radius-sm: 10px;
   --shadow: 0 1px 0 rgba(22, 21, 19, 0.04), 0 8px 24px -12px rgba(22, 21, 19, 0.18);
-  --page: min(1200px, calc(100vw - 48px));
+  --page: min(1360px, calc(100vw - 48px));
   --display: var(--font-display), 'Helvetica Neue', Arial, sans-serif;
   --body: var(--font-body), 'Helvetica Neue', Arial, sans-serif;
   --mono: var(--font-mono), ui-monospace, 'SF Mono', Menlo, monospace;
@@ -43,6 +43,8 @@ body {
   font-family: var(--body);
   font-size: 17px;
   line-height: 1.55;
+  letter-spacing: -0.011em;
+  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
