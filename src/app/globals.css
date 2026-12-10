@@ -141,3 +141,15 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* Reveals (components/Reveals.tsx). Only the first screen starts hidden, and only once the page has said it runs
+   JavaScript; if the script never takes over, the fallback animation shows it after a moment. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.w > span { display: inline-block; }
+html.js:not(.revealed) [data-intro]:not([data-reveal='words']) { visibility: hidden; animation: intro-fallback 0s 3s forwards; }
+html.js:not(.revealed) [data-intro][data-reveal='words'] .w > span { transform: translateY(110%); animation: intro-fallback 0s 3s forwards; }
+@keyframes intro-fallback { to { visibility: visible; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  html.js [data-intro] { visibility: visible !important; }
+  html.js [data-intro] .w > span { transform: none !important; }
+}

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Inter_Tight, JetBrains_Mono } from 'next/font/google';
 import Link from 'next/link';
 import { CoinGeckoCredit } from '@/components/identity';
+import { Reveals } from '@/components/Reveals';
 import { SiteHeader } from '@/components/SiteHeader';
 import { SmoothScroll } from '@/components/SmoothScroll';
 import './globals.css';
@@ -25,10 +26,14 @@ export const viewport: Viewport = { themeColor: '#f5f2eb', width: 'device-width'
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+      </head>
       <body>
         <SmoothScroll />
         <SiteHeader />
+        <Reveals />
         <main>{children}</main>
         <footer className="site-footer">
           <div className="page">

@@ -1,0 +1,62 @@
+'use client';
+
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { usePathname } from 'next/navigation';
+import { Fragment, useEffect } from 'react';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * Brings marked content in as it reaches the screen. `data-reveal` fades and lifts an element; `data-reveal="words"`
+ * raises each word of a heading out of a mask (see `Words`). Content is never hidden by CSS alone, except the first
+ * screen (`data-intro`), which a fallback in globals.css shows anyway if this script never runs.
+ */
+export function Reveals() {
+  const pathname = usePathname();
+  useEffect(() => {
+    const root = document.documentElement;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('revealed');
+      return;
+    }
+    const ctx = gsap.context(() => {
+      const items = gsap.utils.toArray<HTMLElement>('[data-reveal]');
+      for (const el of items) {
+        const words = el.dataset.reveal === 'words';
+        const targets = words ? el.querySelectorAll('.w > span') : el;
+        const above = el.getBoundingClientRect().top < window.innerHeight;
+        gsap.set(el, { autoAlpha: 1 });
+        gsap.fromTo(
+          targets,
+          words ? { yPercent: 110 } : { y: 28, autoAlpha: 0 },
+          {
+            ...(words ? { yPercent: 0 } : { y: 0, autoAlpha: 1 }),
+            duration: words ? 1.1 : 0.9,
+            ease: 'expo.out',
+            stagger: words ? 0.06 : 0,
+            delay: above ? Number(el.dataset.delay ?? 0) : 0,
+            scrollTrigger: above ? undefined : { trigger: el, start: 'top 88%', once: true },
+          },
+        );
+      }
+    });
+    root.classList.add('revealed');
+    return () => ctx.revert();
+  }, [pathname]);
+  return null;
+}
+
+/** A heading's words, each in its own mask so `data-reveal="words"` can raise them in turn. */
+export function Words({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(' ').map((w, i, all) => (
+        <Fragment key={i}>
+          <span className="w"><span>{w}</span></span>
+          {i < all.length - 1 ? ' ' : null}
+        </Fragment>
+      ))}
+    </>
+  );
+}
