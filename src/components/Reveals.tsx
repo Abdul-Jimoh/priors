@@ -37,6 +37,8 @@ export function Reveals() {
             stagger: words ? 0.06 : 0,
             delay: above ? Number(el.dataset.delay ?? 0) : 0,
             scrollTrigger: above ? undefined : { trigger: el, start: 'top 88%', once: true },
+            // Once the words are up, drop the masks so nothing at a glyph's edge can be cut off.
+            onComplete: words ? () => el.querySelectorAll<HTMLElement>('.w').forEach((w) => (w.style.overflow = 'visible')) : undefined,
           },
         );
       }

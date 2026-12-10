@@ -144,7 +144,8 @@ p { margin: 0; }
 
 /* Reveals (components/Reveals.tsx). Only the first screen starts hidden, and only once the page has said it runs
    JavaScript; if the script never takes over, the fallback animation shows it after a moment. */
-.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+/* The mask is padded on every side so tight tracking, ascenders and descenders are never clipped. */
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding: 0.08em 0.12em 0.16em; margin: -0.08em -0.12em -0.16em; }
 .w > span { display: inline-block; }
 html.js:not(.revealed) [data-intro]:not([data-reveal='words']) { visibility: hidden; animation: intro-fallback 0s 3s forwards; }
 html.js:not(.revealed) [data-intro][data-reveal='words'] .w > span { transform: translateY(110%); animation: intro-fallback 0s 3s forwards; }
