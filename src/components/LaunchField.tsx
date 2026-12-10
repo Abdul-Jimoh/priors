@@ -3,6 +3,7 @@
 import { gsap } from 'gsap';
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { CoinGeckoCredit } from '@/components/identity';
 import { FATES } from '@/lib/ui/fates';
 import styles from './field.module.css';
 
@@ -292,7 +293,10 @@ export function LaunchField({ record }: { record: HeroRecord }) {
           launcher behind the token {short(record.token)}. The {record.launches.length - unjudged} newest are coloured by what happened to them;
           the {unjudged} older ones are counted, not judged. Checked {day}.
         </span>
-        <Link href={`/check/${record.token}`} className="link">Open this record</Link>
+        <span className={styles.captionLinks}>
+          <Link href={`/check/${record.token}`} className="link">Open this record</Link>
+          <CoinGeckoCredit />
+        </span>
       </figcaption>
     </figure>
   );

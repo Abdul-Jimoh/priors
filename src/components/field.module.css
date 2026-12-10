@@ -36,4 +36,4 @@
 }
 
 .caption { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 60ch; }
-.caption a { align-self: start; font-size: 14px; }
+.captionLinks { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; font-size: 14px; }
