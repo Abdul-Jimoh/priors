@@ -28,7 +28,7 @@ export default async function Home() {
           Paste a token. Priors finds the wallet that launched it, then shows you what happened to every other token that wallet launched, read straight from the
           Solana blockchain and judged with CoinGecko market data.
         </p>
-        <div className={styles.searchWrap}>
+        <div id="look-up" className={styles.searchWrap}>
           <SearchBox autoFocus />
         </div>
         <div className={styles.examples}>

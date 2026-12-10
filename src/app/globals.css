@@ -76,19 +76,6 @@ p { margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Header and footer */
-.site-header {
-  position: sticky; top: 0; z-index: 20;
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: 1px solid transparent;
-}
-.site-header .page { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 24px; }
-.wordmark { font-family: var(--display); font-weight: 600; font-size: 24px; letter-spacing: -0.05em; text-decoration: none; }
-.nav { display: flex; gap: 28px; font-size: 15px; }
-.nav a { text-decoration: none; color: var(--ink-soft); }
-.nav a:hover { color: var(--ink); }
-@media (max-width: 720px) { .nav { gap: 16px; font-size: 14px; } .nav .hide-sm { display: none; } }
-
 .site-footer { margin-top: 140px; border-top: 1px solid var(--line); padding: 48px 0 32px; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; font-size: 15px; }
 .footer-grid h4 { margin: 0 0 12px; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }

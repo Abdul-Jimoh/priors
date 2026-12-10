@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import { Inter, Inter_Tight, JetBrains_Mono } from 'next/font/google';
 import Link from 'next/link';
 import { CoinGeckoCredit } from '@/components/identity';
+import { SiteHeader } from '@/components/SiteHeader';
+import { SmoothScroll } from '@/components/SmoothScroll';
 import './globals.css';
 
 const display = Inter_Tight({ subsets: ['latin'], variable: '--font-display', weight: ['500', '600'] });
@@ -25,16 +27,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
-        <header className="site-header">
-          <div className="page">
-            <Link href="/" className="wordmark">Priors</Link>
-            <nav className="nav" aria-label="Main">
-              <Link href="/wallet">Check a wallet</Link>
-              <Link href="/how-it-works">How it works</Link>
-              <Link href="/developers" className="hide-sm">Developers</Link>
-            </nav>
-          </div>
-        </header>
+        <SmoothScroll />
+        <SiteHeader />
         <main>{children}</main>
         <footer className="site-footer">
           <div className="page">
