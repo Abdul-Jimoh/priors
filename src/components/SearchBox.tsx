@@ -47,7 +47,7 @@ export function SearchBox({ mode = 'check', autoFocus = false }: { mode?: 'check
             setValue(e.target.value);
             setError(null);
           }}
-          placeholder={mode === 'check' ? 'Paste a token address or a pump.fun / Birdeye / Jupiter link' : 'Paste a Solana wallet address'}
+          placeholder={mode === 'check' ? 'Paste a token address or link' : 'Paste a Solana wallet address'}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}

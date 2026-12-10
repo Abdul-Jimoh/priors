@@ -1,0 +1,286 @@
+'use client';
+
+import { gsap } from 'gsap';
+import Link from 'next/link';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { FATES } from '@/lib/ui/fates';
+import styles from './field.module.css';
+
+export interface HeroRecord {
+  token: string;
+  wallet: string;
+  checkedAt: number;
+  created: number;
+  judged: number;
+  launches: { t: number | null; f: string | null; s: string | null }[];
+}
+
+interface Dot {
+  /** Where it sits on the timeline of launches, and where it settles among its outcome. Unit square. */
+  line: [number, number];
+  home: [number, number];
+  /** Rank along the timeline, 0 (oldest) to 1 (newest). */
+  order: number;
+  seed: number;
+  size: number;
+  color: string;
+  alpha: number;
+  fate: string | null;
+  symbol: string | null;
+}
+
+interface Cluster { fate: string; label: string; count: number; x: number; y: number; r: number }
+
+// Where outcome groups settle, biggest first. Unit square, so the layout scales with the canvas.
+const SLOTS: [number, number][] = [[0.4, 0.44], [0.77, 0.3], [0.76, 0.71], [0.3, 0.83], [0.17, 0.17], [0.55, 0.12], [0.88, 0.5], [0.56, 0.86]];
+const SPREAD = 0.03;
+
+function layout(rec: HeroRecord) {
+  const known = new Map(FATES.map((f) => [f.fate as string, f]));
+  const byTime = rec.launches.map((l, i) => ({ ...l, i })).sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
+  const rank = new Map(byTime.map((l, k) => [l.i, rec.launches.length > 1 ? k / (rec.launches.length - 1) : 0.5]));
+
+  const counts = new Map<string, number>();
+  for (const l of rec.launches) if (l.f && known.has(l.f)) counts.set(l.f, (counts.get(l.f) ?? 0) + 1);
+  const clusters: Cluster[] = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .map(([fate, count], k) => ({ fate, label: known.get(fate)!.label, count, x: SLOTS[k % SLOTS.length][0], y: SLOTS[k % SLOTS.length][1], r: SPREAD * Math.sqrt(count) + 0.02 }));
+  const at = new Map(clusters.map((c) => [c.fate, { c, n: 0 }]));
+
+  // A fixed pseudo-random sequence, so the field looks the same on every visit.
+  let s = 7;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+
+  const dots: Dot[] = rec.launches.map((l, i) => {
+    const order = rank.get(i)!;
+    const line: [number, number] = [0.05 + order * 0.9, 0.5 + (rnd() - 0.5) * 0.05];
+    const slot = l.f ? at.get(l.f) : undefined;
+    if (slot) {
+      // Sunflower packing inside the group's circle.
+      const k = slot.n++;
+      const a = k * 2.39996;
+      const d = SPREAD * Math.sqrt(k + 0.5);
+      return { line, home: [slot.c.x + Math.cos(a) * d, slot.c.y + Math.sin(a) * d], order, seed: rnd(), size: 9, color: known.get(l.f!)!.color, alpha: 1, fate: l.f, symbol: l.s };
+    }
+    // Older launches, counted but not judged: a faint dust behind the groups.
+    return { line, home: [0.04 + rnd() * 0.92, 0.04 + rnd() * 0.92], order, seed: rnd(), size: 4, color: 'var(--faint)', alpha: 0.45, fate: null, symbol: l.s };
+  });
+  return { dots, clusters };
+}
+
+function rgbOf(cssColor: string, el: Element): [number, number, number] {
+  const v = cssColor.startsWith('var(') ? getComputedStyle(el).getPropertyValue(cssColor.slice(4, -1)).trim() : cssColor;
+  const m = /^#?([0-9a-f]{6})$/i.exec(v);
+  const n = m ? parseInt(m[1], 16) : 0x9c978c;
+  return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255];
+}
+
+const VERT = `
+attribute vec2 a_pos; attribute float a_size; attribute vec4 a_color;
+uniform vec2 u_res; uniform float u_dpr;
+varying vec4 v_color;
+void main() {
+  vec2 c = a_pos / u_res * 2.0 - 1.0;
+  gl_Position = vec4(c.x, -c.y, 0.0, 1.0);
+  gl_PointSize = a_size * u_dpr;
+  v_color = a_color;
+}`;
+const FRAG = `
+precision mediump float;
+varying vec4 v_color;
+void main() {
+  float d = length(gl_PointCoord - 0.5);
+  float a = smoothstep(0.5, 0.4, d) * v_color.a;
+  gl_FragColor = vec4(v_color.rgb * a, a);
+}`;
+
+const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
+
+/**
+ * One real record, drawn: every token a launcher made, first laid out along its timeline, then gathered by what
+ * happened to each one. Drawn with WebGL, with a 2D-canvas fallback and a still picture for reduced motion.
+ */
+export function LaunchField({ record }: { record: HeroRecord }) {
+  const { dots, clusters } = useMemo(() => layout(record), [record]);
+  const wrap = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [settled, setSettled] = useState(false);
+  const [hover, setHover] = useState<{ x: number; y: number; dot: Dot } | null>(null);
+
+  useEffect(() => {
+    const el = canvas.current!;
+    const box = wrap.current!;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const colors = dots.map((d) => rgbOf(d.color, box));
+    const state = { line: reduce ? 1 : 0, gather: reduce ? 1 : 0 };
+    const mouse = { x: -1e4, y: -1e4 };
+    let w = 0, h = 0, dpr = 1, raf = 0, start = performance.now();
+
+    const gl = el.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true });
+    const ctx = gl ? null : el.getContext('2d');
+    const data = new Float32Array(dots.length * 7);
+    let draw: () => void;
+
+    if (gl) {
+      const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      const attr = (name: string, size: number, offset: number) => {
+        const loc = gl.getAttribLocation(prog, name);
+        gl.enableVertexAttribArray(loc);
+        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 28, offset * 4);
+      };
+      attr('a_pos', 2, 0); attr('a_size', 1, 2); attr('a_color', 4, 3);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      const uRes = gl.getUniformLocation(prog, 'u_res');
+      const uDpr = gl.getUniformLocation(prog, 'u_dpr');
+      draw = () => {
+        gl.viewport(0, 0, el.width, el.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform2f(uRes, w, h);
+        gl.uniform1f(uDpr, dpr);
+        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
+        gl.drawArrays(gl.POINTS, 0, dots.length);
+      };
+    } else {
+      draw = () => {
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < dots.length; i++) {
+          const o = i * 7;
+          ctx.globalAlpha = data[o + 6];
+          ctx.fillStyle = `rgb(${data[o + 3] * 255},${data[o + 4] * 255},${data[o + 5] * 255})`;
+          ctx.beginPath();
+          ctx.arc(data[o], data[o + 1], data[o + 2] / 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+    }
+
+    const frame = (now: number) => {
+      const t = (now - start) / 1000;
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        // Each dot appears on the timeline in launch order, then travels to its group, older ones first.
+        const appear = ease((state.line * 1.5 - d.order * 0.5) * 1);
+        const go = ease(state.gather * 1.6 - d.order * 0.45 - d.seed * 0.15);
+        let x = (d.line[0] + (d.home[0] - d.line[0]) * go) * w;
+        let y = (d.line[1] + (d.home[1] - d.line[1]) * go) * h;
+        if (!reduce) {
+          const drift = d.fate ? 1.2 : 5;
+          x += Math.sin(t * 0.5 + d.seed * 40) * drift * go;
+          y += Math.cos(t * 0.4 + d.seed * 30) * drift * go;
+          const dx = x - mouse.x, dy = y - mouse.y, dist = Math.hypot(dx, dy);
+          if (dist < 80 && dist > 0.01) {
+            const push = (1 - dist / 80) ** 2 * 16;
+            x += (dx / dist) * push;
+            y += (dy / dist) * push;
+          }
+        }
+        const o = i * 7;
+        data[o] = x; data[o + 1] = y;
+        data[o + 2] = d.size * (0.4 + 0.6 * appear) * (d.fate ? 1 : 1 + (1 - go) * 0.6);
+        data[o + 3] = colors[i][0]; data[o + 4] = colors[i][1]; data[o + 5] = colors[i][2];
+        // On the timeline every launch looks alike; colour comes in as it reaches its outcome.
+        data[o + 6] = appear * (d.fate ? 0.5 + 0.5 * go : d.alpha + (1 - go) * 0.35);
+        if (go < 1 && d.fate) {
+          const g = 1 - go;
+          data[o + 3] = data[o + 3] * go + 0.42 * g; data[o + 4] = data[o + 4] * go + 0.41 * g; data[o + 5] = data[o + 5] * go + 0.38 * g;
+        }
+      }
+      draw();
+      if (!reduce) raf = requestAnimationFrame(frame);
+    };
+
+    const resize = () => {
+      const r = box.getBoundingClientRect();
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = r.width; h = r.height;
+      el.width = Math.round(w * dpr); el.height = Math.round(h * dpr);
+      if (reduce) frame(performance.now());
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(box);
+    resize();
+
+    let tl: gsap.core.Timeline | null = null;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting || tl || reduce) return;
+      start = performance.now();
+      tl = gsap.timeline()
+        .to(state, { line: 1, duration: 1.6, ease: 'power2.out' })
+        .to(state, { gather: 1, duration: 2.2, ease: 'power2.inOut', onUpdate() { if (state.gather > 0.8) setSettled(true); } }, '+=0.35');
+      raf = requestAnimationFrame(frame);
+    }, { threshold: 0.25 });
+    io.observe(box);
+    if (reduce) setSettled(true);
+
+    const onMove = (e: PointerEvent) => {
+      const r = box.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+      let best: { i: number; d: number } | null = null;
+      for (let i = 0; i < dots.length; i++) {
+        if (!dots[i].fate) continue;
+        const dd = Math.hypot(data[i * 7] - mouse.x, data[i * 7 + 1] - mouse.y);
+        if (dd < 14 && (!best || dd < best.d)) best = { i, d: dd };
+      }
+      setHover(best && state.gather > 0.98 ? { x: data[best.i * 7], y: data[best.i * 7 + 1], dot: dots[best.i] } : null);
+    };
+    const onLeave = () => { mouse.x = mouse.y = -1e4; setHover(null); };
+    box.addEventListener('pointermove', onMove);
+    box.addEventListener('pointerleave', onLeave);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      tl?.kill();
+      io.disconnect();
+      ro.disconnect();
+      box.removeEventListener('pointermove', onMove);
+      box.removeEventListener('pointerleave', onLeave);
+    };
+  }, [dots]);
+
+  const unjudged = record.launches.length - dots.filter((d) => d.fate).length;
+  const day = new Date(record.checkedAt * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
+
+  return (
+    <figure className={styles.figure}>
+      <div ref={wrap} className={styles.field} data-settled={settled || undefined}>
+        <canvas ref={canvas} className={styles.canvas} aria-hidden />
+        <span className={styles.axis} aria-hidden>
+          <span>Oldest launch</span>
+          <span>Newest</span>
+        </span>
+        <ul className={styles.labels}>
+          {clusters.map((c) => (
+            <li key={c.fate} style={{ left: `${c.x * 100}%`, top: `${(c.y + c.r) * 100}%` }}>
+              <strong>{c.count}</strong> {c.label.toLowerCase()}
+            </li>
+          ))}
+        </ul>
+        {hover && (
+          <span className={styles.tip} style={{ left: hover.x, top: hover.y }}>
+            {hover.dot.symbol ? `${hover.dot.symbol}: ` : ''}{FATES.find((f) => f.fate === hover.dot.fate)?.label.toLowerCase()}
+          </span>
+        )}
+      </div>
+      <figcaption className={styles.caption}>
+        <span>
+          A real record. Each dot is one of the {record.created} tokens launched by wallet {short(record.wallet)}, the
+          launcher behind the token {short(record.token)}. The {record.launches.length - unjudged} newest are coloured by what happened to them;
+          the {unjudged} older ones are counted, not judged. Checked {day}.
+        </span>
+        <Link href={`/check/${record.token}`} className="link">Open this record</Link>
+      </figcaption>
+    </figure>
+  );
+}

@@ -1,6 +1,9 @@
 import Link from 'next/link';
 import { CoinGeckoCredit, TokenAvatar } from '@/components/identity';
+import { LaunchField, type HeroRecord } from '@/components/LaunchField';
+import { Words } from '@/components/Reveals';
 import { SearchBox } from '@/components/SearchBox';
+import hero from '@/data/hero-record.json';
 import { tokenFaces } from '@/lib/server';
 import { FATES } from '@/lib/ui/fates';
 import styles from './home.module.css';
@@ -15,6 +18,9 @@ const EXAMPLES = [
 
 export const dynamic = 'force-dynamic';
 
+/** A real record saved by scripts/hero-snapshot.ts, drawn as the field of launches beside the search. */
+const heroRecord = hero as HeroRecord;
+
 export default async function Home() {
   const faces = await tokenFaces(EXAMPLES.map((e) => e.mint));
   const examples = EXAMPLES.map((e) => ({ ...e, face: faces.get(e.mint) ?? null }));
@@ -22,25 +28,32 @@ export default async function Home() {
   return (
     <>
       <section className={`page ${styles.hero}`}>
-        <p className="eyebrow">Research for Solana tokens</p>
-        <h1 className={`display ${styles.title}`}>See the record behind any Solana token.</h1>
-        <p className={styles.lede}>
-          Paste a token. Priors finds the wallet that launched it, then shows you what happened to every other token that wallet launched, read straight from the
-          Solana blockchain and judged with CoinGecko market data.
-        </p>
-        <div id="look-up" className={styles.searchWrap}>
-          <SearchBox autoFocus />
-        </div>
-        <div className={styles.examples}>
-          <span className="muted">Not sure where to start? Try one:</span>
-          <div className={styles.exampleList}>
-            {examples.map((e) => (
-              <Link key={e.mint} href={`/check/${e.mint}`} className="chip" title={e.shows}>
-                <TokenAvatar imageUrl={e.face?.imageUrl ?? null} label={e.face?.symbol ?? e.fallback} size={28} />
-                <span>{e.face?.name ?? e.fallback}</span>
-              </Link>
-            ))}
+        <div className={styles.heroText}>
+          <p className="eyebrow" data-reveal data-intro>Research for Solana tokens</p>
+          <h1 className={`display ${styles.title}`} data-reveal="words" data-intro>
+            <Words text="See the record behind any Solana token." />
+          </h1>
+          <p className={styles.lede} data-reveal data-intro data-delay="0.35">
+            Paste a token. Priors finds the wallet that launched it, then shows you what happened to every other token that wallet launched, read straight
+            from the Solana blockchain and judged with CoinGecko market data.
+          </p>
+          <div id="look-up" className={styles.searchWrap} data-reveal data-intro data-delay="0.5">
+            <SearchBox autoFocus />
           </div>
+          <div className={styles.examples} data-reveal data-intro data-delay="0.65">
+            <span className="muted">Not sure where to start? Try one:</span>
+            <div className={styles.exampleList}>
+              {examples.map((e) => (
+                <Link key={e.mint} href={`/check/${e.mint}`} className="chip" title={e.shows}>
+                  <TokenAvatar imageUrl={e.face?.imageUrl ?? null} label={e.face?.symbol ?? e.fallback} size={28} />
+                  <span>{e.face?.name ?? e.fallback}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className={styles.heroField} data-reveal data-intro data-delay="0.2">
+          <LaunchField record={heroRecord} />
         </div>
       </section>
 
