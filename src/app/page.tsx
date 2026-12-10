@@ -1,11 +1,14 @@
 import Link from 'next/link';
-import { CoinGeckoCredit, TokenAvatar } from '@/components/identity';
+import { StepsStory } from '@/components/home/StepsStory';
+import { SectionHead } from '@/components/SectionHead';
+import { TokenAvatar } from '@/components/identity';
 import { LaunchField, type HeroRecord } from '@/components/LaunchField';
 import { Words } from '@/components/Reveals';
 import { SearchBox } from '@/components/SearchBox';
 import hero from '@/data/hero-record.json';
 import { tokenFaces } from '@/lib/server';
-import { FATES } from '@/lib/ui/fates';
+import type { Fate } from '@/lib/fates/classify';
+import { fateInfo } from '@/lib/ui/fates';
 import styles from './home.module.css';
 
 /** Real tokens, each showing a different side of a record. */
@@ -14,6 +17,25 @@ const EXAMPLES = [
   { mint: '9vxvQnC42JPYTqchj6YCucRQ1qE5LymRK41F6z2Jpump', fallback: '9vxv…Jpump', shows: 'A launcher with hundreds of tokens behind it' },
   { mint: 'GgPYBUQZKYGkbuy5KwcGgEqn8SzJDPLqWB1f4tgfpump', fallback: 'GgPY…fpump', shows: 'A launcher tied to other wallets' },
   { mint: '9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump', fallback: 'Fartcoin', shows: 'A very busy wallet, and what we could read of it' },
+];
+
+/** The outcomes, grouped by how a token's story ended. */
+const BANDS: { name: string; fates: Fate[] }[] = [
+  { name: 'Ended badly', fates: ['collapsed-within-a-day', 'liquidity-pulled'] },
+  { name: 'Faded out', fates: ['never-took-off', 'faded', 'far-below-peak'] },
+  { name: 'Still going, or too soon to say', fates: ['still-trading', 'too-new', 'not-tracked'] },
+];
+
+const WAYS = [
+  { href: '/#look-up', title: 'Look up a token', text: "Before you buy, see the launcher's record. Share it as a card when you're done." },
+  { href: '/wallet', title: 'Check what you hold', text: 'Paste your wallet and look up the launcher of each token in it, one tap each. Nothing to sign.' },
+  { href: '/how-it-works#blink', title: 'From X, as a Blink', text: 'Share a Priors link on X and it becomes a card people can use right there, without leaving the post.' },
+];
+
+const PROMISES = [
+  { mark: '01', title: 'Facts, not labels', text: 'It says what happened to each token. It never calls a person a scammer, and never guesses who owns a wallet.' },
+  { mark: '02', title: 'It shows its gaps', text: "When a wallet has more history than it could read, or a token has no market data, the record says so instead of guessing." },
+  { mark: '03', title: 'Rules in the open', text: 'Every outcome comes from the same written rules, with the numbers behind it, so you can check any result yourself.' },
 ];
 
 export const dynamic = 'force-dynamic';
@@ -57,78 +79,70 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className={`page ${styles.steps}`} aria-labelledby="how">
-        <h2 id="how" className={styles.sectionTitle}>Three steps.</h2>
-        <ol className={styles.stepList}>
-          <li>
-            <span className={styles.stepNo}>01</span>
-            <h3>Paste a token</h3>
-            <p className="muted">Its address, or a link from pump.fun, Birdeye, Jupiter or GeckoTerminal. Priors reads the address out of the link for you.</p>
-          </li>
-          <li>
-            <span className={styles.stepNo}>02</span>
-            <h3>We find who launched it</h3>
-            <p className="muted">The token&apos;s first transaction on Solana names the wallet that created it. We read that wallet&apos;s history to find every other token it launched.</p>
-          </li>
-          <li>
-            <span className={styles.stepNo}>03</span>
-            <h3>You see what happened to them</h3>
-            <p className="muted">Each past token is judged with CoinGecko&apos;s price, volume and liquidity history, by fixed rules you can read. Plus any wallets tied to the launcher by money.</p>
-          </li>
-        </ol>
+      <section className={`page ${styles.section}`} aria-labelledby="how">
+        <SectionHead id="how" kicker="How it works" title="Three steps, one real record." lede="What happens when you paste a token, played out with the same record as above." />
+        <StepsStory record={heroRecord} />
       </section>
 
-      <section className={`page ${styles.fates}`} aria-labelledby="fates">
-        <div className={styles.fatesIntro}>
-          <h2 id="fates" className={styles.sectionTitle}>What a record can show.</h2>
-          <p className="muted">
-            Every past token gets one of these outcomes. The rules are the same for every token and written out in full, so you can check any result yourself.
-          </p>
-          <Link href="/how-it-works#rules" className="link">Read the exact rules</Link>
-        </div>
-        <ul className={styles.fateGrid}>
-          {FATES.map((f) => (
-            <li key={f.fate}>
-              <span className="fate-dot" style={{ background: f.color }} />
-              <div>
-                <strong>{f.label}</strong>
-                <p className="muted">{f.meaning}</p>
+      <section className={`page ${styles.section}`} aria-labelledby="fates">
+        <SectionHead
+          id="fates"
+          kicker="What a record shows"
+          title="Every past token gets one outcome."
+          lede="The rules are the same for every token and written out in full, so you can check any result yourself."
+        />
+        <div className={styles.bands}>
+          {BANDS.map((band, i) => (
+            <article key={band.name} className={styles.band} data-reveal data-delay={String(i * 0.08)}>
+              <div className={styles.bandBar} aria-hidden>
+                {band.fates.map((f) => <span key={f} style={{ background: fateInfo(f).color }} />)}
               </div>
+              <h3 className={styles.bandName}>{band.name}</h3>
+              <ul className={styles.bandList}>
+                {band.fates.map((f) => (
+                  <li key={f}>
+                    <span className="fate-dot" style={{ background: fateInfo(f).color }} />
+                    <div>
+                      <strong>{fateInfo(f).label}</strong>
+                      <p>{fateInfo(f).meaning}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+        <Link href="/how-it-works#rules" className={`link ${styles.after}`}>Read the exact rules</Link>
+      </section>
+
+      <section className={`page ${styles.section}`} aria-labelledby="ways">
+        <SectionHead id="ways" kicker="Ways in" title="Use it wherever you find a token." />
+        <ul className={styles.ways}>
+          {WAYS.map((w, i) => (
+            <li key={w.title} data-reveal data-delay={String(i * 0.06)}>
+              <Link href={w.href} className={styles.way}>
+                <span className={styles.wayNo}>0{i + 1}</span>
+                <span className={styles.wayTitle}>{w.title}</span>
+                <span className={styles.wayText}>{w.text}</span>
+                <span className={styles.wayArrow} aria-hidden>→</span>
+              </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className={`page ${styles.ways}`} aria-labelledby="ways">
-        <h2 id="ways" className={styles.sectionTitle}>Three ways in.</h2>
-        <div className={styles.wayGrid}>
-          <Link href="/" className={`card ${styles.way}`}>
-            <span className={styles.wayNo}>A</span>
-            <h3>Look up a token</h3>
-            <p className="muted">Before you buy, see the launcher&apos;s record. Share it as a card when you&apos;re done.</p>
-          </Link>
-          <Link href="/wallet" className={`card ${styles.way}`}>
-            <span className={styles.wayNo}>B</span>
-            <h3>Check what you hold</h3>
-            <p className="muted">Paste your wallet and look up the launcher of each token in it, one tap each. Nothing to sign.</p>
-          </Link>
-          <Link href="/how-it-works#blink" className={`card ${styles.way}`}>
-            <span className={styles.wayNo}>C</span>
-            <h3>From X, as a Blink</h3>
-            <p className="muted">Share a Priors link on X and it becomes a card people can use right there, without leaving the post.</p>
-          </Link>
+      <section className={`page ${styles.section}`} aria-labelledby="honest">
+        <SectionHead id="honest" kicker="Our promise" title="What Priors will and won't say." />
+        <div className={styles.promises}>
+          {PROMISES.map((p, i) => (
+            <article key={p.title} className={styles.promise} data-reveal data-delay={String(i * 0.08)}>
+              <span className={styles.promiseMark} aria-hidden>{p.mark}</span>
+              <h3>{p.title}</h3>
+              <p>{p.text}</p>
+            </article>
+          ))}
         </div>
-      </section>
-
-      <section className={`page ${styles.honest}`}>
-        <p className={styles.honestText}>
-          Priors states facts about wallets and tokens. It never says who owns a wallet or calls anyone a scammer, and it tells you when it couldn&apos;t read
-          everything.
-        </p>
-        <div className={styles.honestLinks}>
-          <Link href="/how-it-works#limits" className="link">What it can&apos;t tell you</Link>
-          <CoinGeckoCredit />
-        </div>
+        <Link href="/how-it-works#limits" className={`link ${styles.after}`}>What it can&apos;t tell you</Link>
       </section>
     </>
   );

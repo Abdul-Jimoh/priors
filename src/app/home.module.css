@@ -14,32 +14,46 @@
 .examples { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
 .exampleList { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.sectionTitle { max-width: 14ch; }
+.section { margin-top: clamp(112px, 14vw, 200px); }
+.after { display: inline-block; margin-top: 28px; }
 
-.steps { margin-top: clamp(96px, 12vw, 160px); }
-.stepList { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
-.stepList li { padding: 28px 28px 8px 0; display: grid; gap: 12px; align-content: start; }
-.stepList li + li { padding-left: 28px; border-left: 1px solid var(--line); }
-.stepNo { font-family: var(--display); font-size: 64px; letter-spacing: -0.05em; line-height: 1; color: var(--faint); }
+/* Outcomes, in three bands */
+.bands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.band { background: var(--card); border: 1px solid var(--line-soft); border-radius: 24px; padding: 28px; display: grid; align-content: start; gap: 22px; }
+.bandBar { display: flex; gap: 4px; }
+.bandBar span { flex: 1; height: 6px; border-radius: 6px; }
+.bandName { font-size: 24px; letter-spacing: -0.03em; }
+.bandList { list-style: none; margin: 0; padding: 0; display: grid; }
+.bandList li { display: grid; grid-template-columns: 14px 1fr; gap: 12px; align-items: baseline; padding: 16px 0; border-top: 1px solid var(--line-soft); }
+.bandList strong { font-weight: 600; font-size: 16px; }
+.bandList p { font-size: 15px; color: var(--muted); margin-top: 4px; }
+@media (max-width: 960px) { .bands { grid-template-columns: 1fr; } }
+
+/* Ways in, as rows */
+.ways { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.ways li { border-bottom: 1px solid var(--line); }
+.way {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) minmax(0, 1.2fr) 48px; gap: 24px; align-items: center;
+  padding: 32px 8px; text-decoration: none; color: var(--ink);
+  transition: background-color .3s ease, padding .4s cubic-bezier(.2,.8,.2,1);
+}
+.way:hover { background: var(--card); padding-left: 24px; padding-right: 24px; }
+.wayNo { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.wayTitle { font-family: var(--display); font-size: clamp(24px, 2.6vw, 36px); letter-spacing: -0.035em; line-height: 1.05; }
+.wayText { color: var(--muted); font-size: 16px; }
+.wayArrow { justify-self: end; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; transition: background-color .3s ease, color .3s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+.way:hover .wayArrow { background: var(--ink); color: var(--paper); border-color: var(--ink); transform: rotate(-45deg); }
 @media (max-width: 860px) {
-  .stepList { grid-template-columns: 1fr; }
-  .stepList li + li { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+  .way { grid-template-columns: 40px 1fr 44px; row-gap: 8px; padding: 24px 0; }
+  .way:hover { padding-left: 0; padding-right: 0; }
+  .wayText { grid-column: 2; grid-row: 2; }
+  .wayArrow { grid-column: 3; grid-row: 1; }
 }
 
-.fates { margin-top: clamp(96px, 12vw, 160px); display: grid; grid-template-columns: 1fr 1.4fr; gap: 56px; align-items: start; }
-.fatesIntro { display: grid; gap: 20px; position: sticky; top: 100px; }
-.fateGrid { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; border-top: 1px solid var(--line); }
-.fateGrid li { display: grid; grid-template-columns: 18px 1fr; gap: 14px; padding: 18px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
-.fateGrid p { font-size: 15px; margin-top: 2px; }
-@media (max-width: 860px) { .fates { grid-template-columns: 1fr; } .fatesIntro { position: static; } }
-
-.ways { margin-top: clamp(96px, 12vw, 160px); }
-.wayGrid { margin-top: 40px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-.way { padding: 28px; text-decoration: none; display: grid; gap: 12px; align-content: start; min-height: 240px; transition: transform 0.2s ease, border-color 0.2s ease; }
-.way:hover { transform: translateY(-3px); border-color: var(--ink); }
-.wayNo { font-family: var(--display); font-weight: 600; font-size: 15px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; margin-bottom: 40px; }
-@media (max-width: 860px) { .wayGrid { grid-template-columns: 1fr; } .way { min-height: 0; } .wayNo { margin-bottom: 8px; } }
-
-.honest { margin-top: clamp(96px, 12vw, 160px); border-top: 1px solid var(--ink); padding-top: 40px; display: grid; gap: 24px; }
-.honestText { font-family: var(--display); font-size: clamp(26px, 3vw, 38px); letter-spacing: -0.03em; line-height: 1.15; max-width: 26ch; }
-.honestLinks { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+/* Promises */
+.promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.promise { border-radius: 24px; padding: 32px 28px; background: var(--ink); color: var(--paper); display: grid; align-content: start; gap: 14px; min-height: 280px; }
+.promise h3 { font-size: 26px; letter-spacing: -0.03em; margin-top: auto; }
+.promise p { color: color-mix(in srgb, var(--paper) 70%, transparent); font-size: 16px; }
+.promiseMark { font-family: var(--mono); font-size: 13px; color: color-mix(in srgb, var(--paper) 55%, transparent); margin-bottom: 56px; }
+@media (max-width: 960px) { .promises { grid-template-columns: 1fr; } .promise { min-height: 0; } .promiseMark { margin-bottom: 16px; } }
