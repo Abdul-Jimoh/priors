@@ -105,7 +105,8 @@ export function LaunchField({ record }: { record: HeroRecord }) {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [settled, setSettled] = useState(false);
-  const [hover, setHover] = useState<{ x: number; y: number; dot: Dot } | null>(null);
+  const [hover, setHover] = useState<Dot | null>(null);
+  const tip = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
     const el = canvas.current!;
@@ -114,6 +115,8 @@ export function LaunchField({ record }: { record: HeroRecord }) {
     const colors = dots.map((d) => rgbOf(d.color, box));
     const state = { line: reduce ? 1 : 0, gather: reduce ? 1 : 0 };
     const mouse = { x: -1e4, y: -1e4 };
+    // The dot under the pointer: it holds still while hovered, and the label follows it.
+    let hovered = -1;
     let w = 0, h = 0, dpr = 1, raf = 0, start = performance.now();
 
     const gl = el.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true });
@@ -175,19 +178,19 @@ export function LaunchField({ record }: { record: HeroRecord }) {
         let x = (d.line[0] + (d.home[0] - d.line[0]) * go) * w;
         let y = (d.line[1] + (d.home[1] - d.line[1]) * go) * h;
         if (!reduce) {
-          const drift = d.fate ? 1.2 : 5;
+          const drift = i === hovered ? 0 : d.fate ? 1.2 : 5;
           x += Math.sin(t * 0.5 + d.seed * 40) * drift * go;
           y += Math.cos(t * 0.4 + d.seed * 30) * drift * go;
           const dx = x - mouse.x, dy = y - mouse.y, dist = Math.hypot(dx, dy);
-          if (dist < 80 && dist > 0.01) {
-            const push = (1 - dist / 80) ** 2 * 16;
+          if (i !== hovered && dist < 80 && dist > 0.01) {
+            const push = (1 - dist / 80) ** 2 * 10;
             x += (dx / dist) * push;
             y += (dy / dist) * push;
           }
         }
         const o = i * 7;
         data[o] = x; data[o + 1] = y;
-        data[o + 2] = d.size * (0.4 + 0.6 * appear) * (d.fate ? 1 : 1 + (1 - go) * 0.6);
+        data[o + 2] = d.size * (0.4 + 0.6 * appear) * (d.fate ? 1 : 1 + (1 - go) * 0.6) * (i === hovered ? 1.6 : 1);
         data[o + 3] = colors[i][0]; data[o + 4] = colors[i][1]; data[o + 5] = colors[i][2];
         // On the timeline every launch looks alike; colour comes in as it reaches its outcome.
         data[o + 6] = appear * (d.fate ? 0.5 + 0.5 * go : d.alpha + (1 - go) * 0.35);
@@ -197,6 +200,10 @@ export function LaunchField({ record }: { record: HeroRecord }) {
         }
       }
       draw();
+      if (hovered >= 0 && tip.current) {
+        tip.current.style.left = `${data[hovered * 7]}px`;
+        tip.current.style.top = `${data[hovered * 7 + 1]}px`;
+      }
       if (!reduce) raf = requestAnimationFrame(frame);
     };
 
@@ -226,15 +233,23 @@ export function LaunchField({ record }: { record: HeroRecord }) {
     const onMove = (e: PointerEvent) => {
       const r = box.getBoundingClientRect();
       mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-      let best: { i: number; d: number } | null = null;
+      if (state.gather < 0.98) return;
+      const near = (i: number) => Math.hypot(data[i * 7] - mouse.x, data[i * 7 + 1] - mouse.y);
+      // Keep the current dot until the pointer is clearly away from it, so the label doesn't flicker between neighbours.
+      if (hovered >= 0 && near(hovered) < 22) return;
+      let best = -1, bestD = 16;
       for (let i = 0; i < dots.length; i++) {
         if (!dots[i].fate) continue;
-        const dd = Math.hypot(data[i * 7] - mouse.x, data[i * 7 + 1] - mouse.y);
-        if (dd < 14 && (!best || dd < best.d)) best = { i, d: dd };
+        const dd = near(i);
+        if (dd < bestD) { best = i; bestD = dd; }
       }
-      setHover(best && state.gather > 0.98 ? { x: data[best.i * 7], y: data[best.i * 7 + 1], dot: dots[best.i] } : null);
+      if (best !== hovered) {
+        hovered = best;
+        setHover(best >= 0 ? dots[best] : null);
+        if (reduce) frame(performance.now());
+      }
     };
-    const onLeave = () => { mouse.x = mouse.y = -1e4; setHover(null); };
+    const onLeave = () => { mouse.x = mouse.y = -1e4; hovered = -1; setHover(null); };
     box.addEventListener('pointermove', onMove);
     box.addEventListener('pointerleave', onLeave);
 
@@ -267,11 +282,9 @@ export function LaunchField({ record }: { record: HeroRecord }) {
             </li>
           ))}
         </ul>
-        {hover && (
-          <span className={styles.tip} style={{ left: hover.x, top: hover.y }}>
-            {hover.dot.symbol ? `${hover.dot.symbol}: ` : ''}{FATES.find((f) => f.fate === hover.dot.fate)?.label.toLowerCase()}
-          </span>
-        )}
+        <span ref={tip} className={styles.tip} hidden={!hover}>
+          {hover ? `${hover.symbol ? `${hover.symbol}: ` : ''}${FATES.find((f) => f.fate === hover.fate)?.label.toLowerCase()}` : ''}
+        </span>
       </div>
       <figcaption className={styles.caption}>
         <span>
