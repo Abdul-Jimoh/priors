@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Inter_Tight, JetBrains_Mono } from 'next/font/google';
+import { Geist, Inter_Tight, JetBrains_Mono } from 'next/font/google';
 import Link from 'next/link';
 import { CoinGeckoCredit } from '@/components/identity';
 import { Reveals } from '@/components/Reveals';
@@ -8,7 +8,7 @@ import { SmoothScroll } from '@/components/SmoothScroll';
 import './globals.css';
 
 const display = Inter_Tight({ subsets: ['latin'], variable: '--font-display', weight: ['500', '600'] });
-const body = Inter({ subsets: ['latin'], variable: '--font-body', axes: ['opsz'] });
+const body = Geist({ subsets: ['latin'], variable: '--font-body' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', weight: ['400', '500'] });
 
 const site = process.env.SITE_URL && URL.canParse(process.env.SITE_URL) ? new URL(process.env.SITE_URL) : undefined;

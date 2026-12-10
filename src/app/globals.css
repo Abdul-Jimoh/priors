@@ -43,8 +43,7 @@ body {
   font-family: var(--body);
   font-size: 17px;
   line-height: 1.55;
-  letter-spacing: -0.011em;
-  font-optical-sizing: auto;
+  letter-spacing: -0.006em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
