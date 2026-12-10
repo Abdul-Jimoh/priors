@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>.f{fill:#b9b2a4}.i{fill:#161513}@media (prefers-color-scheme:dark){.f{fill:#6e6a61}.i{fill:#f5f2eb}}</style>
+  <circle class="f" cx="4.5" cy="24" r="2.2"/>
+  <circle class="f" cx="10" cy="19.5" r="3"/>
+  <circle class="i" cx="16" cy="14.5" r="3.8" opacity=".55"/>
+  <circle class="i" cx="23" cy="9.5" r="6"/>
+</svg>
