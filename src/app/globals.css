@@ -76,18 +76,6 @@ h3 { font-size: 22px; line-height: 1.2; letter-spacing: -0.02em; }
 p { margin: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Header and footer */
-.site-footer { margin-top: 140px; border-top: 1px solid var(--line); padding: 48px 0 32px; }
-.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; font-size: 15px; }
-.footer-grid h4 { margin: 0 0 12px; font-weight: 500; font-size: 13px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
-.footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.footer-grid a { text-decoration: none; color: var(--ink-soft); }
-.footer-wordmark {
-  font-family: var(--display); font-weight: 600; letter-spacing: -0.07em; line-height: 0.8;
-  font-size: clamp(96px, 22vw, 300px); color: var(--paper-deep); margin-top: 56px; user-select: none;
-}
-@media (max-width: 720px) { .footer-grid { grid-template-columns: 1fr; } }
-
 /* Controls */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -126,6 +114,8 @@ p { margin: 0; }
 
 .attribution { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); text-decoration: none; }
 .attribution:hover { color: var(--ink); }
+.attribution-logo { gap: 10px; }
+.attribution-logo img { height: 24px; width: auto; }
 
 /* Token pictures and wallet seals */
 .avatar { flex: none; border-radius: 50%; overflow: hidden; background: var(--paper-deep); display: grid; place-items: center; }

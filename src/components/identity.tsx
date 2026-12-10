@@ -47,10 +47,22 @@ export function WalletSeal({ address, size = 40 }: { address: string; size?: num
 
 export const short = (a: string) => `${a.slice(0, 4)}…${a.slice(-4)}`;
 
-/** CoinGecko's attribution, as its attribution guide words it for on-chain data, wherever that data is shown. */
-export function CoinGeckoCredit({ className }: { className?: string }) {
+/**
+ * CoinGecko's attribution, wherever its data is shown. The text form uses the attribution guide's wording; the logo
+ * form uses the official combination mark from CoinGecko's brand kit, unmodified (public/brand/), dark or light.
+ */
+export function CoinGeckoCredit({ className, logo, onDark }: { className?: string; logo?: boolean; onDark?: boolean }) {
+  const href = 'https://www.coingecko.com/en/api/?utm_source=priors&utm_medium=referral';
+  if (logo)
+    return (
+      <a className={`attribution attribution-logo ${className ?? ''}`} href={href} target="_blank" rel="noopener">
+        <span>Data powered by</span>
+        {/* eslint-disable-next-line @next/next/no-img-element -- a fixed brand asset, served as-is */}
+        <img src={onDark ? '/brand/coingecko-lockup-white.svg' : '/brand/coingecko-lockup.svg'} alt="CoinGecko API" width={110} height={24} />
+      </a>
+    );
   return (
-    <a className={`attribution ${className ?? ''}`} href="https://www.coingecko.com/en/api/?utm_source=priors&utm_medium=referral" target="_blank" rel="noopener">
+    <a className={`attribution ${className ?? ''}`} href={href} target="_blank" rel="noopener">
       Powered by CoinGecko API
     </a>
   );
