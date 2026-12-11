@@ -1,8 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CoinGeckoCredit, short, TokenAvatar, WalletSeal } from '@/components/identity';
+import { revealIn } from '@/components/Reveals';
+import { SectionHead } from '@/components/SectionHead';
 import type { CheckResult } from '@/lib/check';
 import { fmtDuration, RULES, type Fate } from '@/lib/fates/classify';
 import type { Launch } from '@/lib/record';
@@ -20,9 +22,14 @@ const ago = (s: number | null) => (s ? `${fmtDuration(Date.now() / 1000 - s)} ag
 
 export function RecordView({ result, cached }: { result: CheckResult; cached: boolean }) {
   const r = result.record;
-  const isToken = result.kind === 'token';
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!root.current || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = revealIn(root.current);
+    return () => ctx.revert();
+  }, []);
   return (
-    <div className={styles.record}>
+    <div className={styles.record} ref={root}>
       <Header result={result} />
       {!result.wallet || !r ? (
         <section className="page" style={{ marginTop: 56 }}>
@@ -38,7 +45,6 @@ export function RecordView({ result, cached }: { result: CheckResult; cached: bo
       ) : (
         <>
           <Verdict result={result} />
-          {isToken && r.token?.fate && <ThisToken launch={r.token} />}
           <Wall result={result} />
           {result.cluster && <Ties cluster={result.cluster} wallet={result.wallet} />}
           <Method result={result} cached={cached} />
@@ -54,20 +60,57 @@ function Header({ result }: { result: CheckResult }) {
   const isToken = result.kind === 'token';
   const launch = result.deployer?.launch ?? null;
   const name = p?.name ?? null;
+  const own = result.record?.token?.fate ? result.record.token : null;
+  const hasLinks = isToken && p && (p.websites.length > 0 || p.twitter || p.telegram);
   return (
     <section className={`page ${styles.header}`}>
-      <p className="eyebrow">{isToken ? 'Token' : 'Wallet'}</p>
-      <div className={styles.identity}>
-        {isToken ? <TokenAvatar imageUrl={p?.imageUrl ?? null} label={p?.symbol ?? name} size={88} /> : <WalletSeal address={result.input} size={88} />}
-        <div className={styles.identityText}>
-          <h1 className={styles.name}>{isToken ? name ?? short(result.input) : `Wallet ${short(result.input)}`}</h1>
-          {isToken && p?.symbol && <p className={styles.symbol}>{p.symbol}</p>}
+      <div className={styles.headGrid}>
+        <div className={styles.identityCol} data-reveal>
+          <p className={styles.kicker}>{isToken ? 'Token' : 'Wallet'}</p>
+          <div className={styles.identity}>
+            {isToken ? <TokenAvatar imageUrl={p?.imageUrl ?? null} label={p?.symbol ?? name} size={84} /> : <WalletSeal address={result.input} size={84} />}
+            <div className={styles.identityText}>
+              <h1 className={styles.name}>{isToken ? name ?? short(result.input) : `Wallet ${short(result.input)}`}</h1>
+              {isToken && p?.symbol && <p className={styles.symbol}>{p.symbol}</p>}
+            </div>
+          </div>
           <Copyable text={result.input} />
+          {isToken && p?.description && <p className={styles.description}>{p.description}</p>}
+          {hasLinks && (
+            <div className={styles.linksRow}>
+              <p className={styles.links}>
+                {p.websites.slice(0, 2).map((w) => (
+                  <a key={w} href={w} target="_blank" rel="noopener nofollow" className="link">{hostOf(w)}</a>
+                ))}
+                {p.twitter && <a href={`https://x.com/${p.twitter}`} target="_blank" rel="noopener nofollow" className="link">@{p.twitter} on X</a>}
+                {p.telegram && <a href={`https://t.me/${p.telegram}`} target="_blank" rel="noopener nofollow" className="link">Telegram</a>}
+              </p>
+              <p className={styles.linksNote}>Links as the token lists them; not checked by Priors.</p>
+            </div>
+          )}
         </div>
+
+        {isToken && result.wallet && (
+          <aside className={styles.launcher} data-reveal data-delay="0.1">
+            <p className={styles.kicker}>Launched by</p>
+            <div className={styles.launcherWho}>
+              <WalletSeal address={result.wallet} size={52} />
+              <div>
+                <strong>Wallet {short(result.wallet)}</strong>
+                <span className="muted">{launch ? `On ${LAUNCHPADS[launch.launchpad]}, ${date(launch.blockTime)}` : 'Named by CoinGecko as the developer'}</span>
+              </div>
+            </div>
+            <p className={styles.launcherLinks}>
+              {launch && <a className="link" href={`${EXPLORER}/tx/${launch.signature}`} target="_blank" rel="noopener">The launch transaction</a>}
+              <a className="link" href={`${EXPLORER}/address/${result.wallet}`} target="_blank" rel="noopener">The wallet on Solana Explorer</a>
+            </p>
+            {own && <ThisToken launch={own} />}
+          </aside>
+        )}
       </div>
 
       {isToken && p && (
-        <ul className={styles.facts}>
+        <ul className={styles.facts} data-reveal data-delay="0.15">
           {p.holders !== null && <Fact label="Holders" value={p.holders.toLocaleString('en-US')} />}
           {p.mintAuthority !== undefined && (
             <Fact label="New supply" value={p.mintAuthority === null ? 'Fixed: nobody can mint more' : `${who(p.mintAuthority)} can still mint more`} />
@@ -77,39 +120,6 @@ function Header({ result }: { result: CheckResult }) {
           )}
           {p.developerHoldingPct !== null && <Fact label="Developer holds" value={`${p.developerHoldingPct.toFixed(p.developerHoldingPct < 1 ? 2 : 1)}% of supply`} />}
         </ul>
-      )}
-      {isToken && p && (p.websites.length > 0 || p.twitter || p.telegram) && (
-        <p className={styles.links}>
-          {p.websites.slice(0, 2).map((w) => (
-            <a key={w} href={w} target="_blank" rel="noopener nofollow" className="link">{hostOf(w)}</a>
-          ))}
-          {p.twitter && <a href={`https://x.com/${p.twitter}`} target="_blank" rel="noopener nofollow" className="link">@{p.twitter} on X</a>}
-          {p.telegram && <a href={`https://t.me/${p.telegram}`} target="_blank" rel="noopener nofollow" className="link">Telegram</a>}
-        </p>
-      )}
-      {isToken && p && (p.websites.length > 0 || p.twitter || p.telegram) && <p className={styles.linksNote}>Links as the token lists them; not checked by Priors.</p>}
-      {isToken && p?.description && <p className={styles.description}>{p.description}</p>}
-      {isToken && p && <CoinGeckoCredit className={styles.credit} />}
-
-      {isToken && result.wallet && (
-        <div className={styles.launcher}>
-          <WalletSeal address={result.wallet} size={44} />
-          <div>
-            <p>
-              Launched by {short(result.wallet)}
-              {launch && <> on {LAUNCHPADS[launch.launchpad]}, {date(launch.blockTime)}</>}
-            </p>
-            <p className="muted" style={{ fontSize: 15 }}>
-              {launch ? (
-                <a className="link" href={`${EXPLORER}/tx/${launch.signature}`} target="_blank" rel="noopener">See the launch transaction</a>
-              ) : (
-                'Named by CoinGecko as the developer'
-              )}
-              {' · '}
-              <a className="link" href={`${EXPLORER}/address/${result.wallet}`} target="_blank" rel="noopener">The wallet on Solana Explorer</a>
-            </p>
-          </div>
-        </div>
       )}
       {result.deployer?.note && <p className={styles.note}>{result.deployer.note}</p>}
     </section>
@@ -122,8 +132,8 @@ const who = (a: string) => (a === 'someone' ? 'Someone' : short(a));
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <li>
-      <span className="faint">{label}</span>
-      <span>{value}</span>
+      <span className={styles.factLabel}>{label}</span>
+      <span className={styles.factValue}>{value}</span>
     </li>
   );
 }
@@ -147,26 +157,54 @@ function Verdict({ result }: { result: CheckResult }) {
   const r = result.record!;
   const fell = r.fates['collapsed-within-a-day'] + r.fates['liquidity-pulled'];
   const judgedPast = r.judged - r.fates['too-new'];
+  const counts = FATES.map((f) => ({ ...f, n: r.fates[f.fate] })).filter((f) => f.n > 0);
+  // The first sentence leads in large type; the rest of the summary reads as a paragraph under it.
+  const split = r.summary.match(/^(.+?[.!?])\s+(.+)$/s);
+  const [lead, rest] = split ? [split[1], split[2]] : [r.summary, null];
   return (
     <section className={`page ${styles.verdictBlock}`} aria-labelledby="verdict">
-      <p id="verdict" className="eyebrow">The launcher&apos;s record</p>
-      <p className={styles.verdict}>{r.summary}</p>
-      <div className={styles.stats}>
-        <Stat value={r.launches.length.toLocaleString('en-US')} label={r.launches.length === 1 ? 'launch found' : 'launches found'} />
-        <Stat value={judgedPast > 0 ? `${fell} of ${judgedPast}` : '—'} label={`fell ${Math.round((1 - RULES.collapseFraction) * 100)}% in a day or lost their liquidity`} />
-        <Stat value={r.medianActiveSeconds !== null ? fmtDuration(r.medianActiveSeconds) : '—'} label="typical time until trading stopped" />
-        <Stat value={r.scan.transactions.toLocaleString('en-US')} label={r.scan.complete ? 'transactions read: the whole history' : 'latest transactions read'} />
+      <div className={styles.panel} data-reveal>
+        <div className={styles.panelTop}>
+          <p id="verdict" className={styles.panelKicker}>The launcher&apos;s record</p>
+          <CoinGeckoCredit logo onDark className={styles.panelCredit} />
+        </div>
+        <div className={styles.verdictText}>
+          <p className={styles.verdict}>{lead}</p>
+          {rest && <p className={styles.verdictRest}>{rest}</p>}
+        </div>
+        {counts.length > 0 && (
+          <div className={styles.panelBar}>
+            <div className={styles.bar} role="img" aria-label={counts.map((c) => `${c.n} ${c.label}`).join(', ')}>
+              {counts.map((c) => (
+                <span key={c.fate} style={{ flexGrow: c.n, background: c.color }} />
+              ))}
+            </div>
+            <ul className={styles.barKey}>
+              {counts.map((c) => (
+                <li key={c.fate}>
+                  <span className="fate-dot" style={{ background: c.color }} />
+                  {c.n} {c.label.toLowerCase()}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div className={styles.stats}>
+          <Stat value={r.launches.length.toLocaleString('en-US')} label={r.launches.length === 1 ? 'launch found' : 'launches found'} />
+          <Stat value={judgedPast > 0 ? `${fell} of ${judgedPast}` : '—'} label={`fell ${Math.round((1 - RULES.collapseFraction) * 100)}% in a day or lost their liquidity`} />
+          <Stat value={r.medianActiveSeconds !== null ? fmtDuration(r.medianActiveSeconds) : '—'} label="typical time until trading stopped" />
+          <Stat value={r.scan.transactions.toLocaleString('en-US')} label={r.scan.complete ? 'transactions read: the whole history' : 'latest transactions read'} />
+        </div>
+        {!r.scan.complete && (
+          <p className={styles.panelNote}>
+            This wallet is very busy, so we read its latest {r.scan.transactions.toLocaleString('en-US')} transactions
+            {r.scan.oldest ? `, back to ${date(r.scan.oldest)}` : ''}. Launches older than that aren&apos;t counted here.
+          </p>
+        )}
+        {r.likelyService && (
+          <p className={styles.panelNote}>Most of these launches were signed for other wallets, so this looks like a launch service or bot rather than one person launching tokens.</p>
+        )}
       </div>
-      {!r.scan.complete && (
-        <p className={styles.note}>
-          This wallet is very busy, so we read its latest {r.scan.transactions.toLocaleString('en-US')} transactions
-          {r.scan.oldest ? `, back to ${date(r.scan.oldest)}` : ''}. Launches older than that aren&apos;t counted here.
-        </p>
-      )}
-      {r.likelyService && (
-        <p className={styles.note}>Most of these launches were signed for other wallets, so this looks like a launch service or bot rather than one person launching tokens.</p>
-      )}
-      <CoinGeckoCredit className={styles.credit} />
     </section>
   );
 }
@@ -175,7 +213,7 @@ function Stat({ value, label }: { value: string; label: string }) {
   return (
     <div className={styles.stat}>
       <span className={styles.statValue}>{value}</span>
-      <span className="muted">{label}</span>
+      <span className={styles.statLabel}>{label}</span>
     </div>
   );
 }
@@ -184,12 +222,13 @@ function ThisToken({ launch }: { launch: Launch }) {
   const f = launch.fate!;
   const info = fateInfo(f.fate);
   return (
-    <section className="page" style={{ marginTop: 40 }}>
-      <div className={`card ${styles.thisToken}`} style={{ borderColor: info.color }}>
-        <span className="pill" style={{ background: info.color, color: '#fff' }}>This token: {f.headline}</span>
-        <p>{f.because}</p>
-      </div>
-    </section>
+    <div className={styles.thisToken} style={{ ['--fate' as string]: info.color }}>
+      <p className={styles.thisHead}>
+        <span className="fate-dot" style={{ background: info.color }} />
+        This token: {f.headline}
+      </p>
+      <p className={styles.thisBecause}>{f.because}</p>
+    </div>
   );
 }
 
@@ -207,21 +246,12 @@ function Wall({ result }: { result: CheckResult }) {
 
   return (
     <section className={`page ${styles.wall}`} aria-labelledby="wall">
-      <div className={styles.sectionHead}>
-        <h2 id="wall">Everything it launched{r.scan.complete ? '' : ' that we read'}.</h2>
-        <p className="muted">
-          Newest first. Each card is one token, judged by the same rules. Tap an outcome to show only those.
-          {unjudged > 0 && ` ${unjudged} older ${unjudged === 1 ? 'launch was' : 'launches were'} found but not judged, to keep the check quick.`}
-        </p>
-      </div>
-
-      {judged.length > 0 && (
-        <div className={styles.bar} role="img" aria-label={counts.map((c) => `${c.n} ${c.label}`).join(', ')}>
-          {counts.map((c) => (
-            <span key={c.fate} style={{ flexGrow: c.n, background: c.color }} />
-          ))}
-        </div>
-      )}
+      <SectionHead
+        id="wall"
+        kicker="Every launch"
+        title={`Everything it launched${r.scan.complete ? '' : ' that we read'}.`}
+        lede={`Newest first. Each card is one token, judged by the same rules. Tap an outcome to show only those.${unjudged > 0 ? ` ${unjudged} older ${unjudged === 1 ? 'launch was' : 'launches were'} found but not judged, to keep the check quick.` : ''}`}
+      />
       <div className={styles.legend}>
         <button type="button" className={`chip plain ${filter === null ? styles.on : ''}`} onClick={() => { setFilter(null); setShown(PAGE); }}>
           All {judged.length}
@@ -244,9 +274,6 @@ function Wall({ result }: { result: CheckResult }) {
           Show all {list.length}
         </button>
       )}
-      <p style={{ marginTop: 20 }}>
-        <CoinGeckoCredit />
-      </p>
     </section>
   );
 }
@@ -256,7 +283,7 @@ function LaunchCard({ launch: l, isThis }: { launch: Launch; isThis: boolean }) 
   const info = fateInfo(f.fate);
   const label = l.face?.name ?? short(l.mint);
   return (
-    <li className={`${styles.launch} ${isThis ? styles.isThis : ''}`}>
+    <li className={`${styles.launch} ${isThis ? styles.isThis : ''}`} style={{ ['--fate' as string]: info.color }}>
       <div className={styles.launchTop}>
         <TokenAvatar imageUrl={l.face?.imageUrl ?? null} label={l.face?.symbol ?? l.face?.name ?? l.mint} size={44} tint={info.color} />
         <div className={styles.launchName}>
@@ -287,8 +314,11 @@ function Method({ result, cached }: { result: CheckResult; cached: boolean }) {
     <section className={`page ${styles.method}`} aria-labelledby="method">
       <details>
         <summary>
-          <h2 id="method">How we worked this out</h2>
-          <span className="muted">Every number above, and where it came from</span>
+          <span>
+            <h2 id="method">How we worked this out</h2>
+            <span className="muted">Every number above, and where it came from</span>
+          </span>
+          <span className={styles.plus} aria-hidden />
         </summary>
         <ol className={styles.methodList}>
           <li>

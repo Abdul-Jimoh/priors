@@ -2,6 +2,7 @@
 
 /* eslint-disable @next/next/no-img-element -- the card is generated on request */
 import { useEffect, useState } from 'react';
+import { SectionHead } from '@/components/SectionHead';
 import type { CheckResult } from '@/lib/check';
 import styles from './check.module.css';
 
@@ -21,11 +22,8 @@ export function Share({ result }: { result: CheckResult }) {
 
   return (
     <section className={`page ${styles.share}`} aria-labelledby="share">
-      <div className={styles.sectionHead}>
-        <h2 id="share">Share what you found.</h2>
-        <p className="muted">The link opens this record. On X it shows as the card below, and people can run their own check from it.</p>
-      </div>
-      <div className={styles.shareBody}>
+      <SectionHead id="share" kicker="Share" title="Share what you found." lede="The link opens this record. On X it shows as this card, and people can run their own check from it." />
+      <div className={styles.shareBody} data-reveal>
         <img className={styles.cardPreview} src={`/check/${result.input}/opengraph-image`} alt={`Priors card for ${name}`} width={1200} height={630} />
         <div className={styles.shareActions}>
           <button type="button" className="btn" onClick={() => copy(url, 'link')} disabled={!url}>

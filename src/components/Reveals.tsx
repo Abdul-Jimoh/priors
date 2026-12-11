@@ -20,33 +20,41 @@ export function Reveals() {
       root.classList.add('revealed');
       return;
     }
-    const ctx = gsap.context(() => {
-      const items = gsap.utils.toArray<HTMLElement>('[data-reveal]');
-      for (const el of items) {
-        const words = el.dataset.reveal === 'words';
-        const targets = words ? el.querySelectorAll('.w > span') : el;
-        const above = el.getBoundingClientRect().top < window.innerHeight;
-        gsap.set(el, { autoAlpha: 1 });
-        gsap.fromTo(
-          targets,
-          words ? { yPercent: 110 } : { y: 28, autoAlpha: 0 },
-          {
-            ...(words ? { yPercent: 0 } : { y: 0, autoAlpha: 1 }),
-            duration: words ? 1.1 : 0.9,
-            ease: 'expo.out',
-            stagger: words ? 0.06 : 0,
-            delay: above ? Number(el.dataset.delay ?? 0) : 0,
-            scrollTrigger: above ? undefined : { trigger: el, start: 'top 88%', once: true },
-            // Once the words are up, drop the masks so nothing at a glyph's edge can be cut off.
-            onComplete: words ? () => el.querySelectorAll<HTMLElement>('.w').forEach((w) => (w.style.overflow = 'visible')) : undefined,
-          },
-        );
-      }
-    });
+    const ctx = revealIn(document.body);
     root.classList.add('revealed');
     return () => ctx.revert();
   }, [pathname]);
   return null;
+}
+
+/**
+ * Animates the marked elements inside `scope`. Exported so content that mounts after the page (a finished record) can
+ * bring its own sections in the same way; returns a context whose revert() undoes it.
+ */
+export function revealIn(scope: Element) {
+  return gsap.context(() => {
+    const items = gsap.utils.toArray<HTMLElement>('[data-reveal]', scope);
+    for (const el of items) {
+      const words = el.dataset.reveal === 'words';
+      const targets = words ? el.querySelectorAll('.w > span') : el;
+      const above = el.getBoundingClientRect().top < window.innerHeight;
+      gsap.set(el, { autoAlpha: 1 });
+      gsap.fromTo(
+        targets,
+        words ? { yPercent: 110 } : { y: 28, autoAlpha: 0 },
+        {
+          ...(words ? { yPercent: 0 } : { y: 0, autoAlpha: 1 }),
+          duration: words ? 1.1 : 0.9,
+          ease: 'expo.out',
+          stagger: words ? 0.06 : 0,
+          delay: above ? Number(el.dataset.delay ?? 0) : 0,
+          scrollTrigger: above ? undefined : { trigger: el, start: 'top 88%', once: true },
+          // Once the words are up, drop the masks so nothing at a glyph's edge can be cut off.
+          onComplete: words ? () => el.querySelectorAll<HTMLElement>('.w').forEach((w) => (w.style.overflow = 'visible')) : undefined,
+        },
+      );
+    }
+  }, scope);
 }
 
 /** A heading's words, each in its own mask so `data-reveal="words"` can raise them in turn. */

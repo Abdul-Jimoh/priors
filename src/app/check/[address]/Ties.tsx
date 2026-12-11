@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { short, WalletSeal } from '@/components/identity';
+import { SectionHead } from '@/components/SectionHead';
 import type { CheckResult } from '@/lib/check';
 import type { Relation } from '@/lib/links/cluster';
 import styles from './check.module.css';
@@ -24,10 +25,7 @@ export function Ties({ cluster, wallet }: { cluster: Cluster; wallet: string }) 
   const stops = cluster.stops;
   return (
     <section className={`page ${styles.ties}`} aria-labelledby="ties">
-      <div className={styles.sectionHead}>
-        <h2 id="ties">Wallets tied to it.</h2>
-        <p className="muted">{cluster.summary}</p>
-      </div>
+      <SectionHead id="ties" kicker="Tied wallets" title="Wallets tied to it." lede={cluster.summary} />
       <div className={styles.tiesBody}>
         <TieMap wallet={wallet} cluster={cluster} />
         <div>
@@ -63,7 +61,7 @@ export function Ties({ cluster, wallet }: { cluster: Cluster; wallet: string }) 
           )}
           {stops.length > 0 && (
             <>
-              <h3 style={{ marginTop: 32 }}>Where the trail stops</h3>
+              <h3 className={styles.tieHead}>Where the trail stops</h3>
               <ul className={styles.tieList}>
                 {stops.map((s) => (
                   <li key={s.wallet}>
@@ -104,7 +102,7 @@ function TieMap({ wallet, cluster }: { wallet: string; cluster: Cluster }) {
     return { x: c + radius * Math.cos(a), y: c + radius * Math.sin(a) };
   };
   return (
-    <figure className={styles.map}>
+    <figure className={styles.map} data-reveal>
       <svg viewBox={`0 0 ${W} ${W}`} role="img" aria-label={`The launcher and ${nodes.length} tied wallets`}>
         <circle cx={c} cy={c} r={132} fill="none" stroke="var(--line)" strokeDasharray="2 6" />
         {nodes.map((n, i) => {

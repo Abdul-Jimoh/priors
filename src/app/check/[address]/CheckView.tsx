@@ -105,25 +105,28 @@ function Working({ address, state, elapsed, retry }: { address: string; state: S
 
   return (
     <section className={`page ${styles.working}`} aria-live="polite">
-      <p className="eyebrow">Looking up {short}</p>
-      {state.phase === 'error' ? (
-        <>
-          <h1 className={`display ${styles.workingTitle}`}>That didn&apos;t finish.</h1>
-          <p className={styles.workingLede}>{state.error}</p>
-          <button className="btn" style={{ marginTop: 28 }} onClick={retry}>Try again</button>
-        </>
-      ) : (
-        <>
-          <h1 className={`display ${styles.workingTitle}`}>{state.phase === 'queued' ? 'You’re in line.' : 'Reading the record…'}</h1>
-          <p className={styles.workingLede}>
-            {state.phase === 'queued'
-              ? state.ahead === 0
-                ? 'Yours starts next. It begins on its own; keep this page open.'
-                : `${state.ahead} ${state.ahead === 1 ? 'check is' : 'checks are'} ahead of yours. It starts on its own; keep this page open.`
-              : 'Most checks take under a minute. A launcher with a long history can take two or three; the result is saved, so nobody waits twice.'}
-          </p>
-        </>
-      )}
+      <div className={styles.workingText}>
+        <p className={styles.kicker}>Looking up {short}</p>
+        {state.phase === 'error' ? (
+          <>
+            <h1 className={`display ${styles.workingTitle}`}>That didn&apos;t finish.</h1>
+            <p className={styles.workingLede}>{state.error}</p>
+            <button className="btn" style={{ marginTop: 28 }} onClick={retry}>Try again</button>
+          </>
+        ) : (
+          <>
+            <h1 className={`display ${styles.workingTitle}`}>{state.phase === 'queued' ? 'You’re in line.' : 'Reading the record…'}</h1>
+            <p className={styles.workingLede}>
+              {state.phase === 'queued'
+                ? state.ahead === 0
+                  ? 'Yours starts next. It begins on its own; keep this page open.'
+                  : `${state.ahead} ${state.ahead === 1 ? 'check is' : 'checks are'} ahead of yours. It starts on its own; keep this page open.`
+                : 'Most checks take under a minute. A launcher with a long history can take two or three; the result is saved, so nobody waits twice.'}
+            </p>
+          </>
+        )}
+        <p className={styles.elapsed}>{elapsed > 0 ? `${elapsed} seconds so far` : '\u00a0'}</p>
+      </div>
 
       <ol className={styles.stepper}>
         {STEPS.map((s, i) => {
@@ -140,7 +143,6 @@ function Working({ address, state, elapsed, retry }: { address: string; state: S
           );
         })}
       </ol>
-      <p className="faint" style={{ marginTop: 24, fontSize: 14 }}>{elapsed > 0 ? `${elapsed} seconds so far` : ' '}</p>
     </section>
   );
 }
