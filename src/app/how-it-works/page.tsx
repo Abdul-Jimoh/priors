@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { DocNav } from '@/components/DocNav';
 import { CoinGeckoCredit } from '@/components/identity';
+import { Words } from '@/components/Reveals';
 import { RULES } from '@/lib/fates/classify';
 import { FUNDING_SIBLING_WINDOW, SERVICE_PARTNERS } from '@/lib/links/cluster';
 import { MIN_FUNDING_SOL } from '@/lib/links/funding';
@@ -15,27 +17,37 @@ export const metadata: Metadata = {
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
+const SECTIONS = [
+  { id: 'launcher', label: 'Who launched it' },
+  { id: 'launches', label: 'What else they launched' },
+  { id: 'rules', label: 'What happened to each' },
+  { id: 'ties', label: 'Tied wallets' },
+  { id: 'blink', label: 'Using it from X' },
+  { id: 'limits', label: "What it can't tell you" },
+];
+const no = (id: string) => String(SECTIONS.findIndex((x) => x.id === id) + 1).padStart(2, '0');
+
 export default function HowItWorks() {
   return (
     <article className={`page ${styles.article}`}>
-      <p className="eyebrow">How it works</p>
-      <h1 className={`display ${styles.title}`}>Every number, and where it comes from.</h1>
-      <p className={styles.lede}>
-        Priors only uses public data: the Solana blockchain, and CoinGecko&apos;s market data for Solana tokens. The same rules apply to every token, and they&apos;re all on
-        this page.
-      </p>
+      <header className={styles.head}>
+        <p className={styles.kicker} data-reveal data-intro>How it works</p>
+        <h1 className={`display ${styles.title}`} data-reveal="words" data-intro>
+          <Words text="Every number, and where it comes from." />
+        </h1>
+        <p className={styles.lede} data-reveal data-intro data-delay="0.3">
+          Priors only uses public data: the Solana blockchain, and CoinGecko&apos;s market data for Solana tokens. The same rules apply to every token, and they&apos;re all
+          on this page.
+        </p>
+      </header>
 
-      <nav className={styles.toc} aria-label="On this page">
-        <a href="#launcher">1. Who launched it</a>
-        <a href="#launches">2. What else they launched</a>
-        <a href="#rules">3. What happened to each</a>
-        <a href="#ties">4. Tied wallets</a>
-        <a href="#blink">5. Using it from X</a>
-        <a href="#limits">6. What it can&apos;t tell you</a>
-      </nav>
+      <div className={styles.layout}>
+      <DocNav items={SECTIONS} />
+      <div className={styles.content}>
 
       <section id="launcher" className={styles.section}>
-        <h2>1. Who launched it</h2>
+        <p className={styles.secNo}>{no('launcher')}</p>
+        <h2>Who launched it</h2>
         <div className={styles.body}>
           <p>
             Every Solana token starts with a transaction that creates it. Priors reads the token&apos;s first transactions and finds that one. It names the wallet that
@@ -53,7 +65,8 @@ export default function HowItWorks() {
       </section>
 
       <section id="launches" className={styles.section}>
-        <h2>2. What else they launched</h2>
+        <p className={styles.secNo}>{no('launches')}</p>
+        <h2>What else they launched</h2>
         <div className={styles.body}>
           <p>
             Priors reads that wallet&apos;s transactions, newest first, and picks out every token launch it signed or paid for. For very busy wallets it reads the latest
@@ -68,7 +81,8 @@ export default function HowItWorks() {
       </section>
 
       <section id="rules" className={styles.section}>
-        <h2>3. What happened to each</h2>
+        <p className={styles.secNo}>{no('rules')}</p>
+        <h2>What happened to each</h2>
         <div className={styles.body}>
           <p>
             For each past token, Priors reads CoinGecko&apos;s on-chain data: its pools, its minute and hour price candles, and when liquidity was added or removed.
@@ -76,12 +90,12 @@ export default function HowItWorks() {
           </p>
           <ol className={styles.rules}>
             {FATES.filter((f) => f.fate !== 'not-tracked').map((f) => (
-              <li key={f.fate}>
-                <span className="fate-dot" style={{ background: f.color }} />
-                <div>
-                  <strong>{f.label}</strong>
-                  <p className="muted">{f.meaning}</p>
-                </div>
+              <li key={f.fate} style={{ ['--fate' as string]: f.color }}>
+                <strong>
+                  <span className="fate-dot" style={{ background: f.color }} />
+                  {f.label}
+                </strong>
+                <p className="muted">{f.meaning}</p>
               </li>
             ))}
           </ol>
@@ -101,7 +115,8 @@ export default function HowItWorks() {
       </section>
 
       <section id="ties" className={styles.section}>
-        <h2>4. Tied wallets</h2>
+        <p className={styles.secNo}>{no('ties')}</p>
+        <h2>Tied wallets</h2>
         <div className={styles.body}>
           <p>Priors links wallets only through transactions you can open yourself. Each tie shows its evidence.</p>
           <ul className={styles.list}>
@@ -119,7 +134,8 @@ export default function HowItWorks() {
       </section>
 
       <section id="blink" className={styles.section}>
-        <h2>5. Using it from X</h2>
+        <p className={styles.secNo}>{no('blink')}</p>
+        <h2>Using it from X</h2>
         <div className={styles.body}>
           <p>
             Priors is also a Solana Action, or &ldquo;Blink&rdquo;. When a Priors link is shared on X, Blink-aware wallets and extensions show it as a card with a
@@ -133,7 +149,8 @@ export default function HowItWorks() {
       </section>
 
       <section id="limits" className={styles.section}>
-        <h2>6. What it can&apos;t tell you</h2>
+        <p className={styles.secNo}>{no('limits')}</p>
+        <h2>What it can&apos;t tell you</h2>
         <div className={styles.body}>
           <ul className={styles.list}>
             <li><strong>Who owns a wallet.</strong> Wallets are pseudonymous. A record is about a wallet, not a person, and one person can use many wallets.</li>
@@ -143,9 +160,11 @@ export default function HowItWorks() {
             <li><strong>Every possible link.</strong> Wallets tied through exchanges, or through many hops, aren&apos;t followed. Some technical accounts that co-sign launches could appear as ties.</li>
             <li><strong>Launchpads it doesn&apos;t read yet.</strong> Tokens from other launchpads may show &ldquo;launcher not found&rdquo;, or follow CoinGecko&apos;s listed developer.</li>
           </ul>
-          <p className="muted">Priors is research, not financial advice.</p>
+          <p className={styles.callout}>Priors is research, not financial advice.</p>
         </div>
       </section>
+      </div>
+      </div>
     </article>
   );
 }

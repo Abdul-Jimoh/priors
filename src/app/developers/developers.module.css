@@ -1,4 +1,5 @@
 .code {
-  margin: 0; padding: 18px 20px; background: var(--ink); color: var(--paper); border-radius: var(--radius-sm);
-  font-family: var(--mono); font-size: 13px; line-height: 1.6; overflow-x: auto; white-space: pre;
+  margin: 0; padding: 20px 24px; background: var(--ink); color: var(--paper); border-radius: 18px;
+  font-family: var(--mono); font-size: 13px; line-height: 1.65; overflow-x: auto; white-space: pre;
 }
+.endpoint { display: block; width: fit-content; margin-bottom: 8px; padding: 4px 10px; border-radius: 8px; background: var(--paper-deep); color: var(--ink); font-family: var(--mono); font-size: 13px; }

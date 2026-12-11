@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { DocNav } from '@/components/DocNav';
+import { Words } from '@/components/Reveals';
 import { MAX_RUNNING, RESULT_TTL_MS } from '@/lib/checks';
 import { MAX_LISTED, MAX_PRICED } from '@/lib/holdings';
 import { BLINK_WAIT_MS } from '@/lib/blink';
@@ -12,21 +14,33 @@ export const metadata: Metadata = {
 
 const EXAMPLE = 'CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump';
 
+const SECTIONS = [
+  { id: 'check', label: 'Check a token or wallet' },
+  { id: 'holdings', label: 'Wallet holdings' },
+  { id: 'actions', label: 'Solana Action (Blink)' },
+  { id: 'run', label: 'Run it yourself' },
+];
+const no = (id: string) => String(SECTIONS.findIndex((x) => x.id === id) + 1).padStart(2, '0');
+
 export default function Developers() {
   return (
     <article className={`page ${styles.article}`}>
-      <p className="eyebrow">Developers</p>
-      <h1 className={`display ${styles.title}`}>The same checks, over HTTP.</h1>
-      <p className={styles.lede}>Everything the site shows comes from these endpoints. No key is needed to call a running Priors; to run your own, you need a CoinGecko API key and a Solana RPC.</p>
+      <header className={styles.head}>
+        <p className={styles.kicker} data-reveal data-intro>Developers</p>
+        <h1 className={`display ${styles.title}`} data-reveal="words" data-intro>
+          <Words text="The same checks, over HTTP." />
+        </h1>
+        <p className={styles.lede} data-reveal data-intro data-delay="0.3">
+          Everything the site shows comes from these endpoints. No key is needed to call a running Priors; to run your own, you need a CoinGecko API key and a Solana RPC.
+        </p>
+      </header>
 
-      <nav className={styles.toc} aria-label="On this page">
-        <a href="#check">Check a token or wallet</a>
-        <a href="#holdings">Wallet holdings</a>
-        <a href="#actions">Solana Action (Blink)</a>
-        <a href="#run">Run it yourself</a>
-      </nav>
+      <div className={styles.layout}>
+      <DocNav items={SECTIONS} />
+      <div className={styles.content}>
 
       <section id="check" className={styles.section}>
+        <p className={styles.secNo}>{no('check')}</p>
         <h2>Check a token or wallet</h2>
         <div className={styles.body}>
           <pre className={dev.code}>GET /api/check/{'{address}'}</pre>
@@ -52,6 +66,7 @@ export default function Developers() {
       </section>
 
       <section id="holdings" className={styles.section}>
+        <p className={styles.secNo}>{no('holdings')}</p>
         <h2>Wallet holdings</h2>
         <div className={styles.body}>
           <pre className={dev.code}>GET /api/holdings/{'{wallet}'}?max=20</pre>
@@ -68,20 +83,22 @@ export default function Developers() {
       </section>
 
       <section id="actions" className={styles.section}>
+        <p className={styles.secNo}>{no('actions')}</p>
         <h2>Solana Action (Blink)</h2>
         <div className={styles.body}>
           <p>Priors follows the Solana Actions spec v2.4. It never returns a transaction: the button runs the check and the answer comes back as the next card.</p>
           <ul className={styles.list}>
-            <li><span className="mono" style={{ display: 'block' }}>GET /api/actions/check</span>A card asking for an address.</li>
-            <li><span className="mono" style={{ display: 'block' }}>GET /api/actions/check/{'{address}'}</span>A card for one token.</li>
-            <li><span className="mono" style={{ display: 'block' }}>POST /api/actions/check/{'{address}'}</span>Runs the check and answers within {BLINK_WAIT_MS / 1000} seconds with the record&apos;s summary, or how far it got and a &ldquo;Check again&rdquo; button. The check keeps running after the answer.</li>
-            <li><span className="mono" style={{ display: 'block' }}>GET /actions.json</span>Maps /check/* pages to the Action, so a shared link unfurls as a Blink.</li>
+            <li><span className={dev.endpoint}>GET /api/actions/check</span>A card asking for an address.</li>
+            <li><span className={dev.endpoint}>GET /api/actions/check/{'{address}'}</span>A card for one token.</li>
+            <li><span className={dev.endpoint}>POST /api/actions/check/{'{address}'}</span>Runs the check and answers within {BLINK_WAIT_MS / 1000} seconds with the record&apos;s summary, or how far it got and a &ldquo;Check again&rdquo; button. The check keeps running after the answer.</li>
+            <li><span className={dev.endpoint}>GET /actions.json</span>Maps /check/* pages to the Action, so a shared link unfurls as a Blink.</li>
           </ul>
           <p>Every response carries the spec&apos;s CORS headers, X-Action-Version: 2.4 and X-Blockchain-Ids for Solana mainnet.</p>
         </div>
       </section>
 
       <section id="run" className={styles.section}>
+        <p className={styles.secNo}>{no('run')}</p>
         <h2>Run it yourself</h2>
         <div className={styles.body}>
           <pre className={dev.code}>{`git clone <repo> && cd priors
@@ -90,13 +107,15 @@ cp .env.example .env.local   # then fill in the values below
 npm run dev                  # http://localhost:3000
 npm test                     # offline tests over recorded real data`}</pre>
           <ul className={styles.list}>
-            <li><span className="mono" style={{ display: 'block' }}>COINGECKO_API_KEY</span>A CoinGecko Pro API key (on-chain endpoints).</li>
-            <li><span className="mono" style={{ display: 'block' }}>SOLANA_RPC_URL</span>A Solana mainnet RPC that serves full transaction history (Helius works).</li>
-            <li><span className="mono" style={{ display: 'block' }}>CACHE_DB_URL, CACHE_DB_TOKEN</span>Optional; a libSQL/Turso database for the cache. Without them a local file is used.</li>
-            <li><span className="mono" style={{ display: 'block' }}>SITE_URL</span>Optional; the public address of the site, for share cards and Blink links.</li>
+            <li><span className={dev.endpoint}>COINGECKO_API_KEY</span>A CoinGecko Pro API key (on-chain endpoints).</li>
+            <li><span className={dev.endpoint}>SOLANA_RPC_URL</span>A Solana mainnet RPC that serves full transaction history (Helius works).</li>
+            <li><span className={dev.endpoint}>CACHE_DB_URL, CACHE_DB_TOKEN</span>Optional; a libSQL/Turso database for the cache. Without them a local file is used.</li>
+            <li><span className={dev.endpoint}>SITE_URL</span>Optional; the public address of the site, for share cards and Blink links.</li>
           </ul>
         </div>
       </section>
+      </div>
+      </div>
     </article>
   );
 }
