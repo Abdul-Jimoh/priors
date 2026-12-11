@@ -14,7 +14,7 @@
 .examples { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
 .exampleList { display: flex; flex-wrap: wrap; gap: 10px; }
 
-.section { margin-top: clamp(112px, 14vw, 200px); }
+.section { margin-top: clamp(88px, 10vw, 144px); }
 .after { display: inline-block; margin-top: 28px; }
 
 /* Outcomes, in three bands */
