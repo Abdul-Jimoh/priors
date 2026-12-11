@@ -14,8 +14,8 @@ export default async function WalletPage({ params }: Props) {
   const { address } = await params;
   if (!isSolanaAddress(address)) {
     return (
-      <section className="page" style={{ padding: '96px 0' }}>
-        <h1 className="display" style={{ fontSize: 'clamp(40px, 6vw, 72px)' }}>That isn&apos;t a Solana wallet address.</h1>
+      <section className="page" style={{ padding: 'clamp(32px, 5vw, 72px) 0 96px', minHeight: '60vh' }}>
+        <h1 className="display" style={{ fontSize: 'clamp(44px, 6vw, 88px)', maxWidth: '14ch' }}>That isn&apos;t a Solana wallet address.</h1>
         <p style={{ marginTop: 20 }}>
           <Link href="/wallet" className="link">Try again</Link>
         </p>

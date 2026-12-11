@@ -21,9 +21,9 @@ export default async function CheckPage({ params }: Props) {
   const { address } = await params;
   if (!isSolanaAddress(address)) {
     return (
-      <section className="page" style={{ padding: '96px 0' }}>
+      <section className="page" style={{ padding: 'clamp(32px, 5vw, 72px) 0 96px', minHeight: '60vh' }}>
         <p className="eyebrow">Look up a token</p>
-        <h1 className="display" style={{ fontSize: 'clamp(40px, 6vw, 72px)', marginTop: 16 }}>That isn&apos;t a Solana address.</h1>
+        <h1 className="display" style={{ fontSize: 'clamp(44px, 6vw, 88px)', marginTop: 16, maxWidth: '14ch' }}>That isn&apos;t a Solana address.</h1>
         <p className="muted" style={{ marginTop: 20, maxWidth: 560 }}>
           A Solana address is 32 to 44 letters and digits. Paste the token&apos;s address or a link to its page. For example:
         </p>
