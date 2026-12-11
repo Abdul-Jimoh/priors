@@ -41,12 +41,12 @@ export function HoldingsView({ address }: { address: string }) {
 
   return (
     <section className={`page ${styles.view}`}>
-      <p className="eyebrow">Wallet</p>
+      <p className={styles.kicker}>Wallet</p>
       <div className={styles.walletHead}>
-        <WalletSeal address={address} size={72} />
-        <div>
+        <WalletSeal address={address} size={84} />
+        <div className={styles.walletWho}>
           <h1 className={styles.walletName}>Wallet {short(address)}</h1>
-          <p className="mono muted" style={{ fontSize: 13, overflowWrap: 'anywhere' }}>{address}</p>
+          <p className={styles.address}>{address}</p>
         </div>
       </div>
 
@@ -56,21 +56,32 @@ export function HoldingsView({ address }: { address: string }) {
           <button className="btn" style={{ marginTop: 20 }} onClick={() => setAttempt((n) => n + 1)}>Try again</button>
         </div>
       )}
-      {loading && !data && <p className={styles.loading}>Reading the wallet&apos;s tokens and their CoinGecko prices…</p>}
+      {loading && !data && (
+        <div className={styles.loadingCard}>
+          <span className={styles.spinner} aria-hidden />
+          <p>Reading the wallet&apos;s tokens and their CoinGecko prices…</p>
+        </div>
+      )}
 
       {data && (
         <>
           <div className={styles.summary}>
-            <div>
-              <span className={styles.big}>{data.held.toLocaleString('en-US')}</span>
-              <span className="muted">different tokens held</span>
+            <div className={styles.summaryTop}>
+              <p className={styles.panelKicker}>What it holds</p>
+              <CoinGeckoCredit logo onDark className={styles.panelCredit} />
             </div>
-            <div>
-              <span className={styles.big}>{usd(total)}</span>
-              <span className="muted">what the {data.tokens.length} shown could sell for, by their markets&apos; depth</span>
+            <div className={styles.summaryStats}>
+              <div>
+                <span className={styles.big}>{data.held.toLocaleString('en-US')}</span>
+                <span className={styles.bigLabel}>different tokens held</span>
+              </div>
+              <div>
+                <span className={styles.big}>{usd(total)}</span>
+                <span className={styles.bigLabel}>what the {data.tokens.length} shown could sell for, by their markets&apos; depth</span>
+              </div>
             </div>
           </div>
-          <p className="muted" style={{ marginTop: 20, maxWidth: 720, fontSize: 15 }}>
+          <p className={styles.help}>
             Tap <strong>Who launched it?</strong> on any token to see its launcher&apos;s record. Wrapped SOL and the big stablecoins are marked; they don&apos;t need one.
             {data.unpriced > 0 && ` ${data.unpriced} more tokens weren't priced: this wallet holds more than we look up at once.`}
           </p>
@@ -95,9 +106,6 @@ export function HoldingsView({ address }: { address: string }) {
               {loading ? 'Loading…' : `Show more (${data.more} not shown)`}
             </button>
           )}
-          <p style={{ marginTop: 32 }}>
-            <CoinGeckoCredit />
-          </p>
         </>
       )}
     </section>
