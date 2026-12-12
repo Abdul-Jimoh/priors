@@ -1,4 +1,5 @@
 import type { Rpc } from './rpc';
+import { MAX_HISTORY_TXS } from '../limits';
 import { creationsBy, parseCreations, type Creation, type ParsedTx } from './creations';
 
 export interface WalkOptions {
@@ -50,7 +51,7 @@ export const FULL = { transactionDetails: 'full', encoding: 'jsonParsed', maxSup
  * most recent history.
  */
 export async function walkCreations(rpc: Rpc, wallet: string, opts: WalkOptions = {}): Promise<WalkResult> {
-  const max = opts.maxTransactions ?? 10_000;
+  const max = opts.maxTransactions ?? MAX_HISTORY_TXS;
   const pageSize = opts.pageSize ?? 100;
   const slices = Math.max(1, opts.slices ?? 4);
 

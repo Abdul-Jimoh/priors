@@ -4,6 +4,7 @@ import { DocNav } from '@/components/DocNav';
 import { CoinGeckoCredit } from '@/components/identity';
 import { Words } from '@/components/Reveals';
 import { RULES } from '@/lib/fates/classify';
+import { MAX_HISTORY_TXS } from '@/lib/limits';
 import { FUNDING_SIBLING_WINDOW, SERVICE_PARTNERS } from '@/lib/links/cluster';
 import { MIN_FUNDING_SOL } from '@/lib/links/funding';
 import { HUB_RULES } from '@/lib/links/hub';
@@ -70,7 +71,7 @@ export default function HowItWorks() {
         <div className={styles.body}>
           <p>
             Priors reads that wallet&apos;s transactions, newest first, and picks out every token launch it signed or paid for. For very busy wallets it reads the latest
-            10,000 transactions and tells you it stopped there.
+            {MAX_HISTORY_TXS.toLocaleString('en-US')} transactions and tells you it stopped there.
           </p>
           <p>
             A launch counts as theirs only if they signed it or paid for it. Wallets that merely bought into a launch in the same transaction, or that another wallet
@@ -155,7 +156,7 @@ export default function HowItWorks() {
           <ul className={styles.list}>
             <li><strong>Who owns a wallet.</strong> Wallets are pseudonymous. A record is about a wallet, not a person, and one person can use many wallets.</li>
             <li><strong>The future.</strong> A clean record doesn&apos;t make a token safe, and a poor one doesn&apos;t make it a scam. It&apos;s one more fact to weigh.</li>
-            <li><strong>Very old launches of very busy wallets.</strong> Past the latest 10,000 transactions, older launches aren&apos;t read. The record says when this happens.</li>
+            <li><strong>Very old launches of very busy wallets.</strong> Past the latest {MAX_HISTORY_TXS.toLocaleString('en-US')} transactions, older launches aren&apos;t read. The record says when this happens.</li>
             <li><strong>Tokens CoinGecko doesn&apos;t track.</strong> Without market data, a token can&apos;t be judged; it shows as &ldquo;No trading data&rdquo;.</li>
             <li><strong>Every possible link.</strong> Wallets tied through exchanges, or through many hops, aren&apos;t followed. Some technical accounts that co-sign launches could appear as ties.</li>
             <li><strong>Launchpads it doesn&apos;t read yet.</strong> Tokens from other launchpads may show &ldquo;launcher not found&rdquo;, or follow CoinGecko&apos;s listed developer.</li>
