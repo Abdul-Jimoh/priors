@@ -15,7 +15,6 @@
 .secNo { font-family: var(--mono); font-size: 13px; color: var(--muted); }
 .section h2 { font-size: clamp(32px, 3.6vw, 52px); letter-spacing: -0.045em; margin-top: 14px; max-width: 18ch; }
 .body { display: grid; gap: 18px; font-size: 17px; color: var(--ink-soft); max-width: 70ch; margin-top: 28px; }
-.body strong { color: var(--ink); }
 
 .rules { margin: 6px 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .rules li { position: relative; overflow: hidden; display: grid; gap: 8px; align-content: start; padding: 22px 22px 20px; border-radius: 20px; background: var(--card); border: 1px solid var(--line-soft); }

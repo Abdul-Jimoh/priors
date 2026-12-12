@@ -27,7 +27,7 @@
   opacity: 0; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.8,.2,1);
 }
 .field[data-settled] .labels li { opacity: 1; transform: translate(-50%, 4px); }
-.labels strong { font-weight: 600; color: var(--ink); }
+.labels strong { font-weight: 600; }
 
 .tip {
   position: absolute; transform: translate(-50%, calc(-100% - 12px));
