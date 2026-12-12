@@ -4,7 +4,8 @@ import { DocNav } from '@/components/DocNav';
 import { CoinGeckoCredit } from '@/components/identity';
 import { Words } from '@/components/Reveals';
 import { RULES } from '@/lib/fates/classify';
-import { MAX_HISTORY_TXS } from '@/lib/limits';
+import { MAX_PRICED } from '@/lib/holdings';
+import { MAX_HISTORY_TXS, RESULT_TTL_MS } from '@/lib/limits';
 import { FUNDING_SIBLING_WINDOW, SERVICE_PARTNERS } from '@/lib/links/cluster';
 import { MIN_FUNDING_SOL } from '@/lib/links/funding';
 import { HUB_RULES } from '@/lib/links/hub';
@@ -23,7 +24,9 @@ const SECTIONS = [
   { id: 'launches', label: 'What else they launched' },
   { id: 'rules', label: 'What happened to each' },
   { id: 'ties', label: 'Tied wallets' },
+  { id: 'holdings', label: 'What a wallet holds' },
   { id: 'blink', label: 'Using it from X' },
+  { id: 'save', label: 'Saving a record on Solana' },
   { id: 'limits', label: "What it can't tell you" },
 ];
 const no = (id: string) => String(SECTIONS.findIndex((x) => x.id === id) + 1).padStart(2, '0');
@@ -134,6 +137,24 @@ export default function HowItWorks() {
         </div>
       </section>
 
+      <section id="holdings" className={styles.section}>
+        <p className={styles.secNo}>{no('holdings')}</p>
+        <h2>What a wallet holds</h2>
+        <div className={styles.body}>
+          <p>
+            On <Link href="/wallet" className="link">Check a wallet</Link>, paste any Solana wallet address or connect your own. Connecting only asks the wallet for
+            its public address; nothing is signed. Priors reads the wallet&apos;s token balances from Solana, in both token programs, and prices them with
+            CoinGecko, up to {MAX_PRICED} tokens.
+          </p>
+          <p>
+            <strong>Ordered by what could actually be sold.</strong> Each token&apos;s value is capped at what its markets hold. A token priced at millions on a
+            pool holding a few dollars counts for a few dollars, so airdropped junk sinks to the bottom instead of sitting on top. When the two differ a lot,
+            the list says so.
+          </p>
+          <p>Wrapped SOL and the big stablecoins are marked. Every other token has a <strong>Who launched it?</strong> button that opens its launcher&apos;s record.</p>
+        </div>
+      </section>
+
       <section id="blink" className={styles.section}>
         <p className={styles.secNo}>{no('blink')}</p>
         <h2>Using it from X</h2>
@@ -143,13 +164,27 @@ export default function HowItWorks() {
             button. Pressing it runs the check right there and shows the record&apos;s summary. Checking needs no transaction and nothing to sign.
           </p>
           <p>
-            <strong>Saving a record on Solana</strong> is the one optional step that uses a transaction. On the record page or in the Blink, your wallet can sign a
-            memo transaction (Solana&apos;s Memo program) that writes the record&apos;s summary on chain, with when it was checked and a link back to the full
-            record. You pay only the network fee; Priors holds no keys and takes nothing.
-          </p>
-          <p>
             To share one, look up a token and use <strong>Share what you found</strong> at the bottom of its record. The Action lives at{' '}
             /api/actions/check; developers can read more on the <Link href="/developers" className="link">developers page</Link>.
+          </p>
+        </div>
+      </section>
+
+      <section id="save" className={styles.section}>
+        <p className={styles.secNo}>{no('save')}</p>
+        <h2>Saving a record on Solana</h2>
+        <div className={styles.body}>
+          <p>
+            Checking never needs a signature. Saving is the one optional step that does: at the bottom of a record, or in the Blink after a check, your wallet
+            can sign a memo transaction that writes the record&apos;s summary on Solana, using Solana&apos;s Memo program.
+          </p>
+          <p>
+            The memo says what was checked, the launcher&apos;s wallet, how many tokens it launched and what happened to the ones judged, when it was checked,
+            that the data is CoinGecko&apos;s, and a link back to the full record. It states facts about a wallet, never a label about a person.
+          </p>
+          <p>
+            Your wallet pays the network fee, and Priors holds no keys and takes nothing. A record can be saved while it&apos;s fresh, within{' '}
+            {RESULT_TTL_MS / 60_000} minutes of its check; after that, check the token again.
           </p>
         </div>
       </section>
