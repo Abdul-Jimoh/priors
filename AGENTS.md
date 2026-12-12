@@ -47,7 +47,9 @@ Without the two keys, the pages render, but checks answer with a plain error. Th
 | `src/lib/blink.ts` | The Solana Action responses (spec v2.4) |
 | `src/lib/memo.ts` | The save-on-Solana memo: its text, and the unsigned legacy transaction (one SPL Memo v2 instruction) |
 | `src/app/api/` | Routes: `check/[address]` (NDJSON), `holdings/[wallet]`, `actions/check`, `actions/save`, `actions/saved`, `actions/open`; plus `src/app/actions.json` |
-| `src/app/check/[address]/` | The record page (`CheckView`, `Record`, `Ties`, `Share`, `SaveOnSolana`) and its share image |
+| `src/app/check/[address]/` | The record page (`CheckView`, `Record`, `Ties`, `Share`, `SaveOnSolana`) and its share image. A wallet address here gives that wallet's own launch record. |
+| `src/lib/input.ts` | Reads the address out of what was pasted: a bare address, or a pump.fun, Jupiter, Birdeye, GeckoTerminal, Solscan or Solana Explorer link |
+| `src/components/useWallets.ts`, `ConnectWallet.tsx` | Finds Solana wallets through the wallet standard. Connecting reads the address only; `SaveOnSolana` uses `solana:signAndSendTransaction` |
 | `src/app/wallet/`, `how-it-works/`, `developers/` | The other pages |
 | `src/data/hero-record.json` | A real record saved by `scripts/hero-snapshot.ts`, drawn on the home page |
 | `scripts/verify/`, `scripts/research/` | The measurements behind the rules. They make real API calls; their outputs are in `test/fixtures` |
@@ -78,7 +80,7 @@ Without the two keys, the pages render, but checks answer with a plain error. Th
 
 - **No accounts.** None are needed, and none are seeded.
 - **Example tokens:** the four in the README (`src/app/page.tsx`, `EXAMPLES`) are real mainnet tokens.
-- **Example wallet:** `EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY`.
+- **Example wallets:** the three on `/wallet` (`src/app/wallet/page.tsx`, `EXAMPLES`). They are the launchers of Goatseus Maximus (`EZX7…xidY`), Gingy On Wheels (`Aqqy…16Pg`) and Marvel Coin (`CmG7…QMjc`, its on-chain creator; see `test/unit/deployer.test.ts`).
 
 ## Known limits
 
