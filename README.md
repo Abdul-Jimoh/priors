@@ -148,3 +148,7 @@ Real numbers from building and testing Priors, misses included.
 - **One server at a time.** The queue, shared runs and the limit of three checks at once all apply per server instance.
 
 Priors is research, not financial advice.
+
+## Licence
+
+[MIT](LICENSE)
