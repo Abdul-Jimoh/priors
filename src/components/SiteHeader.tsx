@@ -54,8 +54,21 @@ export function SiteHeader() {
           toggle.current?.focus();
         }
       };
+      // Any link in the sheet closes it, even one to the page already open (the pathname wouldn't change).
+      const onClick = (e: MouseEvent) => {
+        if ((e.target as Element).closest('a')) setOpen(false);
+      };
+      // Widening to the desktop layout hides the sheet, so release the scroll lock with it.
+      const wide = matchMedia('(min-width: 861px)');
+      const onWide = () => wide.matches && setOpen(false);
       window.addEventListener('keydown', onKey);
-      return () => window.removeEventListener('keydown', onKey);
+      el.addEventListener('click', onClick);
+      wide.addEventListener('change', onWide);
+      return () => {
+        window.removeEventListener('keydown', onKey);
+        el.removeEventListener('click', onClick);
+        wide.removeEventListener('change', onWide);
+      };
     }
     lenis()?.start();
     document.documentElement.style.overflow = '';
