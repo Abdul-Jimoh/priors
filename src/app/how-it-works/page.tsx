@@ -140,7 +140,12 @@ export default function HowItWorks() {
         <div className={styles.body}>
           <p>
             Priors is also a Solana Action, or &ldquo;Blink&rdquo;. When a Priors link is shared on X, Blink-aware wallets and extensions show it as a card with a
-            button. Pressing it runs the check right there and shows the record&apos;s summary, with no transaction and nothing to sign.
+            button. Pressing it runs the check right there and shows the record&apos;s summary. Checking needs no transaction and nothing to sign.
+          </p>
+          <p>
+            <strong>Saving a record on Solana</strong> is the one optional step that uses a transaction. On the record page or in the Blink, your wallet can sign a
+            memo transaction (Solana&apos;s Memo program) that writes the record&apos;s summary on chain, with when it was checked and a link back to the full
+            record. You pay only the network fee; Priors holds no keys and takes nothing.
           </p>
           <p>
             To share one, look up a token and use <strong>Share what you found</strong> at the bottom of its record. The Action lives at{' '}

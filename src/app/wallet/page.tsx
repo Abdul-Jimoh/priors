@@ -16,7 +16,7 @@ const TIPS = [
   },
   {
     title: 'Nothing to sign',
-    text: 'Connecting a wallet only reads its public address. Priors never asks for a signature or a transaction.',
+    text: 'Connecting a wallet only reads its public address. Checking what it holds never asks for a signature or a transaction.',
   },
   {
     title: 'Airdropped tokens sink to the bottom',

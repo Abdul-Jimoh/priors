@@ -86,11 +86,13 @@ export default function Developers() {
         <p className={styles.secNo}>{no('actions')}</p>
         <h2>Solana Action (Blink)</h2>
         <div className={styles.body}>
-          <p>Priors follows the Solana Actions spec v2.4. It never returns a transaction: the button runs the check and the answer comes back as the next card.</p>
+          <p>Priors follows the Solana Actions spec v2.4. Checking needs no transaction: the button runs the check and the answer comes back as the next card. The only transaction it offers is the optional save, a memo the visitor&apos;s wallet signs.</p>
           <ul className={styles.list}>
             <li><span className={dev.endpoint}>GET /api/actions/check</span>A card asking for an address.</li>
             <li><span className={dev.endpoint}>GET /api/actions/check/{'{address}'}</span>A card for one token.</li>
             <li><span className={dev.endpoint}>POST /api/actions/check/{'{address}'}</span>Runs the check and answers within {BLINK_WAIT_MS / 1000} seconds with the record&apos;s summary, or how far it got and a &ldquo;Check again&rdquo; button. The check keeps running after the answer.</li>
+            <li><span className={dev.endpoint}>POST /api/actions/save/{'{address}'}</span>With {'{"account":"<wallet>"}'}: an unsigned transaction holding one SPL Memo instruction with the stored record&apos;s summary, paid and signed by that wallet. It never runs a check; without a record finished in the last {RESULT_TTL_MS / 60_000} minutes it answers 409.</li>
+            <li><span className={dev.endpoint}>POST /api/actions/saved/{'{address}'}</span>The closing card after the memo is sent, linking the transaction on Solana Explorer.</li>
             <li><span className={dev.endpoint}>GET /actions.json</span>Maps /check/* pages to the Action, so a shared link unfurls as a Blink.</li>
           </ul>
           <p>Every response carries the spec&apos;s CORS headers, X-Action-Version: 2.4 and X-Blockchain-Ids for Solana mainnet.</p>
