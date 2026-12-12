@@ -50,3 +50,9 @@ export async function tokenFaces(mints: string[]): Promise<Map<string, TokenFace
     return new Map();
   }
 }
+
+/** A recent blockhash for a transaction the visitor's wallet will sign (the save-on-Solana memo). */
+export async function latestBlockhash(): Promise<string> {
+  const r = await shared().rpc.call<{ value: { blockhash: string } }>('getLatestBlockhash', [{ commitment: 'confirmed' }]);
+  return r.value.blockhash;
+}
