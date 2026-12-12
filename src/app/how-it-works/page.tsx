@@ -71,7 +71,7 @@ export default function HowItWorks() {
         <div className={styles.body}>
           <p>
             Priors reads that wallet&apos;s transactions, newest first, and picks out every token launch it signed or paid for. For very busy wallets it reads the latest
-            {MAX_HISTORY_TXS.toLocaleString('en-US')} transactions and tells you it stopped there.
+            {' '}{MAX_HISTORY_TXS.toLocaleString('en-US')} transactions and tells you it stopped there.
           </p>
           <p>
             A launch counts as theirs only if they signed it or paid for it. Wallets that merely bought into a launch in the same transaction, or that another wallet
