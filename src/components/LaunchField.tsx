@@ -120,40 +120,54 @@ export function LaunchField({ record }: { record: HeroRecord }) {
     const mouse = { x: -1e4, y: -1e4 };
     // The dot under the pointer: it holds still while hovered, and the label follows it.
     let hovered = -1;
+    // The loop runs only while the field is on screen.
+    let visible = false;
     let w = 0, h = 0, dpr = 1, raf = 0, start = performance.now();
 
-    const gl = el.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true });
-    const ctx = gl ? null : el.getContext('2d');
+    // WebGL can exist yet fail to build the program on some drivers. Try it on a spare canvas first, because a canvas
+    // that has handed out a WebGL context can't fall back to 2D.
+    const build = (g: WebGLRenderingContext) => {
+      const sh = (type: number, src: string) => { const s = g.createShader(type)!; g.shaderSource(s, src); g.compileShader(s); return s; };
+      const vs = sh(g.VERTEX_SHADER, VERT), fs = sh(g.FRAGMENT_SHADER, FRAG);
+      const p = g.createProgram()!;
+      g.attachShader(p, vs);
+      g.attachShader(p, fs);
+      g.linkProgram(p);
+      const ok = g.getShaderParameter(vs, g.COMPILE_STATUS) && g.getShaderParameter(fs, g.COMPILE_STATUS) && g.getProgramParameter(p, g.LINK_STATUS);
+      return ok ? p : null;
+    };
+    const probe = document.createElement('canvas').getContext('webgl');
+    const usable = !!probe && build(probe) !== null;
+    probe?.getExtension('WEBGL_lose_context')?.loseContext();
+    const gl = usable ? el.getContext('webgl', { premultipliedAlpha: true, antialias: true, alpha: true }) : null;
+    const prog = gl ? build(gl) : null;
+    const ctx = gl && prog ? null : el.getContext('2d');
     const data = new Float32Array(dots.length * 7);
     let draw: () => void;
 
-    if (gl) {
-      const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
-      const prog = gl.createProgram()!;
-      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
-      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
-      gl.linkProgram(prog);
-      gl.useProgram(prog);
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    if (gl && prog) {
+      const g = gl, program = prog;
+      g.useProgram(program);
+      const buf = g.createBuffer();
+      g.bindBuffer(g.ARRAY_BUFFER, buf);
       const attr = (name: string, size: number, offset: number) => {
-        const loc = gl.getAttribLocation(prog, name);
-        gl.enableVertexAttribArray(loc);
-        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 28, offset * 4);
+        const loc = g.getAttribLocation(program, name);
+        g.enableVertexAttribArray(loc);
+        g.vertexAttribPointer(loc, size, g.FLOAT, false, 28, offset * 4);
       };
       attr('a_pos', 2, 0); attr('a_size', 1, 2); attr('a_color', 4, 3);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      const uRes = gl.getUniformLocation(prog, 'u_res');
-      const uDpr = gl.getUniformLocation(prog, 'u_dpr');
+      g.enable(g.BLEND);
+      g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+      const uRes = g.getUniformLocation(program, 'u_res');
+      const uDpr = g.getUniformLocation(program, 'u_dpr');
       draw = () => {
-        gl.viewport(0, 0, el.width, el.height);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.uniform2f(uRes, w, h);
-        gl.uniform1f(uDpr, dpr);
-        gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
-        gl.drawArrays(gl.POINTS, 0, dots.length);
+        g.viewport(0, 0, el.width, el.height);
+        g.clearColor(0, 0, 0, 0);
+        g.clear(g.COLOR_BUFFER_BIT);
+        g.uniform2f(uRes, w, h);
+        g.uniform1f(uDpr, dpr);
+        g.bufferData(g.ARRAY_BUFFER, data, g.DYNAMIC_DRAW);
+        g.drawArrays(g.POINTS, 0, dots.length);
       };
     } else {
       draw = () => {
@@ -207,7 +221,7 @@ export function LaunchField({ record }: { record: HeroRecord }) {
         tip.current.style.left = `${data[hovered * 7]}px`;
         tip.current.style.top = `${data[hovered * 7 + 1]}px`;
       }
-      if (!reduce) raf = requestAnimationFrame(frame);
+      if (!reduce && visible) raf = requestAnimationFrame(frame);
     };
 
     const resize = () => {
@@ -223,13 +237,21 @@ export function LaunchField({ record }: { record: HeroRecord }) {
 
     let tl: gsap.core.Timeline | null = null;
     const io = new IntersectionObserver(([e]) => {
-      if (!e.isIntersecting || tl || reduce) return;
-      start = performance.now();
-      tl = gsap.timeline()
-        .to(state, { line: 1, duration: 1.6, ease: 'power2.out' })
-        .to(state, { gather: 1, duration: 2.2, ease: 'power2.inOut', onUpdate() { if (state.gather > 0.8) setSettled(true); } }, '+=0.35');
-      raf = requestAnimationFrame(frame);
-    }, { threshold: 0.25 });
+      if (reduce) return;
+      visible = e.isIntersecting;
+      if (!visible) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+        return;
+      }
+      if (!tl) {
+        start = performance.now();
+        tl = gsap.timeline()
+          .to(state, { line: 1, duration: 1.6, ease: 'power2.out' })
+          .to(state, { gather: 1, duration: 2.2, ease: 'power2.inOut', onUpdate() { if (state.gather > 0.8) setSettled(true); } }, '+=0.35');
+      }
+      if (!raf) raf = requestAnimationFrame(frame);
+    }, { threshold: [0, 0.25] });
     io.observe(box);
     if (reduce) setSettled(true);
 
