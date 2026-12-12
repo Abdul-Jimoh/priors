@@ -1,0 +1,150 @@
+# Priors
+
+**See the record behind any Solana token.** Paste a token and Priors finds the wallet that launched it. It then shows what happened to every other token that wallet launched, read from the Solana blockchain and judged with CoinGecko market data.
+
+Built for the CoinGecko API × Superteam "Long Tail" hackathon (Consumer Apps track). The project was started during the hackathon: the first commit is from 5 Dec 2026.
+
+## Try it
+
+**Live:** https://thepriors.site. There's no sign-up, and no wallet is needed.
+
+Open any of these real tokens to see a record. Each one shows a different case:
+
+| Token | What it shows |
+|---|---|
+| [Gingy On Wheels](https://thepriors.site/check/9vxvQnC42JPYTqchj6YCucRQ1qE5LymRK41F6z2Jpump) | A launcher with more than 200 tokens behind it |
+| [Goatseus Maximus](https://thepriors.site/check/CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump) | A famous token: what else did its launcher make? |
+| [Marvel Coin](https://thepriors.site/check/GgPYBUQZKYGkbuy5KwcGgEqn8SzJDPLqWB1f4tgfpump) | A launcher tied to other wallets |
+| [Fartcoin](https://thepriors.site/check/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump) | A very busy wallet, and how much of it Priors could read |
+
+- **Check what a wallet holds:** [a wallet with 463 tokens, many of them airdropped](https://thepriors.site/wallet/EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY). Connecting a wallet is optional. Pasting any address does the same thing, and nothing is ever signed.
+- **As a Blink:** [open the Priors Action on dial.to](https://dial.to/?action=solana-action:https://thepriors.site/api/actions/check), or share any `thepriors.site/check/…` link on X.
+- **First check of a token:** it takes from a few seconds to about a minute, and the page shows each step as it happens. Results are then saved for 30 minutes, so opening the same record again is instant.
+
+**Run it locally:**
+
+```bash
+git clone https://github.com/Abdul-Jimoh/priors && cd priors
+npm install
+cp .env.example .env.local   # add a CoinGecko Pro API key and a Helius RPC URL
+npm run dev                  # http://localhost:3000
+npm test                     # 262 offline tests over recorded real data; no keys needed
+```
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Home page: the search box beside a field of dots, one per token a real launcher made, grouped by what happened to each](docs/screenshots/home.png) | ![A token's record: its name, the wallet that launched it, and what happened to this token](docs/screenshots/record.png) |
+| ![The launcher's record: 244 tokens launched, 36 of the 60 most recent fell 90% within a day](docs/screenshots/record-summary.png) | ![A wallet's holdings, valued with CoinGecko prices, each with a "Who launched it?" button](docs/screenshots/holdings.png) |
+
+## The problem
+
+Anyone can launch a Solana token in a minute, and the same wallet can launch hundreds of them. A buyer looking at a new token sees a name, a picture and a price chart. They don't see that the wallet behind it has done this many times before.
+
+Here's a real case. On 10 Dec 2026, the wallet that launched the token "Gingy On Wheels" (`9vxv…pump`) had launched **231 tokens**. Priors judged its 62 newest:
+- 38 fell 90% or more within a day;
+- 20 never took off;
+- 2 faded;
+- 2 were too new to judge.
+
+Gingy On Wheels itself fell 90% within two minutes of launch. All of this is public on Solana, but it's spread across thousands of transactions that no buyer is going to read.
+
+It's common. Solidus Labs' 2025 report on Solana found that about 98.6% of tokens launched on pump.fun showed rug-pull or pump-and-dump patterns ([Solidus Labs](https://www.soliduslabs.com/reports/solana-rug-pulls-pump-dumps-crypto-compliance), [CoinDesk](https://www.coindesk.com/business/2025/05/07/98-of-tokens-on-pump-fun-have-been-rug-pulls-or-an-act-of-fraud-new-report-says)).
+
+## Why this solution
+
+The most useful fact about a new token is often what its launcher did before. That fact lives in two places:
+- Solana holds every launch the wallet ever made.
+- CoinGecko holds the market history of each of those tokens.
+
+Priors joins the two and answers one question in plain words: *what happened to this wallet's other tokens?*
+
+It states facts about wallets, never labels about people:
+- It doesn't call anyone a scammer.
+- It doesn't guess who owns a wallet.
+- It says what it couldn't read.
+
+The same written rules judge every token, so anyone can check a result.
+
+## What was built
+
+- **Token record** (`/check/<token>`). The token's details, the wallet that launched it, and a summary of that wallet's record. Below that:
+  - every launch as a card, with its outcome and the reason for it;
+  - wallets tied to the launcher by money or shared launches, each tie with the transaction that proves it;
+  - "How we worked this out", which lists every CoinGecko request behind the answer;
+  - a share card for X.
+- **Wallet holdings** (`/wallet/<address>`). The tokens a wallet holds, valued by CoinGecko and ordered by what their markets could actually pay. An airdropped token "worth" millions on an empty market sinks to the bottom. Each token has a one-tap "Who launched it?".
+- **Blink (Solana Action).** The same check inside X or any Blink-aware wallet. The button runs the check and returns the record's summary as the next card. It never returns a transaction to sign.
+- **HTTP API.** It streams a check's progress and result as NDJSON, serves wallet holdings, and backs the Action. See [/developers](https://thepriors.site/developers).
+- **[How it works](https://thepriors.site/how-it-works).** Every rule and threshold, written out, plus what Priors can't tell you.
+
+## How it was built
+
+A check runs in five steps. The page shows each one live.
+
+1. **Find who launched it.** Priors reads the token's first transactions and finds the one that created it. That transaction names the creator wallet, which must also have signed it. Priors cross-checks it against CoinGecko's listed developer and says when the two disagree.
+2. **Read the launcher's history.** Priors walks the wallet's transactions, newest first, up to the latest 10,000. It picks out every token launch the wallet signed or paid for.
+3. **Judge each past token.** Each of the 60 newest launches old enough to judge gets exactly one outcome, from its CoinGecko pools, price candles and liquidity events. The outcomes are: fell within a day, liquidity removed, never took off, faded, far below its peak, still trading, too new, or no trading data.
+4. **Find tied wallets.** Priors follows who sent the launcher its first SOL, and which wallets signed launches with it. The trail stops at exchanges and other busy hubs, so strangers aren't linked together.
+5. **Save and stream.** Results are saved for 30 minutes in SQLite (libSQL, or Turso in production), so nobody waits twice. Checks for the same token share one run, and requests stay inside CoinGecko's rate limit.
+
+**Stack:**
+- Next.js 16 and TypeScript;
+- the official `@coingecko/coingecko-typescript` SDK;
+- Solana JSON-RPC through Helius;
+- libSQL for the cache;
+- Vitest for the tests;
+- GSAP, Lenis and WebGL for the interface.
+
+### How CoinGecko API is used
+
+CoinGecko's on-chain (GeckoTerminal) data on the Pro API drives every judgement Priors makes:
+
+| Endpoint | Used for |
+|---|---|
+| `/onchain/networks/solana/tokens/{address}/info` | The token's name, picture, holders, mint and freeze authority, developer address and developer holding, shown at the top of a record. The developer address is also cross-checked against the chain. |
+| `/onchain/networks/solana/tokens/{address}/pools` | Every past token's pools, to find where it traded. |
+| `/onchain/networks/solana/pools/{pool}/ohlcv/minute` and `/hour` | Price and volume candles that decide each outcome. Minute candles cover the first day (did it fall 90% within a day?) and hour candles cover its life (is it still trading, and how far below its peak?). |
+| `/onchain/networks/solana/pools/{pool}/liquidity_events` | Liquidity added and removed, for the "liquidity removed" outcome. |
+| `/onchain/networks/solana/tokens/multi/{addresses}` | Names, pictures, prices and pool reserves, used for wallet holdings and the token cards. |
+| `/onchain/networks/solana/wallets/{wallet}/transfers` | The launcher's first incoming SOL, which leads to its funder for the tied-wallets map. |
+
+Every record lists the exact CoinGecko requests behind it, under "How we worked this out". The credit "Data powered by CoinGecko" appears with CoinGecko's official logo wherever its data is shown.
+
+### How Solana is used
+
+- **On-chain history.** Helius's `getTransactionsForAddress` reads token and wallet histories. Priors decodes the creation instructions of four launchers:
+  - pump.fun (`6EF8rr…`);
+  - Meteora Dynamic Bonding Curve (`dbcij3…`);
+  - Raydium LaunchLab (`LanMV9…`);
+  - plain SPL Token `InitializeMint`.
+
+  It checks each transaction's signers, so a launch counts against a wallet only if that wallet signed it or paid for it.
+- **Wallet holdings.** `getTokenAccountsByOwner` reads balances across both token programs (SPL Token and Token-2022).
+- **Wallet connect.** It's read-only: the page asks Phantom, Solflare or Backpack for the public address only.
+- **Solana Actions / Blinks.** These follow spec v2.4. The routes are `/api/actions/check` and `/api/actions/check/{address}`, and `/actions.json` maps shared `/check/*` links to the Action.
+- **Evidence.** Every launch, tie and funding link opens the actual transaction on Solana Explorer.
+
+## Results
+
+Real numbers from building and testing Priors, misses included.
+
+- **262 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`).
+- **A real record, checked live on 12 Dec 2026:**
+  - wallet `AqqyVx…16Pg` had launched 244 tokens;
+  - Priors read its whole history (6,589 transactions);
+  - 36 of the 60 most recent judged tokens fell 90% within a day.
+- **Check times**, measured on the development build on 9 Dec 2026: Goatseus Maximus took 9.6 s and Gingy On Wheels took 32 s. A launcher with a long history can take two or three minutes.
+- **Signed launches.** Across 6 launchers and 1,931 launches, only 2 named a wallet that didn't sign. In a sample of 40 tokens, every creator signed its own launch. Data: `test/fixtures/research/signed-launches-2026-12-08.json`.
+- **Funders.** Where both sources found one, the first funder from CoinGecko's transfers matched the one read from the chain in 25 of 25 wallets.
+
+**Misses and limits:**
+- **Very busy wallets** are read only up to their latest 10,000 transactions. Fartcoin's launcher is one, and its record says so.
+- **Unlisted tokens can't be judged.** A token CoinGecko doesn't list shows as "No trading data". In early checks, 2 of 10 brand-new tokens had no developer address on CoinGecko yet.
+- **The trades endpoint** returned data for only 2 of 20 dead tokens, because it covers recent trades only. Outcomes therefore come from candles and pool data instead.
+- **Hub rule.** The rule that stops at exchanges and other hubs was fitted on samples of 30, 42 and 44 real wallets. It errs toward stopping: a missed link only hides a tie, but a false link would tie strangers together.
+- **Supported launchpads.** Only the four above are read. Tokens from other launchpads may show "launcher not found", or follow CoinGecko's listed developer.
+- **One server at a time.** The queue, shared runs and the limit of three checks at once all apply per server instance.
+
+Priors is research, not financial advice.
