@@ -5,7 +5,7 @@ import { LogoMark } from './Logo';
 import styles from './footer.module.css';
 
 const COLUMNS = [
-  { title: 'Use it', links: [{ href: '/#look-up', label: 'Look up a token' }, { href: '/wallet', label: 'Check a wallet' }, { href: '/how-it-works#blink', label: 'Use it from X (Blink)' }] },
+  { title: 'Use it', links: [{ href: '/#look-up', label: 'Look up a token' }, { href: '/wallet', label: 'Check a wallet' }, { href: '/how-it-works#blink', label: 'Use it from X (Blink)' }, { href: '/how-it-works#save', label: 'Save on Solana' }] },
   { title: 'Learn', links: [{ href: '/how-it-works', label: 'How it works' }, { href: '/how-it-works#rules', label: 'The rules' }, { href: '/how-it-works#limits', label: "What it can't tell you" }] },
   { title: 'Build', links: [{ href: '/developers', label: 'Developers' }, { href: '/actions.json', label: 'actions.json' }] },
 ];
