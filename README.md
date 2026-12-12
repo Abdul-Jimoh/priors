@@ -12,7 +12,7 @@ Built for the CoinGecko API × Superteam "Long Tail" hackathon (Consumer Apps tr
 
 **Live:** https://thepriors.site. There's no sign-up, and no wallet is needed.
 
-Open any of these real tokens to see a record. Each one shows a different case:
+Paste a token address, or a link to its page on pump.fun, Jupiter, Birdeye, GeckoTerminal, Solscan or Solana Explorer. Or open one of these real tokens. Each shows a different case:
 
 | Token | What it shows |
 |---|---|
@@ -21,8 +21,10 @@ Open any of these real tokens to see a record. Each one shows a different case:
 | [Marvel Coin](https://thepriors.site/check/GgPYBUQZKYGkbuy5KwcGgEqn8SzJDPLqWB1f4tgfpump) | A launcher tied to other wallets |
 | [Fartcoin](https://thepriors.site/check/9BB6NFEcjBCtnNLFko2FqVQBq8HHM13kCyYcdQbgpump) | A very busy wallet, and how much of it Priors could read |
 
-- **Check what a wallet holds:** [a wallet with 463 tokens, many of them airdropped](https://thepriors.site/wallet/EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY). Connecting a wallet is optional. Pasting any address does the same thing, and nothing is ever signed.
+- **Check what a wallet holds:** on [/wallet](https://thepriors.site/wallet), paste an address, connect your wallet, or try a real example. One example is [Goatseus Maximus's launcher](https://thepriors.site/wallet/EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY), which holds 463 tokens, many of them airdropped. Checking holdings never asks for a signature.
+- **A wallet's own launch record:** paste a wallet address instead of a token, for example [Gingy On Wheels's launcher](https://thepriors.site/check/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg).
 - **As a Blink:** [open the Priors Action on dial.to](https://dial.to/?action=solana-action:https://thepriors.site/api/actions/check), or share any `thepriors.site/check/…` link on X.
+- **Save a record on Solana (optional):** at the bottom of any record, or in the Blink after a check. Your wallet signs a memo transaction and pays the network fee.
 - **First check of a token:** it takes from a few seconds to about a minute, and the page shows each step as it happens. Results are then saved for 30 minutes, so opening the same record again is instant.
 
 **Run it locally:**
@@ -73,12 +75,16 @@ The same written rules judge every token, so anyone can check a result.
 
 ## What was built
 
-- **Token record** (`/check/<token>`). The token's details, the wallet that launched it, and a summary of that wallet's record. Below that:
-  - every launch as a card, with its outcome and the reason for it;
-  - wallets tied to the launcher by money or shared launches, each tie with the transaction that proves it;
-  - "How we worked this out", which lists every CoinGecko request behind the answer;
-  - a share card for X.
-- **Wallet holdings** (`/wallet/<address>`). The tokens a wallet holds, valued by CoinGecko and ordered by what their markets could actually pay. An airdropped token "worth" millions on an empty market sinks to the bottom. Each token has a one-tap "Who launched it?".
+- **Token record** (`/check/<token>`). It accepts a token address or a link to the token's page, and it shows each step live while the check runs. The record contains:
+  - **the token:** its name, picture and holders, whether more can be minted or balances frozen, and how much the developer holds;
+  - **the launcher:** the wallet that launched the token, with the launch transaction, and the outcome of this token itself;
+  - **the summary:** the launcher's record in plain words, an outcome bar and four key numbers;
+  - **every launch** as a card with its outcome and the reason for it, filterable by outcome;
+  - **tied wallets:** wallets tied to the launcher by money or shared launches, drawn as a map, each tie with the transaction that proves it, stopping at exchanges;
+  - **"How we worked this out":** every step and every CoinGecko request behind the answer;
+  - **sharing:** a share card (copy link, post on X, download the image) and the optional save on Solana.
+- **Wallet record** (`/check/<wallet>`). Paste a wallet instead of a token to see its own launch record. Every tied wallet has a "Look up this wallet" link.
+- **Wallet holdings** (`/wallet/<address>`). Paste an address, connect a wallet (read-only), or pick a real example. The page lists the tokens the wallet holds, valued by CoinGecko and ordered by what their markets could actually pay, so an airdropped token "worth" millions on an empty market sinks to the bottom. Each token has a one-tap "Who launched it?".
 - **Blink (Solana Action).** The same check inside X or any Blink-aware wallet. The button runs the check and returns the record's summary as the next card. Checking needs no signature.
 - **Save this record on Solana.** This is optional and available on the record page and in the Blink. Your own wallet signs a memo transaction that writes the record's summary on chain: what was checked, the launcher, the outcome counts, when, and a link back. You pay only the network fee, and Priors holds no keys.
 - **HTTP API.** It streams a check's progress and result as NDJSON, serves wallet holdings, and backs the Action. See [/developers](https://thepriors.site/developers).
