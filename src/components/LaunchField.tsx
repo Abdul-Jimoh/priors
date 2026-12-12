@@ -13,6 +13,8 @@ export interface HeroRecord {
   checkedAt: number;
   created: number;
   judged: number;
+  /** Whether the launcher's whole history was read. */
+  complete: boolean;
   launches: { t: number | null; f: string | null; s: string | null }[];
 }
 
@@ -289,7 +291,7 @@ export function LaunchField({ record }: { record: HeroRecord }) {
       </div>
       <figcaption className={styles.caption}>
         <span>
-          A real record. Each dot is one of the {record.created} tokens launched by wallet {short(record.wallet)}, the
+          A real record. Each dot is one of the {record.created} tokens {record.complete ? 'launched by' : 'found in the latest transactions of'} wallet {short(record.wallet)}, the
           launcher behind the token {short(record.token)}. The {record.launches.length - unjudged} newest are coloured by what happened to them;
           the {unjudged} older ones are counted, not judged. Checked {day}.
         </span>

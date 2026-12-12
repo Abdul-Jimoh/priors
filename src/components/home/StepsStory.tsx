@@ -129,7 +129,7 @@ function Launcher({ record, on }: { record: HeroRecord; on: boolean }) {
         </span>
       </div>
       <div className={styles.txRow}>
-        <span className={styles.txKey}>Tokens this wallet launched</span>
+        <span className={styles.txKey}>{record.complete ? 'Tokens this wallet launched' : 'Launches found in its latest transactions'}</span>
         <span className={styles.count}>{count}</span>
       </div>
       <div className={styles.txRow}>

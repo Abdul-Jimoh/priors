@@ -15,6 +15,8 @@ const snapshot = {
   checkedAt: result.checkedAt,
   created: r.created,
   judged: r.judged,
+  // Whether the whole history was read; if not, the page says "found in the latest transactions" instead of "launched".
+  complete: r.scan.complete,
   // Newest first, as the record lists them: launch time and fate (null when older than the judging budget).
   launches: r.launches.map((l: { blockTime: number | null; fate: { fate: string } | null; face?: { symbol?: string | null } | null }) => ({
     t: l.blockTime,
