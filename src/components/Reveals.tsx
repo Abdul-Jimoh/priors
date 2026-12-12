@@ -41,9 +41,11 @@ export function revealIn(scope: Element) {
       gsap.set(el, { autoAlpha: 1 });
       gsap.fromTo(
         targets,
-        words ? { yPercent: 110 } : { y: 28, autoAlpha: 0 },
+        // y: 0 for words: before this runs, globals.css holds intro words down with a CSS transform, and GSAP would
+        // otherwise read that as a starting offset and keep it after the rise (seen on the production build).
+        words ? { yPercent: 110, y: 0 } : { y: 28, autoAlpha: 0 },
         {
-          ...(words ? { yPercent: 0 } : { y: 0, autoAlpha: 1 }),
+          ...(words ? { yPercent: 0, y: 0 } : { y: 0, autoAlpha: 1 }),
           duration: words ? 1.1 : 0.9,
           ease: 'expo.out',
           stagger: words ? 0.06 : 0,
