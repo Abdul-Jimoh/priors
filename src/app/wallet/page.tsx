@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { ConnectWallet } from '@/components/ConnectWallet';
+import { WalletSeal } from '@/components/identity';
 import { Words } from '@/components/Reveals';
 import { SearchBox } from '@/components/SearchBox';
 import styles from './wallet.module.css';
@@ -8,6 +10,13 @@ export const metadata: Metadata = {
   title: 'Check what a wallet holds',
   description: 'Paste a Solana wallet and see the tokens in it, valued with CoinGecko data, with a one-tap look at who launched each one.',
 };
+
+/** Real wallets: the launchers of three of the home page's example tokens (found on chain; see test/fixtures/deployer). */
+const EXAMPLES = [
+  { address: 'EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY', name: "Goatseus Maximus's launcher", shows: 'Hundreds of tokens, most of them airdropped' },
+  { address: 'AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg', name: "Gingy On Wheels's launcher", shows: 'A wallet that has launched hundreds of tokens' },
+  { address: 'CmG77oUckdgjXwTXEanL24FXwcgU1YYzVhAaRc2BQMjc', name: "Marvel Coin's launcher", shows: 'The wallet that created Marvel Coin on chain' },
+];
 
 const TIPS = [
   {
@@ -40,6 +49,17 @@ export default function WalletStart() {
         </div>
         <div data-reveal data-intro data-delay="0.55">
           <ConnectWallet />
+        </div>
+        <div className={styles.examples} data-reveal data-intro data-delay="0.65">
+          <span className="muted">Not sure where to start? Try one:</span>
+          <div className={styles.exampleList}>
+            {EXAMPLES.map((e) => (
+              <Link key={e.address} href={`/wallet/${e.address}`} className="chip" title={e.shows}>
+                <WalletSeal address={e.address} size={28} />
+                <span>{e.name}</span>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
       <ol className={styles.tips} data-reveal data-intro data-delay="0.35">

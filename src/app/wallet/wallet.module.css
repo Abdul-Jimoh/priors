@@ -9,7 +9,9 @@
 .startText { min-width: 0; }
 .title { font-size: clamp(46px, 6.4vw, 96px); max-width: 12ch; margin-top: 20px; }
 .lede { font-size: clamp(17px, 1.4vw, 20px); color: var(--ink-soft); max-width: 560px; margin-top: 24px; }
-.searchWrap { margin: 36px 0 8px; max-width: 680px; }
+.searchWrap { margin: 36px 0 4px; max-width: 680px; }
+.examples { margin-top: 36px; display: flex; flex-direction: column; gap: 12px; font-size: 15px; }
+.exampleList { display: flex; flex-wrap: wrap; gap: 10px; }
 .tips { margin: 0; padding: 0; list-style: none; display: grid; gap: 12px; }
 .tips li { display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 24px; border: 1px solid var(--line-soft); border-radius: 24px; background: var(--card); }
 .tips strong { display: block; font-family: var(--display); font-weight: 500; font-size: 20px; letter-spacing: -0.025em; line-height: 1.2; }
