@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest';
 import { holdings, holdingsResponse, MAJOR_TOKENS, MAX_LISTED, MAX_PRICED, type HoldingsDeps, type Market, type TokenBalance } from '@/lib/holdings';
 import { InvalidAddressError } from '@/lib/solana/address';
 
-// Real wallets recorded 2026-12-08 by scripts/record-holdings.ts: their token balances (Helius) and CoinGecko's
-// markets for the tokens it asked about (`asked`). GOAT's deployer receives many airdropped tokens; AqqyVx… is a serial
-// launcher. The airdropped wallet was recorded when the cap was 300, so only 300 of its 463 tokens were asked about.
+// Real wallets recorded by scripts/record-holdings.ts: their token balances (Helius) and CoinGecko's markets for the
+// tokens it asked about (`asked`). GOAT's deployer receives many airdropped tokens (recorded 2026-12-10 under the
+// 600-token cap, so all 463 of its tokens were asked about); AqqyVx… is a serial launcher (recorded 2026-12-08).
 type Recorded = { wallet: string; maxPriced: number; balances: TokenBalance[]; asked: string[]; markets: Record<string, Market> };
 const load = (prefix: string): Recorded => {
   const f = readdirSync('test/fixtures/holdings').find((x) => x.startsWith(prefix))!;
@@ -25,7 +25,7 @@ const askedOnly = (j: Recorded): Recorded => ({ ...j, balances: j.balances.filte
 
 describe('holdings of real wallets', () => {
   it('orders by what its markets could pay, so an airdropped token priced in the millions on an empty market sinks', async () => {
-    // Its 300 tokens with recorded markets (see the note at the top).
+    // Every token it was asked about, with its recorded market (see the note at the top).
     const j = askedOnly(load('airdropped-'));
     const r = await holdings(replay(j), j.wallet);
     const all = await holdings(replay(j), j.wallet, { max: 1000 });
@@ -103,7 +103,7 @@ describe('holdings rules', () => {
   });
 
   it('asks CoinGecko about every token of a real wallet holding hundreds of airdrops', async () => {
-    // GOAT's deployer held 463 distinct tokens on 2026-12-08 (test/fixtures/holdings/airdropped-…).
+    // GOAT's deployer held 463 distinct tokens on 2026-12-10 (test/fixtures/holdings/airdropped-…).
     const j = load('airdropped-');
     const held = new Set(j.balances.filter((b) => b.amount > 0).map((b) => b.mint));
     const d = deps(j.balances);
