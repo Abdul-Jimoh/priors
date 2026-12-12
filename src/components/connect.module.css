@@ -1,0 +1,5 @@
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding-left: 24px; }
+.or { font-size: 14px; color: var(--faint); }
+.note { font-size: 14px; color: var(--muted); }
+.row img { border-radius: 4px; }
+@media (max-width: 640px) { .row { padding-left: 4px; } }

@@ -1,18 +1,10 @@
 'use client';
 
-import { getWallets } from '@wallet-standard/app';
-import type { Wallet, WalletAccount } from '@wallet-standard/base';
-import { useEffect, useState } from 'react';
+import type { Wallet } from '@wallet-standard/base';
+import { useState } from 'react';
+import { connectAccount, declined, SIGN_AND_SEND, useSolanaWallets, type SignAndSend } from '@/components/useWallets';
 import { base58Encode } from '@/lib/solana/base58';
 import styles from './check.module.css';
-
-// The two wallet-standard features this needs, typed here so the page doesn't load a Solana library.
-const CONNECT = 'standard:connect';
-const SIGN_AND_SEND = 'solana:signAndSendTransaction';
-type Connect = { connect: () => Promise<{ accounts: readonly WalletAccount[] }> };
-type SignAndSend = {
-  signAndSendTransaction: (input: { account: WalletAccount; transaction: Uint8Array; chain: string }) => Promise<readonly { signature: Uint8Array }[]>;
-};
 
 type State =
   | { step: 'idle' }
@@ -21,30 +13,18 @@ type State =
   | { step: 'done'; signature: string }
   | { step: 'error'; message: string };
 
-const canSave = (w: Wallet) => w.chains.some((c) => c.startsWith('solana:')) && CONNECT in w.features && SIGN_AND_SEND in w.features;
-
 /**
  * "Save this record on Solana": the visitor's wallet signs and pays for a memo transaction holding the record's
  * summary (built by /api/actions/save, the same endpoint the Blink uses). Nothing happens without their approval.
  */
 export function SaveOnSolana({ address }: { address: string }) {
-  const [wallets, setWallets] = useState<Wallet[]>([]);
+  const wallets = useSolanaWallets(SIGN_AND_SEND);
   const [state, setState] = useState<State>({ step: 'idle' });
-
-  useEffect(() => {
-    const { get, on } = getWallets();
-    const refresh = () => setWallets(get().filter(canSave));
-    refresh();
-    const offs = [on('register', refresh), on('unregister', refresh)];
-    return () => offs.forEach((off) => off());
-  }, []);
 
   const save = async (wallet: Wallet) => {
     setState({ step: 'working', wallet: wallet.name });
     try {
-      const { accounts } = await (wallet.features[CONNECT] as Connect).connect();
-      const account = accounts.find((a) => a.chains.some((c) => c.startsWith('solana:'))) ?? accounts[0];
-      if (!account) throw new Error('The wallet did not share an account.');
+      const account = await connectAccount(wallet);
       const res = await fetch(`/api/actions/save/${address}`, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -58,7 +38,7 @@ export function SaveOnSolana({ address }: { address: string }) {
     } catch (e) {
       const message = (e as Error)?.message ?? '';
       // A wallet's "user rejected" error is not a failure worth alarming anyone about.
-      setState({ step: 'error', message: /reject|denied|cancel/i.test(message) ? 'Nothing was sent: the wallet request was declined.' : message || 'Something went wrong. Please try again.' });
+      setState({ step: 'error', message: declined(message) ? 'Nothing was sent: the wallet request was declined.' : message || 'Something went wrong. Please try again.' });
     }
   };
 

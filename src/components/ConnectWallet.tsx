@@ -1,50 +1,59 @@
 'use client';
 
+import type { Wallet } from '@wallet-standard/base';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { isSolanaAddress } from '@/lib/solana/address';
+import { connectAccount, declined, useSolanaWallets } from './useWallets';
+import styles from './connect.module.css';
 
-type Provider = { connect: () => Promise<{ publicKey: { toString(): string } }>; publicKey?: { toString(): string } | null };
-
-/** Solana wallets that inject a provider into the page (Phantom, Solflare, Backpack and wallets that copy Phantom's API). */
-function findProvider(): Provider | null {
-  const w = window as unknown as Record<string, unknown>;
-  const candidates = [(w.phantom as { solana?: unknown } | undefined)?.solana, w.solflare, (w.backpack as { solana?: unknown } | undefined)?.solana, w.solana];
-  return (candidates.find((p) => p && typeof (p as Provider).connect === 'function') as Provider | undefined) ?? null;
-}
+type State = { step: 'idle' } | { step: 'choose' } | { step: 'asking'; wallet: string } | { step: 'none' } | { step: 'failed'; message: string };
 
 /**
  * Reads the address of the visitor's wallet, nothing else: connecting asks the wallet to share its public address,
- * and Priors never asks it to sign anything. Hidden when no wallet is installed (pasting the address works everywhere).
+ * and checking what it holds never asks it to sign anything. Always shown; without a wallet it says how to go on.
  */
 export function ConnectWallet() {
   const router = useRouter();
-  const [available, setAvailable] = useState(false);
-  const [state, setState] = useState<'idle' | 'asking' | 'failed'>('idle');
-  useEffect(() => setAvailable(!!findProvider()), []);
-  if (!available) return null;
+  const wallets = useSolanaWallets();
+  const [state, setState] = useState<State>({ step: 'idle' });
 
-  async function connect() {
-    const provider = findProvider();
-    if (!provider) return;
-    setState('asking');
+  async function connect(wallet: Wallet) {
+    setState({ step: 'asking', wallet: wallet.name });
     try {
-      const { publicKey } = await provider.connect();
-      const address = publicKey.toString();
-      if (!isSolanaAddress(address)) throw new Error('not a Solana address');
+      const { address } = await connectAccount(wallet);
+      if (!isSolanaAddress(address)) throw new Error('The wallet shared an address that is not a Solana address.');
       router.push(`/wallet/${address}`);
-    } catch {
-      setState('failed');
+    } catch (e) {
+      const message = (e as Error)?.message ?? '';
+      setState({ step: 'failed', message: declined(message) ? 'The wallet didn’t share its address. You can paste it instead.' : 'That didn’t work. You can paste the address instead.' });
     }
   }
 
+  const start = () => (wallets.length === 0 ? setState({ step: 'none' }) : wallets.length === 1 ? connect(wallets[0]) : setState({ step: 'choose' }));
+
   return (
-    <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
-      <button type="button" className="btn ghost" onClick={connect} disabled={state === 'asking'}>
-        {state === 'asking' ? 'Waiting for your wallet…' : 'Use my connected wallet'}
-      </button>
-      <span className="muted" style={{ fontSize: 14 }}>
-        {state === 'failed' ? 'The wallet didn’t share its address. You can paste it instead.' : 'Only reads your address. Nothing to sign.'}
+    <div className={styles.row}>
+      <span className={styles.or}>or</span>
+      {state.step === 'choose' ? (
+        wallets.map((w) => (
+          <button key={w.name} type="button" className="btn ghost small" onClick={() => connect(w)}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- the wallet's own icon, a data URL */}
+            <img src={w.icon} alt="" width={18} height={18} />
+            {w.name}
+          </button>
+        ))
+      ) : (
+        <button type="button" className="btn ghost small" onClick={start} disabled={state.step === 'asking'}>
+          {state.step === 'asking' ? `Waiting for ${state.wallet}…` : 'Connect your wallet'}
+        </button>
+      )}
+      <span className={styles.note}>
+        {state.step === 'none'
+          ? 'No Solana wallet found in this browser. Install Phantom, Solflare or Backpack, or paste the address above.'
+          : state.step === 'failed'
+            ? state.message
+            : 'Only reads your address. Nothing to sign.'}
       </span>
     </div>
   );
