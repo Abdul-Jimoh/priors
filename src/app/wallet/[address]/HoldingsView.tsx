@@ -7,7 +7,7 @@ import type { Holding, Holdings } from '@/lib/holdings';
 import styles from '../wallet.module.css';
 
 const usd = (n: number | null) =>
-  n === null ? '—' : n >= 1 ? `$${n.toLocaleString('en-US', { maximumFractionDigits: n >= 1000 ? 0 : 2 })}` : n > 0 ? '< $1' : '$0';
+  n === null ? '—' : n >= 1 ? `$${n.toLocaleString('en-US', n >= 1000 ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : n > 0 ? '< $1' : '$0';
 const amount = (n: number) => n.toLocaleString('en-US', { maximumFractionDigits: n >= 1000 ? 0 : 4 });
 
 export function HoldingsView({ address }: { address: string }) {
