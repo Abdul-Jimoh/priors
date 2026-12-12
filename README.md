@@ -1,6 +1,10 @@
 # Priors
 
-**See the record behind any Solana token.** Paste a token and Priors finds the wallet that launched it. It then shows what happened to every other token that wallet launched, read from the Solana blockchain and judged with CoinGecko market data.
+**Who's behind this token, and what happened to their other tokens?**
+
+Paste a Solana token. Priors finds the wallet that launched it and reads that wallet's history from the blockchain. It then shows what happened to every other token the same wallet launched, judged with CoinGecko market data by written rules.
+
+Priors doesn't score how a token looks today. It shows what its launcher actually did before: *"This wallet launched 244 tokens. 36 of the 60 most recent fell 90% within a day."*
 
 Built for the CoinGecko API × Superteam "Long Tail" hackathon (Consumer Apps track). The project was started during the hackathon: the first commit is from 5 Dec 2026.
 
@@ -28,7 +32,7 @@ git clone https://github.com/Abdul-Jimoh/priors && cd priors
 npm install
 cp .env.example .env.local   # add a CoinGecko Pro API key and a Helius RPC URL
 npm run dev                  # http://localhost:3000
-npm test                     # 262 offline tests over recorded real data; no keys needed
+npm test                     # 274 offline tests over recorded real data; no keys needed
 ```
 
 ## Screenshots
@@ -75,7 +79,8 @@ The same written rules judge every token, so anyone can check a result.
   - "How we worked this out", which lists every CoinGecko request behind the answer;
   - a share card for X.
 - **Wallet holdings** (`/wallet/<address>`). The tokens a wallet holds, valued by CoinGecko and ordered by what their markets could actually pay. An airdropped token "worth" millions on an empty market sinks to the bottom. Each token has a one-tap "Who launched it?".
-- **Blink (Solana Action).** The same check inside X or any Blink-aware wallet. The button runs the check and returns the record's summary as the next card. It never returns a transaction to sign.
+- **Blink (Solana Action).** The same check inside X or any Blink-aware wallet. The button runs the check and returns the record's summary as the next card. Checking needs no signature.
+- **Save this record on Solana.** This is optional and available on the record page and in the Blink. Your own wallet signs a memo transaction that writes the record's summary on chain: what was checked, the launcher, the outcome counts, when, and a link back. You pay only the network fee, and Priors holds no keys.
 - **HTTP API.** It streams a check's progress and result as NDJSON, serves wallet holdings, and backs the Action. See [/developers](https://thepriors.site/developers).
 - **[How it works](https://thepriors.site/how-it-works).** Every rule and threshold, written out, plus what Priors can't tell you.
 
@@ -122,15 +127,16 @@ Every record lists the exact CoinGecko requests behind it, under "How we worked 
 
   It checks each transaction's signers, so a launch counts against a wallet only if that wallet signed it or paid for it.
 - **Wallet holdings.** `getTokenAccountsByOwner` reads balances across both token programs (SPL Token and Token-2022).
-- **Wallet connect.** It's read-only: the page asks Phantom, Solflare or Backpack for the public address only.
-- **Solana Actions / Blinks.** These follow spec v2.4. The routes are `/api/actions/check` and `/api/actions/check/{address}`, and `/actions.json` maps shared `/check/*` links to the Action.
+- **Wallet connect.** It's read-only on the wallet page: it asks Phantom, Solflare or Backpack for the public address only.
+- **Saving a record on chain.** One SPL Memo v2 instruction carries the record's summary (`src/lib/memo.ts`), and the visitor's wallet pays for it and signs it. On the site, it's signed through the wallet standard (`solana:signAndSendTransaction`). In the Blink, it's an Action `transaction` response, followed by a closing card that links the transaction.
+- **Solana Actions / Blinks.** These follow spec v2.4. The routes are `/api/actions/check`, `/api/actions/check/{address}`, and `/api/actions/save/{address}` for the optional memo. `/actions.json` maps shared `/check/*` links to the Action.
 - **Evidence.** Every launch, tie and funding link opens the actual transaction on Solana Explorer.
 
 ## Results
 
 Real numbers from building and testing Priors, misses included.
 
-- **262 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`).
+- **274 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
 - **A real record, checked live on 12 Dec 2026:**
   - wallet `AqqyVx…16Pg` had launched 244 tokens;
   - Priors read its whole history (6,589 transactions);
