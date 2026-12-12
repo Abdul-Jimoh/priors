@@ -94,7 +94,7 @@ describe('the Blink follows the Solana Actions spec', () => {
 });
 
 describe('checking through the Blink', () => {
-  it('a real check that finishes in time: the verdict the full page gives, with the CoinGecko credit, and no transaction', async () => {
+  it('a real check that finishes in time: the verdict the full page gives, with the CoinGecko credit, and no transaction to check', async () => {
     const checks = realChecks();
     const kept: Promise<void>[] = [];
     const res = await checkActionResponse(() => checks, ORIGIN, TOKEN.mint, (d) => kept.push(d), 10_000);
@@ -113,8 +113,10 @@ describe('checking through the Blink', () => {
     })())!;
     expect(next.title).toBe(`${TOKEN.mint.slice(0, 4)}…${TOKEN.mint.slice(-4)} was launched by Aqqy…16Pg`);
     expect(next.description).toBe(`${result.record!.summary} ${result.cluster!.summary} Powered by CoinGecko API.`);
+    // Checking never needs a signature; the one transaction button is the optional save (see memo.test).
     expect(next.links!.actions.map((l) => [l.type, l.href])).toEqual([
       ['external-link', `/api/actions/open/${TOKEN.mint}`],
+      ['transaction', `/api/actions/save/${TOKEN.mint}`],
       ['post', '/api/actions/check/{address}'],
     ]);
     expect(kept).toHaveLength(1);
