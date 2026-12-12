@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { SectionHead } from '@/components/SectionHead';
 import type { CheckResult } from '@/lib/check';
+import { SaveOnSolana } from './SaveOnSolana';
 import styles from './check.module.css';
 
 /** The research as a card: the same image people see when the link is shared, plus ways to pass it on. */
@@ -42,6 +43,7 @@ export function Share({ result }: { result: CheckResult }) {
           </a>
         </div>
       </div>
+      <SaveOnSolana address={result.input} />
     </section>
   );
 }
