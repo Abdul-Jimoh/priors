@@ -14,6 +14,8 @@ describe('check', () => {
     expect(r.deployer?.agrees).toBe(true);
     expect(r.record!.token?.mint).toBe(TOKEN.mint);
     expect(d.historyReads).toEqual([r.wallet]);
+    // The history step ends with its final counts, also when the history came from the store.
+    expect(events.filter((e) => e.stage === 'history').at(-1)).toMatchObject({ transactions: r.record!.scan.transactions, launches: r.record!.launches.length });
     expect(r.record!.created).toBeGreaterThan(100);
     // Its funder is a hub, so the trail stops there; nothing else ties it to anyone (see cluster.test).
     expect(r.cluster!.stops.map((x) => x.wallet)).toEqual(['FHpcNSe6tb2n15bAdq4BkeYWGyZKFD7yLYrH92ng7wCT']);

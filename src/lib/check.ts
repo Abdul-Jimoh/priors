@@ -70,6 +70,8 @@ export async function check(deps: CheckDeps, input: string, onProgress: (p: Prog
 
   // One read of the history serves both the record and the links.
   const history = await deps.history(wallet, (p) => onProgress({ stage: 'history', wallet, transactions: p.transactions, launches: p.creations }));
+  // The final counts, also when the history came from the store and no walk reported progress.
+  onProgress({ stage: 'history', wallet, transactions: history.transactions, launches: history.creations.length });
 
   const record = await deployerRecord(
     { walk: async () => history, listed: deps.listed, market: deps.market, now: () => Math.floor(now() / 1000) },
