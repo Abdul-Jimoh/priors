@@ -194,11 +194,12 @@ export async function checkActionResponse(
   keepAlive: (done: Promise<void>) => void = () => {},
   waitMs = BLINK_WAIT_MS,
   log: (m: string) => void = (m) => console.error(m),
+  visitor: string | null = null,
 ): Promise<Response> {
   if (!isSolanaAddress(address)) return badAddress();
   let watched: ReturnType<Checks['watch']>;
   try {
-    watched = checks().watch(address);
+    watched = checks().watch(address, visitor);
   } catch (e) {
     // A server that cannot build its clients (a missing key, an unreachable store) still answers as an Action.
     log(`blink check ${address} could not start: ${redact(String((e as Error)?.stack ?? e))}`);

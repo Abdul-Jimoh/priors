@@ -2,7 +2,7 @@ import type { Cache } from './cache';
 import type { CheckResult, Progress } from './check';
 import { isSolanaAddress } from './solana/address';
 import { RpcError, redact } from './solana/rpc';
-import { RESULT_TTL_MS } from './limits';
+import { MAX_WAITING, RESULT_TTL_MS } from './limits';
 
 /** What a visitor's page receives while a check runs, one per line of the stream. */
 export type CheckEvent =
@@ -78,12 +78,14 @@ export class Checks {
   private readonly ttlMs: number;
   private readonly maxRunning: number;
   private readonly log: (msg: string) => void;
+  private readonly admit: (visitor: string | null) => Promise<string | null>;
 
   constructor(
     private readonly runCheck: RunCheck,
     private readonly cache: Cache,
-    opts: { ttlMs?: number; maxRunning?: number; log?: (msg: string) => void } = {},
+    opts: { ttlMs?: number; maxRunning?: number; log?: (msg: string) => void; admit?: (visitor: string | null) => Promise<string | null> } = {},
   ) {
+    this.admit = opts.admit ?? (async () => null);
     this.ttlMs = opts.ttlMs ?? RESULT_TTL_MS;
     this.maxRunning = opts.maxRunning ?? MAX_RUNNING;
     this.log = opts.log ?? ((m) => console.error(m));
@@ -91,19 +93,29 @@ export class Checks {
 
   /**
    * Starts or joins the check of `input` (already a valid address). `events` replays and follows it; `done` settles once
-   * the run has finished and stored its result, so a server can keep working after the visitor leaves.
+   * the run has finished and stored its result, so a server can keep working after the visitor leaves. Only a check
+   * that starts a new run is counted against `visitor` (see admission.ts); stored results and joined runs are free.
    */
-  watch(input: string): { events: AsyncGenerator<CheckEvent>; done: Promise<void> } {
+  watch(input: string, visitor: string | null = null): { events: AsyncGenerator<CheckEvent>; done: Promise<void> } {
     const existing = this.runs.get(input);
-    const ready: Promise<{ stored: CheckResult } | { run: Run }> = existing
+    const ready: Promise<{ stored: CheckResult } | { run: Run } | { refused: string }> = existing
       ? Promise.resolve({ run: existing })
-      : this.stored(input).then((stored) =>
+      : this.stored(input).then(async (stored) => {
+          if (stored) return { stored };
           // Another visitor may have started the same check while the store was read.
-          stored ? { stored } : { run: this.runs.get(input) ?? this.start(input) },
-        );
+          const joined = this.runs.get(input);
+          if (joined) return { run: joined };
+          if (this.running >= this.maxRunning && this.waiting.length >= MAX_WAITING) {
+            return { refused: 'Priors is very busy right now. Please try again in a few minutes.' };
+          }
+          const refused = await this.admit(visitor).catch(() => null);
+          if (refused) return { refused };
+          return { run: this.runs.get(input) ?? this.start(input) };
+        });
     async function* events(): AsyncGenerator<CheckEvent> {
       const r = await ready;
       if ('stored' in r) yield { type: 'result', result: r.stored, cached: true };
+      else if ('refused' in r) yield { type: 'error', message: r.refused };
       else yield* r.run.watch();
     }
     return { events: events(), done: ready.then((r) => ('run' in r ? r.run.finished : undefined)) };
@@ -205,13 +217,14 @@ export function checkResponse(
   address: string,
   keepAlive: (done: Promise<void>) => void = () => {},
   log: (m: string) => void = (m) => console.error(m),
+  visitor: string | null = null,
 ): Response {
   if (!isSolanaAddress(address)) {
     return Response.json({ error: 'That is not a Solana token or wallet address.' }, { status: 400, headers: { 'cache-control': 'no-store' } });
   }
   let watched: ReturnType<Checks['watch']>;
   try {
-    watched = checks().watch(address);
+    watched = checks().watch(address, visitor);
   } catch (e) {
     // A server that cannot build its clients (a missing key, an unreachable store) answers in plain words, not a crash page.
     log(`check ${address} could not start: ${redact(String((e as Error)?.stack ?? e))}`);

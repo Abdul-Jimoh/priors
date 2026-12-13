@@ -1,5 +1,6 @@
 import { openCache, type Cache } from './cache';
 import { check, checkDeps } from './check';
+import { admission } from './admission';
 import { Checks } from './checks';
 import { CoinGecko } from './coingecko';
 import { holdingsDeps, type HoldingsDeps } from './holdings';
@@ -27,7 +28,7 @@ export function checks(): Checks {
   if (!checker) {
     const { cache, cg, rpc } = shared();
     const deps = checkDeps(rpc, cg, cache);
-    checker = new Checks((input, onProgress) => check(deps, input, onProgress), cache);
+    checker = new Checks((input, onProgress) => check(deps, input, onProgress), cache, { admit: admission(cache) });
   }
   return checker;
 }
