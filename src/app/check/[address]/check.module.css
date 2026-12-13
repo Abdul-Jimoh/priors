@@ -22,6 +22,8 @@
 }
 .pending { opacity: 0.42; }
 .active .stepMark { border-color: var(--ink); color: var(--ink); animation: breathe 1.6s ease-in-out infinite; }
+.failed .stepMark { border-color: var(--fate-pulled); color: var(--fate-pulled); font-family: var(--body); font-size: 16px; font-weight: 600; }
+.stepper li p.stepFailed { color: var(--fate-pulled); }
 .done .stepMark { background: var(--ink); border-color: var(--ink); color: var(--paper); font-family: var(--body); font-size: 16px; }
 .stepDetail { display: inline-block; font-size: 14px !important; color: var(--ink) !important; margin-top: 12px !important; padding: 6px 12px; border-radius: 999px; background: var(--paper-deep); font-variant-numeric: tabular-nums; }
 @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(22, 21, 19, 0.18); } 50% { box-shadow: 0 0 0 10px rgba(22, 21, 19, 0); } }

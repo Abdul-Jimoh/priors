@@ -130,12 +130,14 @@ function Working({ address, state, elapsed, retry }: { address: string; state: S
 
       <ol className={styles.stepper}>
         {STEPS.map((s, i) => {
-          const status = state.phase === 'error' ? (i <= reached ? 'done' : 'pending') : i < reached ? 'done' : i === reached ? 'active' : state.phase !== 'queued' && i === 0 && reached < 0 ? 'active' : 'pending';
+          // On an error, the step that was running failed; only the ones before it finished.
+          const status = state.phase === 'error' ? (i < Math.max(reached, 0) ? 'done' : i === Math.max(reached, 0) ? 'failed' : 'pending') : i < reached ? 'done' : i === reached ? 'active' : state.phase !== 'queued' && i === 0 && reached < 0 ? 'active' : 'pending';
           return (
             <li key={s.stage} className={styles[status]}>
-              <span className={styles.stepMark} aria-hidden>{status === 'done' ? '✓' : String(i + 1).padStart(2, '0')}</span>
+              <span className={styles.stepMark} aria-hidden>{status === 'done' ? '✓' : status === 'failed' ? '!' : String(i + 1).padStart(2, '0')}</span>
               <div>
                 <h3>{s.title}</h3>
+                {status === 'failed' && <p className={styles.stepFailed}>This step didn&apos;t finish.</p>}
                 <p className="muted">{s.explain}</p>
                 {detail(s.stage) && <p className={styles.stepDetail}>{detail(s.stage)}</p>}
               </div>
