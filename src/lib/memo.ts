@@ -25,8 +25,14 @@ export function recordMemo(r: CheckResult, origin: string): string | null {
   const judged = rec.judged > 0 ? `; of ${rec.judged} judged: ${counts.join(', ')}` : '';
   const when = new Date(r.checkedAt * 1000).toISOString().slice(0, 16).replace('T', ' ');
   const subject = r.kind === 'token' ? `Token ${r.input}, launched by wallet ${r.wallet}.` : `Wallet ${r.wallet}.`;
-  const text = `Priors record, checked ${when} UTC. ${subject} ${launched}${judged}. Data: CoinGecko API. ${origin}/check/${r.input}`;
-  return new TextEncoder().encode(text).length <= MAX_MEMO_BYTES ? text : text.slice(0, MAX_MEMO_BYTES);
+  const tail = ` Data: CoinGecko API. ${origin}/check/${r.input}`;
+  const head = `Priors record, checked ${when} UTC. ${subject} ${launched}${judged}.`;
+  const bytes = (t: string) => new TextEncoder().encode(t).length;
+  if (bytes(head + tail) <= MAX_MEMO_BYTES) return head + tail;
+  // Too long: shorten the summary, by whole characters and counting bytes, and always keep the source and the link.
+  const chars = [...head];
+  while (chars.length && bytes(chars.join('') + '…' + tail) > MAX_MEMO_BYTES) chars.pop();
+  return chars.join('') + '…' + tail;
 }
 
 /** Solana's compact-u16 length prefix. */

@@ -37,6 +37,17 @@ describe('the record memo', () => {
     expect(recordMemo(partial, ORIGIN)).toContain('in its latest 10000 transactions');
   });
 
+  it('shortens a summary that is too long by bytes, and keeps the source and the link back', async () => {
+    const r = await realResult();
+    const long: CheckResult = { ...r, input: TOKEN, record: { ...r.record!, scan: { ...r.record!.scan, complete: false, transactions: 10_000 } } };
+    const origin = `https://priors.example/${'é'.repeat(140)}`; // multi-byte characters: 280 bytes
+    const memo = recordMemo(long, origin)!;
+    expect(new TextEncoder().encode(memo).length).toBeLessThanOrEqual(MAX_MEMO_BYTES);
+    expect(memo).toContain('…');
+    expect(memo.endsWith(`${origin}/check/${TOKEN}`)).toBe(true);
+    expect(memo).toContain('Data: CoinGecko API.');
+  });
+
   it('has nothing to save when no launcher was found', async () => {
     const r = await realResult();
     expect(recordMemo({ ...r, wallet: null, record: null }, ORIGIN)).toBeNull();
