@@ -34,14 +34,22 @@
 .brand:hover .mark circle:nth-child(2) { transform: translate(-.5px, .5px); }
 .brand:hover .mark circle:nth-child(4) { transform: scale(1.08); }
 
-.links { display: flex; gap: 4px; }
+/* The links sit on their own compositing layer, and the hover pill is a pseudo-element that only fades. Painting a
+   background behind the text itself made the browser re-rasterise it at a slightly different sub-pixel position
+   inside the blurred bar: the text jittered on hover. */
+.links { display: flex; gap: 4px; transform: translateZ(0); }
 .link {
-  position: relative;
+  position: relative; isolation: isolate;
   padding: 8px 14px; border-radius: 999px;
   font-size: 15px; color: var(--ink-soft); text-decoration: none;
-  transition: background-color .2s ease, color .2s ease;
+  transition: color .2s ease;
 }
-.link:hover { background: var(--paper-deep); color: var(--ink); }
+.link::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: var(--paper-deep); opacity: 0; transition: opacity .2s ease;
+}
+.link:hover { color: var(--ink); }
+.link:hover::before { opacity: 1; }
 .link[aria-current='page'] { color: var(--ink); }
 .link[aria-current='page']::after {
   content: ''; position: absolute; left: 50%; bottom: 1px; width: 4px; height: 4px; margin-left: -2px;
