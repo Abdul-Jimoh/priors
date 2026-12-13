@@ -176,3 +176,5 @@
 .saveWallets { display: flex; flex-wrap: wrap; gap: 8px; }
 .saveDone { font-weight: 500; }
 .saveError { flex-basis: 100%; font-size: 14px; color: var(--fate-pulled); }
+.tooNew { margin-top: 24px; font-size: 15px; color: var(--muted); }
+.tooNew button { font: inherit; background: none; border: 0; padding: 0; cursor: pointer; }

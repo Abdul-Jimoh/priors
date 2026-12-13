@@ -240,7 +240,9 @@ function Wall({ result }: { result: CheckResult }) {
   const [shown, setShown] = useState(PAGE);
   const judged = useMemo(() => r.launches.filter((l) => l.fate), [r.launches]);
   const counts = useMemo(() => FATES.map((f) => ({ ...f, n: r.fates[f.fate] })).filter((f) => f.n > 0), [r.fates]);
-  const list = filter ? judged.filter((l) => l.fate!.fate === filter) : judged;
+  // In "All", tokens too new to tell fold into one line after the rest: their cards would all say the same thing.
+  const tooNew = useMemo(() => judged.filter((l) => l.fate!.fate === 'too-new'), [judged]);
+  const list = filter ? judged.filter((l) => l.fate!.fate === filter) : judged.filter((l) => l.fate!.fate !== 'too-new');
   const unjudged = r.launches.length - judged.length;
   if (r.launches.length === 0) return null;
 
@@ -250,7 +252,7 @@ function Wall({ result }: { result: CheckResult }) {
         id="wall"
         kicker="Every launch"
         title={`Everything it launched${r.scan.complete ? '' : ' that we read'}.`}
-        lede={`Newest first. Each card is one token, judged by the same rules. Tap an outcome to show only those.${unjudged > 0 ? ` ${unjudged} older ${unjudged === 1 ? 'launch was' : 'launches were'} found but not judged, to keep the check quick.` : ''}`}
+        lede={`Newest first. Each card is one token, judged by the same rules. Tap an outcome to show only those.${tooNew.length > 0 ? ` Tokens too new to tell are listed after the rest.` : ''}${unjudged > 0 ? ` ${unjudged} older ${unjudged === 1 ? 'launch was' : 'launches were'} found but not judged, to keep the check quick.` : ''}`}
       />
       <div className={styles.legend}>
         <button type="button" className={`chip plain ${filter === null ? styles.on : ''}`} onClick={() => { setFilter(null); setShown(PAGE); }}>
@@ -273,6 +275,14 @@ function Wall({ result }: { result: CheckResult }) {
         <button type="button" className="btn ghost" style={{ marginTop: 24 }} onClick={() => setShown(list.length)}>
           Show all {list.length}
         </button>
+      )}
+      {filter === null && tooNew.length > 0 && (
+        <p className={styles.tooNew}>
+          {tooNew.length === 1 ? '1 launch is' : `${tooNew.length} launches are`} too new to tell yet: launched less than a day ago.{' '}
+          <button type="button" className="link" onClick={() => { setFilter('too-new'); setShown(PAGE); }}>
+            Show {tooNew.length === 1 ? 'it' : 'them'}
+          </button>
+        </p>
       )}
     </section>
   );
