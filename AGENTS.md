@@ -78,10 +78,10 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 | Airdropped tokens priced on empty markets sink in holdings | `test/unit/holdings.test.ts`: "orders by what its markets could pay…" (fixture `airdropped-EZX7c1hA.json`) |
 | The Blink follows the Actions spec (CORS, version and chain headers) | `test/unit/blink.test.ts` |
 | `/blink` reads every response type the Action sends, and follows no link outside Priors' own Action paths | `test/unit/blinkClient.test.ts` |
-| The memo transaction is one Memo v2 instruction, paid and signed by the visitor, and fits in a transaction | `test/unit/memo.test.ts` (decoded and signed with `@solana/web3.js`) |
+| The memo transaction is one Memo v2 instruction, paid and signed by the visitor, and fits in a transaction | `test/unit/memo.test.ts` (decoded and signed with `@solana/web3.js`); a real one on mainnet: `KoeJLRFT…TUq3u8` (13 Dec 2026, linked in the README) |
 | Saving never runs a check, and needs a record stored within 30 minutes | `test/unit/memo.test.ts`: "never runs a check…" |
 | The home page's field of dots is a real record (231 launches, 62 judged, 10 Dec 2026) | `src/data/hero-record.json`, produced by `scripts/hero-snapshot.ts` |
-| Check times (9.6 s, 32 s) and the live record of 12 Dec (244 launches, 6,589 transactions) | Measured by hand on the running app. Live data changes, so these can't be reproduced offline. |
+| Check times (9.6 s, 32 s) and the live record of 13 Dec (244 launches, 6,660 transactions, 38 of 60 fell within a day) | Measured by hand on the running app. Live data changes, so these can't be reproduced offline. |
 | CoinGecko attribution wherever its data appears | `src/components/identity.tsx` (`CoinGeckoCredit`); logos in `public/brand/` are the brand-kit files, unmodified |
 
 ## Demo data

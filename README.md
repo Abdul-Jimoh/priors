@@ -4,7 +4,7 @@
 
 Paste a Solana token. Priors finds the wallet that launched it and reads that wallet's history from the blockchain. It then shows what happened to every other token the same wallet launched, judged with CoinGecko market data by written rules.
 
-Priors doesn't score how a token looks today. It shows what its launcher actually did before: *"This wallet launched 244 tokens. 36 of the 60 most recent fell 90% within a day."*
+Priors doesn't score how a token looks today. It shows what its launcher actually did before: *"This wallet launched 244 tokens. 38 of the 60 most recent fell 90% within a day."*
 
 Built for the CoinGecko API × Superteam "Long Tail" hackathon (Consumer Apps track). The project was started during the hackathon: the first commit is from 5 Dec 2026.
 
@@ -23,7 +23,7 @@ Paste a token address, or a link to its page on pump.fun, Jupiter, Birdeye, Geck
 
 - **Check what a wallet holds:** on [/wallet](https://thepriors.site/wallet), paste an address, connect your wallet, or try a real example. One example is [Goatseus Maximus's launcher](https://thepriors.site/wallet/EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY), which holds 463 tokens, many of them airdropped. Checking holdings never asks for a signature.
 - **A wallet's own launch record:** paste a wallet address instead of a token, for example [Gingy On Wheels's launcher](https://thepriors.site/check/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg).
-- **As a Blink:** [try the Blink card](https://thepriors.site/blink): the page draws the Priors Action's cards from its live API, the way a Blink viewer on X or in a wallet does. Dialect's viewer, dial.to, was paused when last checked (13 Dec 2026). Any `thepriors.site/check/…` link shared on X maps to the Action through `actions.json`.
+- **As a Blink:** [try the Blink card](https://thepriors.site/blink). The page draws the Priors Action's cards from its live API, as a Blink viewer does. On X itself, Blink cards appear only for Actions approved in Dialect's registry, and Dialect's viewer and registry were down when last checked (13 Dec 2026). So for now the Blink is used from the web; shared `thepriors.site/check/…` links already map to the Action through `actions.json`, so the cards can appear on X once a registry is back.
 - **Save a record on Solana (optional):** at the bottom of any record, or in the Blink after a check. Your wallet signs a memo transaction and pays the network fee.
 - **First check of a token:** it takes from a few seconds to about a minute, and the page shows each step as it happens. Results are then saved for 30 minutes, so opening the same record again is instant.
 
@@ -42,7 +42,7 @@ npm test                     # 297 offline tests over recorded real data; no key
 | | |
 |---|---|
 | ![Home page: the search box beside a field of dots, one per token a real launcher made, grouped by what happened to each](docs/screenshots/home.png) | ![A token's record: its name, the wallet that launched it, and what happened to this token](docs/screenshots/record.png) |
-| ![The launcher's record: 244 tokens launched, 36 of the 60 most recent fell 90% within a day](docs/screenshots/record-summary.png) | ![A wallet's holdings, valued with CoinGecko prices, each with a "Who launched it?" button](docs/screenshots/holdings.png) |
+| ![The launcher's record: 244 tokens launched, 38 of the 60 most recent fell 90% within a day](docs/screenshots/record-summary.png) | ![A wallet's holdings, valued with CoinGecko prices, each with a "Who launched it?" button](docs/screenshots/holdings.png) |
 
 ## The problem
 
@@ -144,13 +144,14 @@ Every record lists the exact CoinGecko requests behind it, under "How we worked 
 Real numbers from building and testing Priors, misses included.
 
 - **297 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
-- **A real record, checked live on 12 Dec 2026:**
+- **A real record, checked live on 13 Dec 2026:**
   - wallet `AqqyVx…16Pg` had launched 244 tokens;
-  - Priors read its whole history (6,589 transactions);
-  - 36 of the 60 most recent judged tokens fell 90% within a day.
+  - Priors read its whole history (6,660 transactions);
+  - 38 of the 60 most recent judged tokens fell 90% within a day, and 20 never took off.
 - **Check times**, measured on the development build on 9 Dec 2026: Goatseus Maximus took 9.6 s and Gingy On Wheels took 32 s. A launcher with a long history can take two or three minutes.
 - **Signed launches.** Across 6 launchers and 1,931 launches, only 2 named a wallet that didn't sign. In a sample of 40 tokens, every creator signed its own launch. Data: `test/fixtures/research/signed-launches-2026-12-08.json`.
 - **Funders.** Where both sources found one, the first funder from CoinGecko's transfers matched the one read from the chain in 25 of 25 wallets.
+- **Saved on Solana, for real.** A record saved from the live site on 13 Dec 2026 is [this mainnet transaction](https://explorer.solana.com/tx/KoeJLRFT4cCEqTeXyEhVwFvWoNAhsYVJjaVjEXd7xPFpkvjK2t2qkjWYXGf8zBp41mFXLdfePPYSMvSD7TUq3u8): one Memo v2 instruction holding the record's summary, signed and paid by the visitor's wallet.
 
 **Misses and limits:**
 - **Very busy wallets** hit the 10,000-transaction cap. Their record then covers one unbroken stretch of the latest transactions (a little over half the cap), says how far back it reaches, and doesn't count older launches. Fartcoin's launcher is one.
@@ -159,6 +160,7 @@ Real numbers from building and testing Priors, misses included.
 - **Hub rule.** The rule that stops at exchanges and other hubs was fitted on samples of 30, 42 and 44 real wallets. It errs toward stopping: a missed link only hides a tie, but a false link would tie strangers together.
 - **Supported launchpads.** Only the four above are read. Tokens from other launchpads may show "launcher not found", or follow CoinGecko's listed developer.
 - **One server at a time.** The queue, shared runs and the limit of three checks at once all apply per server instance.
+- **Limits on new checks.** To keep API spending bounded, one visitor can start 15 new checks an hour and the site 500 a day. Records already checked still open.
 
 Priors is research, not financial advice.
 
