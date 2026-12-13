@@ -102,8 +102,9 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
   const hour = h.pools.flatMap((p) => p.hour).sort((a, b) => a.t - b.t);
   const all: Candle[] = [...minute, ...hour];
 
+  // The peak, like a recovery, needs an actively traded candle: a stray trade worth cents can print any price.
   let peak: Candle | null = null;
-  for (const c of all) if (!peak || c.high > peak.high) peak = c;
+  for (const c of all) if (c.volumeUsd >= RULES.activeMinCandleUsd && (!peak || c.high > peak.high)) peak = c;
   // Current price: the latest candle of the token's most active market (highest 24h volume, then reserve).
   const main = [...h.pools].sort((a, b) => b.volume24hUsd - a.volume24hUsd || b.reserveUsd - a.reserveUsd)[0];
   let latest: Candle | null = null;
@@ -118,7 +119,7 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
   let recoveredAt: number | null = null;
   for (const { c, len } of series) {
     if (fellAt === null) {
-      running = Math.max(running, c.high);
+      if (c.volumeUsd >= RULES.activeMinCandleUsd) running = Math.max(running, c.high);
       if (running > 0 && c.close <= running * RULES.collapseFraction) fellAt = c.t + len;
     } else if (c.close > running && c.volumeUsd >= RULES.activeMinCandleUsd) {
       // A stray trade can print any price; a recovery needs a candle that was actively traded.

@@ -186,6 +186,20 @@ describe('when a fall happened', () => {
     expect(real.facts.recoveredAt).toBe(back + 3600);
   });
 
+  it('a stray trade at a wild price does not set the peak, so it cannot make a fall', () => {
+    // Steady at 1, with one candle worth cents printing 50 in the first minutes.
+    const spike: Candle = { t: T - 40 + 120, open: 1, high: 50, low: 1, close: 1, volumeUsd: RULES.activeMinCandleUsd - 0.01 };
+    const steady = [c(T - 40, 1, 1), spike, c(T - 40 + 3600, 1, 1)];
+    const r = classifyFate(h(steady, []), T, T + 3 * 86_400);
+    expect(r.facts.peakPriceUsd).toBe(1);
+    expect(r.facts.fellBelowFractionAt).toBeNull();
+    expect(r.fate).not.toBe('collapsed-within-a-day');
+    // The same spike, actively traded, is a real peak, and the fall from it counts.
+    const real = classifyFate(h([c(T - 40, 1, 1), { ...spike, volumeUsd: RULES.activeMinCandleUsd }, c(T - 40 + 3600, 1, 1)], []), T, T + 3 * 86_400);
+    expect(real.facts.peakPriceUsd).toBe(50);
+    expect(real.fate).toBe('collapsed-within-a-day');
+  });
+
   it('a small token that fell and recovered but never took off still has its fall told', () => {
     const k = (t: number, high: number, close: number, v: number): Candle => ({ t, open: high, high, low: close, close, volumeUsd: v });
     const minute = [k(T - 40, 1, 1, 50), k(T - 40 + 3600, 1, 0.05, 50), k(T - 40 + 7200, 2, 2, 50)];

@@ -108,6 +108,10 @@ export default function HowItWorks() {
             from, with at least ${RULES.activeMinCandleUsd} traded in that candle, it isn&apos;t counted as falling within a day. The record says it fell and came back.
           </p>
           <p>
+            <strong>A peak needs real trading too.</strong> The peak a fall is measured from is the highest price in a candle with at least ${RULES.activeMinCandleUsd}{' '}
+            traded, so one tiny trade at a wild price can&apos;t make a token look like it crashed.
+          </p>
+          <p>
             <strong>&ldquo;Stopped trading&rdquo;</strong> means no hour with at least ${RULES.activeMinCandleUsd} traded in the last day. Stray one-cent trades long after
             a token died don&apos;t count as trading.
           </p>

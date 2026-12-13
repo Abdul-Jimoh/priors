@@ -17,7 +17,8 @@ export const MAX_RUNNING = 3;
 
 export type RunCheck = (input: string, onProgress: (p: Progress) => void) => Promise<CheckResult>;
 
-const resultKey = (input: string) => `check:v14:${input}`;
+// v15: a peak needs an actively traded candle; capped walks count only their unbroken stretch.
+const resultKey = (input: string) => `check:v15:${input}`;
 
 /** One running check that any number of visitors can watch. */
 class Run {
