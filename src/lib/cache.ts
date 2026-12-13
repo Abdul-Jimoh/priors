@@ -15,6 +15,9 @@ export interface Cache {
 /** SQLite cache: a local file in development, Turso (same client) when deployed. */
 export class SqlCache implements Cache {
   private ready: Promise<void> | null = null;
+  private lastSweep = 0;
+  /** How often a write also deletes expired rows, so the store doesn't keep growing. */
+  static readonly SWEEP_MS = 10 * 60_000;
 
   constructor(private readonly db: Client, private readonly now: () => number = Date.now) {}
 
@@ -57,6 +60,17 @@ export class SqlCache implements Cache {
             ON CONFLICT(key) DO UPDATE SET value = excluded.value, fetched_at = excluded.fetched_at, expires_at = excluded.expires_at`,
       args: [key, JSON.stringify(value), t, t + ttlMs],
     });
+    if (t - this.lastSweep >= SqlCache.SWEEP_MS) {
+      this.lastSweep = t;
+      await this.db.execute({ sql: 'DELETE FROM http_cache WHERE expires_at <= ?', args: [t] }).catch(() => undefined);
+    }
+  }
+
+  /** Rows stored, expired or not (for tests and checks on the store's size). */
+  async size(): Promise<number> {
+    await this.init();
+    const r = await this.db.execute('SELECT COUNT(*) AS n FROM http_cache');
+    return Number(r.rows[0].n);
   }
 }
 

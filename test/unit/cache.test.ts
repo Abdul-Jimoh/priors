@@ -33,6 +33,19 @@ describe('SqlCache', () => {
     expect(await cache.get('k')).toEqual({ value: 2, fetchedAt: 1_900 });
   });
 
+  it('deletes expired rows as it goes, so the store does not keep growing', async () => {
+    const { cache, advance } = make();
+    advance(SqlCache.SWEEP_MS);
+    await cache.set('old1', 1, 1_000);
+    await cache.set('old2', 2, 1_000);
+    await cache.set('keep', 3, 60 * 60_000);
+    expect(await cache.size()).toBe(3);
+    advance(SqlCache.SWEEP_MS);
+    await cache.set('new', 4, 1_000);
+    expect(await cache.size()).toBe(2);
+    expect(await cache.get('keep')).toEqual({ value: 3, fetchedAt: expect.any(Number) });
+  });
+
   it('misses unknown keys', async () => {
     expect(await make().cache.get('nope')).toBeNull();
   });

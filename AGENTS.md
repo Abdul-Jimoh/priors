@@ -28,7 +28,7 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 
 | Command | What it runs | Expected |
 |---|---|---|
-| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 23 files, 291 tests pass |
+| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 23 files, 292 tests pass |
 | `npm run typecheck` | `tsc` over the app and `scripts/` | no errors |
 | `npx next build` | production build | every route compiles |
 | `npm run test:live` | `test/live`: real CoinGecko and RPC calls | needs both keys, and uses paid API credits |
