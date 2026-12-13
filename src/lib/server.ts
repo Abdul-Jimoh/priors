@@ -33,6 +33,11 @@ export function checks(): Checks {
   return checker;
 }
 
+/** The CoinGecko client, for one-off lookups such as a pasted pool link. */
+export function coingecko() {
+  return shared().cg;
+}
+
 /** Holdings lookups over the same clients. */
 export function holdingsService(): HoldingsDeps {
   holder ??= holdingsDeps(shared().rpc, shared().cg);

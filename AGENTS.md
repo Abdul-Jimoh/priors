@@ -28,7 +28,7 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 
 | Command | What it runs | Expected |
 |---|---|---|
-| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 23 files, 292 tests pass |
+| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 24 files, 297 tests pass |
 | `npm run typecheck` | `tsc` over the app and `scripts/` | no errors |
 | `npx next build` | production build | every route compiles |
 | `npm run test:live` | `test/live`: real CoinGecko and RPC calls | needs both keys, and uses paid API credits |
@@ -55,6 +55,7 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 | `src/app/api/` | Routes: `check/[address]` (NDJSON), `holdings/[wallet]`, `actions/check`, `actions/save`, `actions/saved`, `actions/open`; plus `src/app/actions.json` |
 | `src/app/check/[address]/` | The record page (`CheckView`, `Record`, `Ties`, `Share`, `SaveOnSolana`) and its share image. A wallet address here gives that wallet's own launch record. |
 | `src/lib/input.ts` | Reads the address out of what was pasted: a bare address, or a pump.fun, Jupiter, Birdeye, GeckoTerminal, Solscan or Solana Explorer link |
+| `src/lib/pool.ts`, `src/app/api/pool/` | A pasted pool link (DexScreener, GeckoTerminal, Photon): CoinGecko's pool data names the token it trades (`test/unit/pool.test.ts`) |
 | `src/components/useWallets.ts`, `ConnectWallet.tsx` | Finds Solana wallets through the wallet standard. Connecting reads the address only; `SaveOnSolana` uses `solana:signAndSendTransaction` |
 | `src/app/wallet/`, `how-it-works/`, `developers/` | The other pages |
 | `src/data/hero-record.json` | A real record saved by `scripts/hero-snapshot.ts`, drawn on the home page |

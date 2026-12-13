@@ -16,9 +16,24 @@ export function SearchBox({ mode = 'check', autoFocus = false }: { mode?: 'check
   const reading = readInput(value);
   const address = reading.address;
   const pastedLink = !!address && value.trim() !== address;
+  const pool = mode === 'check' ? reading.pool : undefined;
 
-  function submit(e: React.FormEvent) {
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (pool) {
+      // A pool link: ask which token it trades, then open that token's record.
+      setGoing(true);
+      try {
+        const res = await fetch(`/api/pool/${pool}`);
+        const body = await res.json().catch(() => null);
+        if (!res.ok || !body?.token) throw new Error(body?.error ?? 'The pool could not be looked up right now.');
+        router.push(`/check/${body.token}`);
+      } catch (err) {
+        setGoing(false);
+        setError((err as Error).message);
+      }
+      return;
+    }
     if (!address) {
       setError(
         reading.problem ??
@@ -59,7 +74,12 @@ export function SearchBox({ mode = 'check', autoFocus = false }: { mode?: 'check
         </button>
       </div>
       <p className={`search-hint ${error ? 'error' : ''}`} role={error ? 'alert' : undefined}>
-        {error ?? (pastedLink ? `Found the address ${address!.slice(0, 6)}…${address!.slice(-6)} in that link.` : ' ')}
+        {error ??
+          (pool
+            ? `That's a trading pool (${pool.slice(0, 6)}…${pool.slice(-6)}). Priors will look up the token it trades.`
+            : pastedLink
+              ? `Found the address ${address!.slice(0, 6)}…${address!.slice(-6)} in that link.`
+              : ' ')}
       </p>
     </form>
   );

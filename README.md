@@ -12,7 +12,7 @@ Built for the CoinGecko API × Superteam "Long Tail" hackathon (Consumer Apps tr
 
 **Live:** https://thepriors.site. There's no sign-up, and no wallet is needed.
 
-Paste a token address, or a link to its page on pump.fun, Jupiter, Birdeye, GeckoTerminal, Solscan or Solana Explorer. Or open one of these real tokens. Each shows a different case:
+Paste a token address, or a link to its page on pump.fun, Jupiter, Birdeye, GeckoTerminal, Solscan or Solana Explorer. A DexScreener or other pool link works too: Priors asks CoinGecko which token the pool trades. Or open one of these real tokens. Each shows a different case:
 
 | Token | What it shows |
 |---|---|
@@ -34,7 +34,7 @@ git clone https://github.com/Abdul-Jimoh/priors && cd priors
 npm install
 cp .env.example .env.local   # add a CoinGecko Pro API key and a Helius RPC URL
 npm run dev                  # http://localhost:3000
-npm test                     # 292 offline tests over recorded real data; no keys needed
+npm test                     # 297 offline tests over recorded real data; no keys needed
 ```
 
 ## Screenshots
@@ -120,6 +120,7 @@ CoinGecko's on-chain (GeckoTerminal) data on the Pro API drives every judgement 
 | `/onchain/networks/solana/pools/{pool}/liquidity_events` | Liquidity added and removed, for the "liquidity removed" outcome. |
 | `/onchain/networks/solana/tokens/multi/{addresses}` | Names, pictures, prices and pool reserves, used for wallet holdings and the token cards. |
 | `/onchain/networks/solana/wallets/{wallet}/transfers` | The launcher's first incoming SOL, which leads to its funder for the tied-wallets map. |
+| `/onchain/networks/solana/pools/{address}` | The token a pasted pool link trades (a DexScreener or GeckoTerminal pool page). |
 
 Every record lists the exact CoinGecko requests behind it, under "How we worked this out". The credit "Data powered by CoinGecko" appears with CoinGecko's official logo wherever its data is shown.
 
@@ -142,7 +143,7 @@ Every record lists the exact CoinGecko requests behind it, under "How we worked 
 
 Real numbers from building and testing Priors, misses included.
 
-- **292 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
+- **297 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
 - **A real record, checked live on 12 Dec 2026:**
   - wallet `AqqyVx…16Pg` had launched 244 tokens;
   - Priors read its whole history (6,589 transactions);

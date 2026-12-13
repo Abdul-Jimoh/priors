@@ -35,7 +35,7 @@ describe('reading the address out of what people paste', () => {
   });
 });
 
-describe('links that hold an address that is not the token', () => {
+describe('links that hold no token address', () => {
   const SIG = '5VERv8NMvzbJMEkV8xnrLkEaWRtSz9CosKDYjCJjBRnbJLgp8uUMz3Hh8mkYgnZqKdS2UKXxXFzMafNJ3n8L1oNf';
 
   it('never slices an address out of a longer run, like a transaction signature', () => {
@@ -46,9 +46,6 @@ describe('links that hold an address that is not the token', () => {
   it.each([
     [`https://solscan.io/tx/${SIG}`, /transaction/],
     [`https://explorer.solana.com/tx/${SIG}`, /transaction/],
-    [`https://www.geckoterminal.com/solana/pools/${GOAT}`, /trading pool/],
-    [`https://dexscreener.com/solana/${GOAT}`, /trading pool/],
-    [`https://photon-sol.tinyastro.io/en/lp/${GOAT}`, /trading pool/],
   ])('%s is explained, not looked up', (raw, problem) => {
     const r = readInput(raw);
     expect(r.address).toBeNull();

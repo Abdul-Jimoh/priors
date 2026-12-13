@@ -37,6 +37,7 @@ type PoolOhlcv = Awaited<ReturnType<SDK['onchain']['networks']['pools']['ohlcv']
 type WalletTransfers = Awaited<ReturnType<SDK['onchain']['networks']['wallets']['transfers']['get']>>;
 type LiquidityEvents = Awaited<ReturnType<SDK['onchain']['networks']['pools']['liquidityEvents']['get']>>;
 type NewPools = Awaited<ReturnType<SDK['onchain']['networks']['newPools']['getNetwork']>>;
+export type PoolData = Awaited<ReturnType<SDK['onchain']['networks']['pools']['getAddress']>>;
 
 export const TIMEFRAMES = ['day', 'hour', 'minute'] as const;
 export type Timeframe = (typeof TIMEFRAMES)[number];
@@ -268,6 +269,13 @@ export class CoinGecko {
     const q = { kind: opts.kind, cursor: opts.cursor, per_page: opts.perPage };
     const ep = path(`/onchain/networks/${NETWORK}/pools/${pool}/liquidity_events`, q);
     return this.get(ep, ttlMs, () => this.sdk.onchain.networks.pools.liquidityEvents.get(pool, { network: NETWORK, ...q }));
+  }
+
+  /** One pool, to find which token a pasted pool link trades. */
+  async pool(address: string): Promise<Sourced<PoolData>> {
+    assertSolanaAddress(address, 'pool address');
+    const ep = path(`/onchain/networks/${NETWORK}/pools/${address}`);
+    return this.get(ep, TTL.tenMinutes, () => this.sdk.onchain.networks.pools.getAddress(address, { network: NETWORK }));
   }
 
   async newPools(page = 1): Promise<Sourced<NewPools>> {
