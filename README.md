@@ -34,7 +34,7 @@ git clone https://github.com/Abdul-Jimoh/priors && cd priors
 npm install
 cp .env.example .env.local   # add a CoinGecko Pro API key and a Helius RPC URL
 npm run dev                  # http://localhost:3000
-npm test                     # 283 offline tests over recorded real data; no keys needed
+npm test                     # 291 offline tests over recorded real data; no keys needed
 ```
 
 ## Screenshots
@@ -79,7 +79,7 @@ The same written rules judge every token, so anyone can check a result.
   - **the token:** its name, picture and holders, whether more can be minted or balances frozen, and how much the developer holds;
   - **the launcher:** the wallet that launched the token, with the launch transaction, and the outcome of this token itself;
   - **the summary:** the launcher's record in plain words, an outcome bar and four key numbers;
-  - **every launch** as a card with its outcome and the reason for it, filterable by outcome;
+  - **the judged launches** (the 60 newest old enough to judge) as cards, each with its outcome and the reason for it, filterable by outcome; older launches are counted, and ones too new to tell are folded into one line;
   - **tied wallets:** wallets tied to the launcher by money or shared launches, drawn as a map, each tie with the transaction that proves it, stopping at exchanges;
   - **"How we worked this out":** every step and every CoinGecko request behind the answer;
   - **sharing:** a share card (copy link, post on X, download the image) and the optional save on Solana.
@@ -95,7 +95,7 @@ The same written rules judge every token, so anyone can check a result.
 A check runs in five steps. The page shows each one live.
 
 1. **Find who launched it.** Priors reads the token's first transactions and finds the one that created it. That transaction names the creator wallet, which must also have signed it. Priors cross-checks it against CoinGecko's listed developer and says when the two disagree.
-2. **Read the launcher's history.** Priors walks the wallet's transactions, newest first, up to the latest 10,000. It picks out every token launch the wallet signed or paid for.
+2. **Read the launcher's history.** Priors reads the wallet's transactions, up to 10,000 of them. It picks out every token launch the wallet signed or paid for.
 3. **Judge each past token.** Each of the 60 newest launches old enough to judge gets exactly one outcome, from its CoinGecko pools, price candles and liquidity events. The outcomes are: fell within a day, liquidity removed, never took off, faded, far below its peak, still trading, too new, or no trading data.
 4. **Find tied wallets.** Priors follows who sent the launcher its first SOL, and which wallets signed launches with it. The trail stops at exchanges and other busy hubs, so strangers aren't linked together.
 5. **Save and stream.** Results are saved for 30 minutes in SQLite (libSQL, or Turso in production), so nobody waits twice. Checks for the same token share one run, and requests stay inside CoinGecko's rate limit.
@@ -142,7 +142,7 @@ Every record lists the exact CoinGecko requests behind it, under "How we worked 
 
 Real numbers from building and testing Priors, misses included.
 
-- **283 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
+- **291 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
 - **A real record, checked live on 12 Dec 2026:**
   - wallet `AqqyVx…16Pg` had launched 244 tokens;
   - Priors read its whole history (6,589 transactions);
@@ -152,7 +152,7 @@ Real numbers from building and testing Priors, misses included.
 - **Funders.** Where both sources found one, the first funder from CoinGecko's transfers matched the one read from the chain in 25 of 25 wallets.
 
 **Misses and limits:**
-- **Very busy wallets** are read only up to their latest 10,000 transactions. Fartcoin's launcher is one, and its record says so.
+- **Very busy wallets** hit the 10,000-transaction cap. Their record then covers one unbroken stretch of the latest transactions (a little over half the cap), says how far back it reaches, and doesn't count older launches. Fartcoin's launcher is one.
 - **Unlisted tokens can't be judged.** A token CoinGecko doesn't list shows as "No trading data". In early checks, 2 of 10 brand-new tokens had no developer address on CoinGecko yet.
 - **The trades endpoint** returned data for only 2 of 20 dead tokens, because it covers recent trades only. Outcomes therefore come from candles and pool data instead.
 - **Hub rule.** The rule that stops at exchanges and other hubs was fitted on samples of 30, 42 and 44 real wallets. It errs toward stopping: a missed link only hides a tie, but a false link would tie strangers together.

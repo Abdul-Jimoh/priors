@@ -20,11 +20,15 @@ npm run dev                  # http://localhost:3000
 
 Without the two keys, the pages render, but checks answer with a plain error. The tests below need no keys.
 
+## History
+
+The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shallow clone (`--depth 1`) shows a single commit holding everything; clone without `--depth` to see how it was built.
+
 ## Tests
 
 | Command | What it runs | Expected |
 |---|---|---|
-| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 22 files, 283 tests pass |
+| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 23 files, 291 tests pass |
 | `npm run typecheck` | `tsc` over the app and `scripts/` | no errors |
 | `npx next build` | production build | every route compiles |
 | `npm run test:live` | `test/live`: real CoinGecko and RPC calls | needs both keys, and uses paid API credits |
@@ -44,6 +48,7 @@ Without the two keys, the pages render, but checks answer with a plain error. Th
 | `src/lib/coingecko.ts` | CoinGecko Pro client (official SDK), cached and rate-limited; every call is recorded as a source |
 | `src/lib/cache.ts`, `limiter.ts` | libSQL/SQLite cache (Turso in production), token-bucket rate limiter |
 | `src/lib/holdings.ts` | Wallet holdings: `getTokenAccountsByOwner` (both token programs), and CoinGecko prices ordered by `liquidUsd` |
+| `src/lib/admission.ts` | Limits on new checks (`src/lib/limits.ts`): per visitor per hour (by a hash of the IP), per day for the site, counted in the shared store; the queue holds at most `MAX_WAITING` |
 | `src/lib/blink.ts` | The Solana Action responses (spec v2.4) |
 | `src/lib/blinkClient.ts`, `src/app/blink/` | The `/blink` page: draws the Action's cards from its live API, and posts only to Priors' own `/api/actions/` paths |
 | `src/lib/memo.ts` | The save-on-Solana memo: its text, and the unsigned legacy transaction (one SPL Memo v2 instruction) |
@@ -86,13 +91,14 @@ Without the two keys, the pages render, but checks answer with a plain error. Th
 
 ## Known limits
 
-- **History cap.** At most the latest 10,000 transactions of a launcher are read, and the record says when it stopped early.
+- **History cap.** At most 10,000 transactions of a launcher are read. When the cap is hit, the record covers one unbroken stretch from the newest transaction back (`readSince`), a little over half the cap, and says so; launches before it aren't counted (`test/unit/walker.test.ts`).
 - **Judging cap.** 60 launches are judged per check (`MAX_JUDGED`); older ones are counted, not judged.
 - **Unlisted tokens.** Tokens CoinGecko doesn't list show as "No trading data".
 - **Launchpads.** Only the four listed launchpads are decoded.
 - **Hub rule.** It's fitted on samples and errs toward stopping.
 - **Unusual co-signers.** Signers that a transaction doesn't create (a nonce authority, a session key, a multisig) can appear as "launched together" ties. Gasless relayers paying for launches are marked "signed for another wallet".
-- **Per-instance state.** The queue, shared runs and the 3-run limit apply per server instance.
+- **Per-instance state.** The queue, shared runs and the 3-run limit apply per server instance. The limits on new checks are counted in the shared store, approximately (read, then write).
+- **New-check limits.** 15 new checks per visitor per hour and 500 per day for the site; stored results and running checks don't count (`test/unit/admission.test.ts`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
