@@ -54,6 +54,14 @@ describe('walkCreations', () => {
         }
         // Creations reported are real ones from this history.
         for (const c of r.creations) expect(c.mint).toMatch(/^Mint\d+$/);
+        if (!r.complete) {
+          // A capped walk reports one unbroken stretch: its count, launches and start all describe [readSince, newest].
+          const inside = txs.filter((t) => r.readSince !== null && t.blockTime! >= r.readSince);
+          expect(r.transactions).toBe(inside.length);
+          expect(r.oldest).toBe(r.readSince);
+          const want = new Set(inside.flatMap((t) => { const i = txs.indexOf(t); return creates[i] ? [`Mint${i}`] : []; }));
+          expect(new Set(r.creations.map((c) => c.mint))).toEqual(want);
+        }
       }),
       { numRuns: 150 },
     );
@@ -110,5 +118,21 @@ describe('walkCreations', () => {
       }),
       { numRuns: 300 },
     );
+  });
+
+  it('a capped walk of a busy wallet reads its latest transactions end to end, not four separate chunks', async () => {
+    // 4,000 transactions one second apart, a launch every 10th; cap 1,000, as in an outside review of the walk.
+    const times = Array.from({ length: 4000 }, (_, i) => 1_700_000_000 + i);
+    const creates = times.map((_, i) => i % 10 === 0);
+    const txs = history(times, creates);
+    const r = await walkCreations(fakeRpc(txs).rpc, CREATOR, { slices: 4, pageSize: 100, maxTransactions: 1000 });
+    expect(r.complete).toBe(false);
+    // Every transaction from readSince to the newest, and nothing older, is what the record describes.
+    expect(r.transactions).toBe(1_700_003_999 - r.readSince! + 1);
+    // Half the budget is spread over the slices, the rest goes to the newest: more than half the cap is unbroken.
+    expect(r.transactions).toBeGreaterThan(500);
+    expect(r.oldest).toBe(r.readSince);
+    expect(Math.min(...r.creations.map((c) => c.blockTime!))).toBeGreaterThanOrEqual(r.readSince!);
+    expect(r.creations).toHaveLength(times.filter((t, i) => creates[i] && t >= r.readSince!).length);
   });
 });
