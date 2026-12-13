@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { DocNav } from '@/components/DocNav';
 import { Words } from '@/components/Reveals';
 import { MAX_RUNNING, RESULT_TTL_MS } from '@/lib/checks';
@@ -86,7 +87,7 @@ export default function Developers() {
         <p className={styles.secNo}>{no('actions')}</p>
         <h2>Solana Action (Blink)</h2>
         <div className={styles.body}>
-          <p>Priors follows the Solana Actions spec v2.4. Checking needs no transaction: the button runs the check and the answer comes back as the next card. The only transaction it offers is the optional save, a memo the visitor&apos;s wallet signs.</p>
+          <p>Priors follows the Solana Actions spec v2.4. Checking needs no transaction: the button runs the check and the answer comes back as the next card. The only transaction it offers is the optional save, a memo the visitor&apos;s wallet signs. <Link href="/blink" className="link">/blink</Link> draws these cards from the live Action, the way a Blink viewer does.</p>
           <ul className={styles.list}>
             <li><span className={dev.endpoint}>GET /api/actions/check</span>A card asking for an address.</li>
             <li><span className={dev.endpoint}>GET /api/actions/check/{'{address}'}</span>A card for one token.</li>

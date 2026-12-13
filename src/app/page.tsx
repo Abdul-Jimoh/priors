@@ -29,7 +29,7 @@ const BANDS: { name: string; fates: Fate[] }[] = [
 const WAYS = [
   { href: '/#look-up', title: 'Look up a token', text: "Before you buy, see the launcher's record. Share it as a card when you're done." },
   { href: '/wallet', title: 'Check what you hold', text: 'Paste your wallet and look up the launcher of each token in it, one tap each. Nothing to sign.' },
-  { href: '/how-it-works#blink', title: 'From X, as a Blink', text: 'Share a Priors link on X and it becomes a card people can use right there, without leaving the post.' },
+  { href: '/blink', title: 'From X, as a Blink', text: 'Share a Priors link on X and it becomes a card people can use right there, without leaving the post. Try the card here.' },
   { href: '/how-it-works#save', title: 'Keep it on Solana', text: 'Save any record on chain from your own wallet: a memo with its summary and a link back. It costs only the network fee.' },
 ];
 

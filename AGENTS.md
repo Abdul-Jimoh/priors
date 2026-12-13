@@ -24,7 +24,7 @@ Without the two keys, the pages render, but checks answer with a plain error. Th
 
 | Command | What it runs | Expected |
 |---|---|---|
-| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 21 files, 274 tests pass |
+| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 22 files, 283 tests pass |
 | `npm run typecheck` | `tsc` over the app and `scripts/` | no errors |
 | `npx next build` | production build | every route compiles |
 | `npm run test:live` | `test/live`: real CoinGecko and RPC calls | needs both keys, and uses paid API credits |
@@ -45,6 +45,7 @@ Without the two keys, the pages render, but checks answer with a plain error. Th
 | `src/lib/cache.ts`, `limiter.ts` | libSQL/SQLite cache (Turso in production), token-bucket rate limiter |
 | `src/lib/holdings.ts` | Wallet holdings: `getTokenAccountsByOwner` (both token programs), and CoinGecko prices ordered by `liquidUsd` |
 | `src/lib/blink.ts` | The Solana Action responses (spec v2.4) |
+| `src/lib/blinkClient.ts`, `src/app/blink/` | The `/blink` page: draws the Action's cards from its live API, and posts only to Priors' own `/api/actions/` paths |
 | `src/lib/memo.ts` | The save-on-Solana memo: its text, and the unsigned legacy transaction (one SPL Memo v2 instruction) |
 | `src/app/api/` | Routes: `check/[address]` (NDJSON), `holdings/[wallet]`, `actions/check`, `actions/save`, `actions/saved`, `actions/open`; plus `src/app/actions.json` |
 | `src/app/check/[address]/` | The record page (`CheckView`, `Record`, `Ties`, `Share`, `SaveOnSolana`) and its share image. A wallet address here gives that wallet's own launch record. |
@@ -70,6 +71,7 @@ Without the two keys, the pages render, but checks answer with a plain error. Th
 | 1,931 launches across 6 launchers, 2 named without signing; 40/40 sampled creators signed | `test/fixtures/research/signed-launches-2026-12-08.json`, `totals` |
 | Airdropped tokens priced on empty markets sink in holdings | `test/unit/holdings.test.ts`: "orders by what its markets could pay…" (fixture `airdropped-EZX7c1hA.json`) |
 | The Blink follows the Actions spec (CORS, version and chain headers) | `test/unit/blink.test.ts` |
+| `/blink` reads every response type the Action sends, and follows no link outside Priors' own Action paths | `test/unit/blinkClient.test.ts` |
 | The memo transaction is one Memo v2 instruction, paid and signed by the visitor, and fits in a transaction | `test/unit/memo.test.ts` (decoded and signed with `@solana/web3.js`) |
 | Saving never runs a check, and needs a record stored within 30 minutes | `test/unit/memo.test.ts`: "never runs a check…" |
 | The home page's field of dots is a real record (231 launches, 62 judged, 10 Dec 2026) | `src/data/hero-record.json`, produced by `scripts/hero-snapshot.ts` |

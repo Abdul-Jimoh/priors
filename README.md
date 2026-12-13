@@ -23,7 +23,7 @@ Paste a token address, or a link to its page on pump.fun, Jupiter, Birdeye, Geck
 
 - **Check what a wallet holds:** on [/wallet](https://thepriors.site/wallet), paste an address, connect your wallet, or try a real example. One example is [Goatseus Maximus's launcher](https://thepriors.site/wallet/EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY), which holds 463 tokens, many of them airdropped. Checking holdings never asks for a signature.
 - **A wallet's own launch record:** paste a wallet address instead of a token, for example [Gingy On Wheels's launcher](https://thepriors.site/check/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg).
-- **As a Blink:** [open the Priors Action on dial.to](https://dial.to/?action=solana-action:https://thepriors.site/api/actions/check), or share any `thepriors.site/check/…` link on X.
+- **As a Blink:** [try the Blink card](https://thepriors.site/blink): the page draws the Priors Action's cards from its live API, the way a Blink viewer on X or in a wallet does. Dialect's viewer, dial.to, was paused when last checked (13 Dec 2026). Any `thepriors.site/check/…` link shared on X maps to the Action through `actions.json`.
 - **Save a record on Solana (optional):** at the bottom of any record, or in the Blink after a check. Your wallet signs a memo transaction and pays the network fee.
 - **First check of a token:** it takes from a few seconds to about a minute, and the page shows each step as it happens. Results are then saved for 30 minutes, so opening the same record again is instant.
 
@@ -34,7 +34,7 @@ git clone https://github.com/Abdul-Jimoh/priors && cd priors
 npm install
 cp .env.example .env.local   # add a CoinGecko Pro API key and a Helius RPC URL
 npm run dev                  # http://localhost:3000
-npm test                     # 274 offline tests over recorded real data; no keys needed
+npm test                     # 283 offline tests over recorded real data; no keys needed
 ```
 
 ## Screenshots
@@ -85,7 +85,7 @@ The same written rules judge every token, so anyone can check a result.
   - **sharing:** a share card (copy link, post on X, download the image) and the optional save on Solana.
 - **Wallet record** (`/check/<wallet>`). Paste a wallet instead of a token to see its own launch record. Every tied wallet has a "Look up this wallet" link.
 - **Wallet holdings** (`/wallet/<address>`). Paste an address, connect a wallet (read-only), or pick a real example. The page lists the tokens the wallet holds, valued by CoinGecko and ordered by what their markets could actually pay, so an airdropped token "worth" millions on an empty market sinks to the bottom. Each token has a one-tap "Who launched it?".
-- **Blink (Solana Action).** The same check inside X or any Blink-aware wallet. The button runs the check and returns the record's summary as the next card. Checking needs no signature.
+- **Blink (Solana Action).** The same check inside X or any Blink-aware wallet, and on [/blink](https://thepriors.site/blink). The button runs the check and returns the record's summary as the next card. Checking needs no signature.
 - **Save this record on Solana.** This is optional and available on the record page and in the Blink. Your own wallet signs a memo transaction that writes the record's summary on chain: what was checked, the launcher, the outcome counts, when, and a link back. You pay only the network fee, and Priors holds no keys.
 - **HTTP API.** It streams a check's progress and result as NDJSON, serves wallet holdings, and backs the Action. See [/developers](https://thepriors.site/developers).
 - **[How it works](https://thepriors.site/how-it-works).** Every rule and threshold, written out, plus what Priors can't tell you.
@@ -142,7 +142,7 @@ Every record lists the exact CoinGecko requests behind it, under "How we worked 
 
 Real numbers from building and testing Priors, misses included.
 
-- **274 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
+- **283 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
 - **A real record, checked live on 12 Dec 2026:**
   - wallet `AqqyVx…16Pg` had launched 244 tokens;
   - Priors read its whole history (6,589 transactions);

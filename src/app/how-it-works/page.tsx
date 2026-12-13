@@ -164,8 +164,9 @@ export default function HowItWorks() {
             button. Pressing it runs the check right there and shows the record&apos;s summary. Checking needs no transaction and nothing to sign.
           </p>
           <p>
-            To share one, look up a token and use <strong>Share what you found</strong> at the bottom of its record. The Action lives at{' '}
-            /api/actions/check; developers can read more on the <Link href="/developers" className="link">developers page</Link>.
+            To share one, look up a token and use <strong>Share what you found</strong> at the bottom of its record. To try the card itself, open{' '}
+            <Link href="/blink" className="link">the Blink page</Link>, which draws the same cards from the same Action. The Action lives at /api/actions/check;
+            developers can read more on the <Link href="/developers" className="link">developers page</Link>.
           </p>
         </div>
       </section>
