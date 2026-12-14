@@ -1,13 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { admission, visitorKey, visitorOf } from '@/lib/admission';
 import { openCache } from '@/lib/cache';
 import type { CheckResult, Progress } from '@/lib/check';
 import { Checks, type CheckEvent } from '@/lib/checks';
-import { MAX_WAITING } from '@/lib/limits';
+import { EXAMPLE_INPUTS, MAX_WAITING } from '@/lib/limits';
 
-const A = 'AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg';
+const A = 'Dv34prGm2BT7Ph2n6qKLgzeLgjnii87RJJ7Db6ZQQvKM'; // Marvel Coin's launcher's funder
 const B = 'ADXVTeBC6TJNwxMNF787nbuUnrPydprHwm4Fpet9di2g';
-const C = 'EZX7c1hARBCiVTY62EJLEPwVsUaZWhmvKkuW3nxexidY';
+const C = 'D9gQ6RhKEpnobPBUdWY5bPQt2p3zGk3iVz6ChpUi2ArA'; // Brok's launcher
 
 const collect = async (it: AsyncIterable<CheckEvent>) => {
   const out: CheckEvent[] = [];
@@ -62,6 +63,19 @@ describe('admission: who may start a new check', () => {
     expect(refused).toEqual([{ type: 'error', message: expect.stringMatching(/new checks in the last hour/) }]);
     // Another visitor is unaffected.
     expect((await collect(checks.watch(C, 'w').events)).at(-1)?.type).toBe('result');
+  });
+
+  it('never turns away the examples linked from the README, and they cost nothing against the limits', async () => {
+    const cache = openCache(':memory:');
+    const checks = new Checks(instant, cache, { admit: admission(cache, { perVisitorHour: 1, perDay: 1 }), ttlMs: 1 });
+    for (const example of EXAMPLE_INPUTS) expect((await collect(checks.watch(example, 'v').events)).at(-1)?.type).toBe('result');
+    // The visitor's one new check is still there for any other address.
+    expect((await collect(checks.watch(B, 'v').events)).at(-1)?.type).toBe('result');
+    expect((await collect(checks.watch(C, 'v').events)).at(-1)).toEqual({ type: 'error', message: expect.any(String) });
+    // Every token or wallet the README links to is on the list.
+    const linked = [...readFileSync('README.md', 'utf8').matchAll(/thepriors\.site\/(?:check|wallet)\/([1-9A-HJ-NP-Za-km-z]{32,44})/g)].map((m) => m[1]);
+    expect(linked.length).toBeGreaterThan(5);
+    for (const a of linked) expect(EXAMPLE_INPUTS.has(a), a).toBe(true);
   });
 
   it('refuses a new check when the queue is full, and joins one already waiting', async () => {

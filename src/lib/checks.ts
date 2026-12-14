@@ -2,7 +2,7 @@ import type { Cache } from './cache';
 import type { CheckResult, Progress } from './check';
 import { isSolanaAddress } from './solana/address';
 import { RpcError, redact } from './solana/rpc';
-import { MAX_WAITING, RESULT_TTL_MS } from './limits';
+import { EXAMPLE_INPUTS, MAX_WAITING, RESULT_TTL_MS } from './limits';
 
 /** What a visitor's page receives while a check runs, one per line of the stream. */
 export type CheckEvent =
@@ -109,7 +109,7 @@ export class Checks {
           if (this.running >= this.maxRunning && this.waiting.length >= MAX_WAITING) {
             return { refused: 'Priors is very busy right now. Please try again in a few minutes.' };
           }
-          const refused = await this.admit(visitor).catch(() => null);
+          const refused = EXAMPLE_INPUTS.has(input) ? null : await this.admit(visitor).catch(() => null);
           if (refused) return { refused };
           return { run: this.runs.get(input) ?? this.start(input) };
         });
