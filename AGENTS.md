@@ -99,7 +99,7 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 - **Hub rule.** It's fitted on samples and errs toward stopping.
 - **Unusual co-signers.** Signers that a transaction doesn't create (a nonce authority, a session key, a multisig) can appear as "launched together" ties. Gasless relayers paying for launches are marked "signed for another wallet".
 - **Per-instance state.** The queue, shared runs and the 3-run limit apply per server instance. The limits on new checks are counted in the shared store, approximately (read, then write).
-- **New-check limits.** 15 new checks per visitor per hour and 150 per day for the site; stored results, running checks and the README's example tokens and wallets (`EXAMPLE_INPUTS`) don't count (`test/unit/admission.test.ts`).
+- **New-check limits.** 15 new checks per visitor per hour and 500 per day for the site; stored results, running checks and the README's example tokens and wallets (`EXAMPLE_INPUTS`) don't count (`test/unit/admission.test.ts`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
