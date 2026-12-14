@@ -13,7 +13,7 @@ export const MAX_HISTORY_TXS = 10_000;
 export const NEW_CHECKS_PER_VISITOR_HOUR = 15;
 
 /** New checks the whole site starts per day (UTC), so the API credits behind it can't be run down. */
-export const NEW_CHECKS_PER_DAY = 500;
+export const NEW_CHECKS_PER_DAY = 250;
 
 /** Checks that may wait for a free slot; past this, a visitor is asked to try again shortly. */
 export const MAX_WAITING = 30;

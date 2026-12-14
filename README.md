@@ -162,7 +162,7 @@ Real numbers from building and testing Priors, misses included.
 - **Hub rule.** The rule that stops at exchanges and other hubs was fitted on samples of 30, 42 and 44 real wallets. It errs toward stopping: a missed link only hides a tie, but a false link would tie strangers together.
 - **Supported launchpads.** Only the four above are read. Tokens from other launchpads may show "launcher not found", or follow CoinGecko's listed developer.
 - **One server at a time.** The queue, shared runs and the limit of three checks at once all apply per server instance.
-- **Limits on new checks.** To keep API spending bounded, one visitor can start 15 new checks an hour and the site 500 a day. Records already checked still open, and the examples linked above never count against the limits.
+- **Limits on new checks.** To keep API spending bounded, one visitor can start 15 new checks an hour and the site 250 a day. Records already checked still open, and the examples linked above never count against the limits.
 
 Priors is research, not financial advice.
 
