@@ -17,12 +17,16 @@ export const MAX_MEMO_BYTES = 560;
 export function recordMemo(r: CheckResult, origin: string): string | null {
   if (!r.wallet || !r.record) return null;
   const rec = r.record;
-  const counts = FATES.filter((f) => rec.fates[f.fate] > 0).map((f) => `${rec.fates[f.fate]} ${f.label.toLowerCase()}`);
+  // Launches from the last day are too new to judge: counted apart, as the record's summary does.
+  const tooNew = rec.fates['too-new'];
+  const counts = FATES.filter((f) => f.fate !== 'too-new' && rec.fates[f.fate] > 0).map((f) => `${rec.fates[f.fate]} ${f.label.toLowerCase()}`);
+  const judgedPast = rec.judged - tooNew;
   const n = rec.launches.length;
   const launched = rec.scan.complete
     ? `That wallet launched ${n} ${n === 1 ? 'token' : 'tokens'}`
     : `That wallet launched ${n} ${n === 1 ? 'token' : 'tokens'} in its latest ${rec.scan.transactions} transactions`;
-  const judged = rec.judged > 0 ? `; of ${rec.judged} judged: ${counts.join(', ')}` : '';
+  const judged =
+    (judgedPast > 0 ? `; of ${judgedPast} judged: ${counts.join(', ')}` : '') + (tooNew > 0 ? `; ${tooNew} launched in the last day, too new to tell` : '');
   const when = new Date(r.checkedAt * 1000).toISOString().slice(0, 16).replace('T', ' ');
   const subject = r.kind === 'token' ? `Token ${r.input}, launched by wallet ${r.wallet}.` : `Wallet ${r.wallet}.`;
   const tail = ` Data: CoinGecko API. ${origin}/check/${r.input}`;

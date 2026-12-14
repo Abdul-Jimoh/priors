@@ -23,7 +23,11 @@ describe('the record memo', () => {
     const memo = recordMemo(r, ORIGIN)!;
     expect(memo).toContain(`Token ${TOKEN}, launched by wallet ${r.wallet}.`);
     expect(memo).toContain(`launched ${r.record!.launches.length} tokens`);
-    expect(memo).toContain(`of ${r.record!.judged} judged:`);
+    const tooNew = r.record!.fates['too-new'];
+    expect(memo).toContain(`of ${r.record!.judged - tooNew} judged:`);
+    // Launches from the last day are stated apart, never counted as judged.
+    if (tooNew > 0) expect(memo).toContain(`; ${tooNew} launched in the last day, too new to tell`);
+    expect(memo).not.toMatch(/judged:[^;]*too new/);
     expect(memo).toContain('Data: CoinGecko API.');
     expect(memo.endsWith(`${ORIGIN}/check/${TOKEN}`)).toBe(true);
     expect(new TextEncoder().encode(memo).length).toBeLessThanOrEqual(MAX_MEMO_BYTES);
