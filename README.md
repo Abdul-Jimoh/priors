@@ -12,6 +12,8 @@ Built for the CoinGecko API × Superteam "Long Tail" hackathon (Consumer Apps tr
 
 **Live:** https://thepriors.site. There's no sign-up, and no wallet is needed.
 
+**Demo video (2:51):** https://youtu.be/48tvD4zG-14
+
 Paste a token address, or a link to its page on pump.fun, Jupiter, Birdeye, GeckoTerminal, Solscan or Solana Explorer. A DexScreener or other pool link works too: Priors asks CoinGecko which token the pool trades. Or open one of these real tokens. Each shows a different case:
 
 | Token | What it shows |
@@ -34,7 +36,7 @@ git clone https://github.com/Abdul-Jimoh/priors && cd priors
 npm install
 cp .env.example .env.local   # add a CoinGecko Pro API key and a Helius RPC URL
 npm run dev                  # http://localhost:3000
-npm test                     # 298 offline tests over recorded real data; no keys needed
+npm test                     # 299 offline tests over recorded real data; no keys needed
 ```
 
 ## Screenshots
@@ -143,7 +145,7 @@ Every record lists the exact CoinGecko requests behind it, under "How we worked 
 
 Real numbers from building and testing Priors, misses included.
 
-- **298 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
+- **299 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
 - **A real record, checked live on 13 Dec 2026:**
   - wallet `AqqyVx…16Pg` had launched 244 tokens;
   - Priors read its whole history (6,660 transactions);
@@ -160,7 +162,7 @@ Real numbers from building and testing Priors, misses included.
 - **Hub rule.** The rule that stops at exchanges and other hubs was fitted on samples of 30, 42 and 44 real wallets. It errs toward stopping: a missed link only hides a tie, but a false link would tie strangers together.
 - **Supported launchpads.** Only the four above are read. Tokens from other launchpads may show "launcher not found", or follow CoinGecko's listed developer.
 - **One server at a time.** The queue, shared runs and the limit of three checks at once all apply per server instance.
-- **Limits on new checks.** To keep API spending bounded, one visitor can start 15 new checks an hour and the site 500 a day. Records already checked still open.
+- **Limits on new checks.** To keep API spending bounded, one visitor can start 15 new checks an hour and the site 150 a day. Records already checked still open, and the examples linked above never count against the limits.
 
 Priors is research, not financial advice.
 
