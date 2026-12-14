@@ -34,7 +34,7 @@ git clone https://github.com/Abdul-Jimoh/priors && cd priors
 npm install
 cp .env.example .env.local   # add a CoinGecko Pro API key and a Helius RPC URL
 npm run dev                  # http://localhost:3000
-npm test                     # 297 offline tests over recorded real data; no keys needed
+npm test                     # 298 offline tests over recorded real data; no keys needed
 ```
 
 ## Screenshots
@@ -143,7 +143,7 @@ Every record lists the exact CoinGecko requests behind it, under "How we worked 
 
 Real numbers from building and testing Priors, misses included.
 
-- **297 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
+- **298 offline tests** run over recorded real data: Solana transactions, CoinGecko responses and wallets. They need no keys (`npm test`). The memo transaction is built by hand, then decoded and signed in tests with Solana's own `@solana/web3.js`.
 - **A real record, checked live on 13 Dec 2026:**
   - wallet `AqqyVx…16Pg` had launched 244 tokens;
   - Priors read its whole history (6,660 transactions);
@@ -151,12 +151,12 @@ Real numbers from building and testing Priors, misses included.
 - **Check times**, measured on the development build on 9 Dec 2026: Goatseus Maximus took 9.6 s and Gingy On Wheels took 32 s. A launcher with a long history can take two or three minutes.
 - **Signed launches.** Across 6 launchers and 1,931 launches, only 2 named a wallet that didn't sign. In a sample of 40 tokens, every creator signed its own launch. Data: `test/fixtures/research/signed-launches-2026-12-08.json`.
 - **Funders.** Where both sources found one, the first funder from CoinGecko's transfers matched the one read from the chain in 25 of 25 wallets.
-- **Saved on Solana, for real.** A record saved from the live site on 13 Dec 2026 is [this mainnet transaction](https://explorer.solana.com/tx/KoeJLRFT4cCEqTeXyEhVwFvWoNAhsYVJjaVjEXd7xPFpkvjK2t2qkjWYXGf8zBp41mFXLdfePPYSMvSD7TUq3u8): one Memo v2 instruction holding the record's summary, signed and paid by the visitor's wallet.
+- **Saved on Solana, for real.** A record saved from the live site on 13 Dec 2026 is [this mainnet transaction](https://explorer.solana.com/tx/KoeJLRFT4cCEqTeXyEhVwFvWoNAhsYVJjaVjEXd7xPFpkvjK2t2qkjWYXGf8zBp41mFXLdfePPYSMvSD7TUq3u8). Priors built one Memo v2 instruction holding the record's summary; the visitor's wallet signed and paid for it, adding its own compute-budget and safety instructions as wallets do.
 
 **Misses and limits:**
 - **Very busy wallets** hit the 10,000-transaction cap. Their record then covers one unbroken stretch of the latest transactions (a little over half the cap), says how far back it reaches, and doesn't count older launches. Fartcoin's launcher is one.
-- **Unlisted tokens can't be judged.** A token CoinGecko doesn't list shows as "No trading data". In early checks, 2 of 10 brand-new tokens had no developer address on CoinGecko yet.
-- **The trades endpoint** returned data for only 2 of 20 dead tokens, because it covers recent trades only. Outcomes therefore come from candles and pool data instead.
+- **Unlisted tokens can't be judged.** A token CoinGecko doesn't list shows as "No trading data". In early checks (run by hand with `scripts/verify/01-key-and-developer.ts`, output not kept), 2 of 10 brand-new tokens had no developer address on CoinGecko yet.
+- **The trades endpoint** returned data for only 2 of 20 dead tokens in a hand-run check (`scripts/verify/04-dead-tokens.ts`, output not kept), because it covers recent trades only. Outcomes therefore come from candles and pool data instead.
 - **Hub rule.** The rule that stops at exchanges and other hubs was fitted on samples of 30, 42 and 44 real wallets. It errs toward stopping: a missed link only hides a tie, but a false link would tie strangers together.
 - **Supported launchpads.** Only the four above are read. Tokens from other launchpads may show "launcher not found", or follow CoinGecko's listed developer.
 - **One server at a time.** The queue, shared runs and the limit of three checks at once all apply per server instance.

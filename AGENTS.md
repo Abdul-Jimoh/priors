@@ -28,7 +28,7 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 
 | Command | What it runs | Expected |
 |---|---|---|
-| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 24 files, 297 tests pass |
+| `npm test` | Vitest over `test/unit`. Offline, replaying recorded real data in `test/fixtures` | 24 files, 298 tests pass |
 | `npm run typecheck` | `tsc` over the app and `scripts/` | no errors |
 | `npx next build` | production build | every route compiles |
 | `npm run test:live` | `test/live`: real CoinGecko and RPC calls | needs both keys, and uses paid API credits |
@@ -52,7 +52,7 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 | `src/lib/blink.ts` | The Solana Action responses (spec v2.4) |
 | `src/lib/blinkClient.ts`, `src/app/blink/` | The `/blink` page: draws the Action's cards from its live API, and posts only to Priors' own `/api/actions/` paths |
 | `src/lib/memo.ts` | The save-on-Solana memo: its text, and the unsigned legacy transaction (one SPL Memo v2 instruction) |
-| `src/app/api/` | Routes: `check/[address]` (NDJSON), `holdings/[wallet]`, `actions/check`, `actions/save`, `actions/saved`, `actions/open`; plus `src/app/actions.json` |
+| `src/app/api/` | Routes: `check/[address]` (NDJSON), `holdings/[wallet]`, `pool/[address]`, `actions/check`, `actions/save`, `actions/saved`, `actions/open`; plus `src/app/actions.json` and the `/blink` page |
 | `src/app/check/[address]/` | The record page (`CheckView`, `Record`, `Ties`, `Share`, `SaveOnSolana`) and its share image. A wallet address here gives that wallet's own launch record. |
 | `src/lib/input.ts` | Reads the address out of what was pasted: a bare address, or a pump.fun, Jupiter, Birdeye, GeckoTerminal, Solscan or Solana Explorer link |
 | `src/lib/pool.ts`, `src/app/api/pool/` | A pasted pool link (DexScreener, GeckoTerminal, Photon): CoinGecko's pool data names the token it trades (`test/unit/pool.test.ts`) |
@@ -78,7 +78,7 @@ The repository's full history starts on 5 Dec 2026 (`git log --reverse`). A shal
 | Airdropped tokens priced on empty markets sink in holdings | `test/unit/holdings.test.ts`: "orders by what its markets could pay…" (fixture `airdropped-EZX7c1hA.json`) |
 | The Blink follows the Actions spec (CORS, version and chain headers) | `test/unit/blink.test.ts` |
 | `/blink` reads every response type the Action sends, and follows no link outside Priors' own Action paths | `test/unit/blinkClient.test.ts` |
-| The memo transaction is one Memo v2 instruction, paid and signed by the visitor, and fits in a transaction | `test/unit/memo.test.ts` (decoded and signed with `@solana/web3.js`); a real one on mainnet: `KoeJLRFT…TUq3u8` (13 Dec 2026, linked in the README) |
+| The memo transaction is one Memo v2 instruction, paid and signed by the visitor, and fits in a transaction | `test/unit/memo.test.ts` (decoded and signed with `@solana/web3.js`); a real one on mainnet: `KoeJLRFT…TUq3u8` (13 Dec 2026, linked in the README; the wallet added its own compute-budget and safety instructions around the memo) |
 | Saving never runs a check, and needs a record stored within 30 minutes | `test/unit/memo.test.ts`: "never runs a check…" |
 | The home page's field of dots is a real record (231 launches, 62 judged, 10 Dec 2026) | `src/data/hero-record.json`, produced by `scripts/hero-snapshot.ts` |
 | Check times (9.6 s, 32 s) and the live record of 13 Dec (244 launches, 6,660 transactions, 38 of 60 fell within a day) | Measured by hand on the running app. Live data changes, so these can't be reproduced offline. |
