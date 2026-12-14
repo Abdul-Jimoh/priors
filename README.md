@@ -25,7 +25,7 @@ Paste a token address, or a link to its page on pump.fun, Jupiter, Birdeye, Geck
 - **A wallet's own launch record:** paste a wallet address instead of a token, for example [Gingy On Wheels's launcher](https://thepriors.site/check/AqqyVxcy26YKrgi8xNzytxJ5ritCyVgpgpDgyD2A16Pg).
 - **As a Blink:** [try the Blink card](https://thepriors.site/blink). The page draws the Priors Action's cards from its live API, as a Blink viewer does. On X itself, Blink cards appear only for Actions approved in Dialect's registry, and Dialect's viewer and registry were down when last checked (13 Dec 2026). So for now the Blink is used from the web; shared `thepriors.site/check/…` links already map to the Action through `actions.json`, so the cards can appear on X once a registry is back.
 - **Save a record on Solana (optional):** at the bottom of any record, or in the Blink after a check. Your wallet signs a memo transaction and pays the network fee.
-- **First check of a token:** it takes from a few seconds to about a minute, and the page shows each step as it happens. Results are then saved for 30 minutes, so opening the same record again is instant.
+- **First check of a token:** most take from a few seconds to about a minute; a launcher with a very long history can take two or three. The page shows each step as it happens. Results are then saved for 30 minutes, so opening the same record again is instant.
 
 **Run it locally:**
 
