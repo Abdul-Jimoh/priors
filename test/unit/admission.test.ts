@@ -37,6 +37,14 @@ describe('admission: who may start a new check', () => {
     expect(await admit('v1')).toBeNull();
   });
 
+  it('still limits when the shared store fails: each instance counts in memory too', async () => {
+    const broken = { get: async () => { throw new Error('store down'); }, set: async () => { throw new Error('store down'); } };
+    const admit = admission(broken, { perVisitorHour: 2, perDay: 100, now: () => 1_800_000_000_000 });
+    expect(await admit('v1')).toBeNull();
+    expect(await admit('v1')).toBeNull();
+    expect(await admit('v1')).toMatch(/new checks in the last hour/);
+  });
+
   it('caps new checks for the whole site per day', async () => {
     const admit = admission(openCache(':memory:'), { perVisitorHour: 100, perDay: 3, now: () => 1_800_000_000_000 });
     for (const v of ['a', 'b', 'c']) expect(await admit(v)).toBeNull();
