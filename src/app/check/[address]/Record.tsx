@@ -256,7 +256,7 @@ function Wall({ result }: { result: CheckResult }) {
       />
       <div className={styles.legend}>
         <button type="button" className={`chip plain ${filter === null ? styles.on : ''}`} onClick={() => { setFilter(null); setShown(PAGE); }}>
-          All {judged.length}
+          All {judged.length - tooNew.length}
         </button>
         {counts.map((c) => (
           <button key={c.fate} type="button" className={`chip plain ${filter === c.fate ? styles.on : ''}`} onClick={() => { setFilter(filter === c.fate ? null : c.fate); setShown(PAGE); }}>
