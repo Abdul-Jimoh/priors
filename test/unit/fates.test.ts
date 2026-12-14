@@ -198,6 +198,12 @@ describe('when a fall happened', () => {
     const real = classifyFate(h([c(T - 40, 1, 1), { ...spike, volumeUsd: RULES.activeMinCandleUsd }, c(T - 40 + 3600, 1, 1)], []), T, T + 3 * 86_400);
     expect(real.facts.peakPriceUsd).toBe(50);
     expect(real.fate).toBe('collapsed-within-a-day');
+
+    // Nor can a stray trade at a near-zero price make the fall.
+    const dip: Candle = { t: T - 40 + 120, open: 1, high: 1, low: 0.01, close: 0.01, volumeUsd: RULES.activeMinCandleUsd - 0.01 };
+    const noFall = classifyFate(h([c(T - 40, 1, 1), dip, c(T - 40 + 3600, 1, 1)], []), T, T + 3 * 86_400);
+    expect(noFall.facts.fellBelowFractionAt).toBeNull();
+    expect(noFall.fate).not.toBe('collapsed-within-a-day');
   });
 
   it('a small token that fell and recovered but never took off still has its fall told', () => {

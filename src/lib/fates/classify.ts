@@ -120,7 +120,8 @@ export function facts(h: MarketHistory, createdAt: number, now: number): FateFac
   for (const { c, len } of series) {
     if (fellAt === null) {
       if (c.volumeUsd >= RULES.activeMinCandleUsd) running = Math.max(running, c.high);
-      if (running > 0 && c.close <= running * RULES.collapseFraction) fellAt = c.t + len;
+      // The fall, like the peak, needs an actively traded candle: a stray trade can print a near-zero price too.
+      if (running > 0 && c.close <= running * RULES.collapseFraction && c.volumeUsd >= RULES.activeMinCandleUsd) fellAt = c.t + len;
     } else if (c.close > running && c.volumeUsd >= RULES.activeMinCandleUsd) {
       // A stray trade can print any price; a recovery needs a candle that was actively traded.
       recoveredAt = c.t + len;
